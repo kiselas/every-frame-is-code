@@ -44,6 +44,10 @@ A JSON file (`spec.json`) next to `voice.txt`. Everything not listed as required
     "statementSize": 94                              // one size for the whole film
   },
   "music": { "seed": 5, "key": "A minor", "style": "tense", "gain": 0.55 },     // null: no music. Energy per bar comes from the shots' "energy"
+  // or a finished track instead of the generated chiptune score: "music": { "file": "music/take.wav", "under": 17, "duck": 9 }
+  //   the file is cut to the film, faded, set "under" LU below the voice and ducked "duck" dB while someone speaks (render/music-fit.mjs)
+  // or a track written for this film: "music": { "ace": { "caption": "...no vocals", "bpm": 76, "keyscale": "D minor", "seed": 1, "duration": 66 }, "under": 17, "duck": 9 }
+  //   make.mjs asks ACE-Step (22-electronic-music.md) once and keeps the take in out/music/; the same prompt and seed give the same audio. The prompts that were tried for a documentary: render/ace-underscore.json
   "hud": { "kind": "rail", "key": "year", "span": [1911, 1973], "marks": [1911, 1952, 1955, 1959, 1973] },   // kind: rail | counter | none
   "shots": [ /* Shot */ ],
   "facts": [ { "id": "f1", "text": "Born 8 Oct 1911 in Moscow", "source": "https://ru.wikipedia.org/wiki/…" } ],

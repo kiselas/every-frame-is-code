@@ -27,10 +27,16 @@
     "statementSize": 94
   },
   "music": {
-    "seed": 5,
-    "key": "A minor",
-    "style": "tense",
-    "gain": 0.55
+    "ace": {
+      "caption": "Minimal electronic documentary score about science and early computers, soft analog sequencer pulse, glassy bell tones, warm sub pad, slowly evolving, curious and intelligent, understated, no drums, builds quietly toward a hopeful close, clean modern mix, no vocals",
+      "bpm": 76,
+      "keyscale": "D minor",
+      "seed": 1,
+      "duration": 66
+    },
+    "under": 17,
+    "duck": 9,
+    "fadeOut": 2.0
   },
   "hud": {
     "kind": "rail",
@@ -733,7 +739,7 @@
       "claim": "identity",
       "energy": 0.15,
       "in": "cut",
-      "tail": 1.2,
+      "tail": 2.0,
       "say": {
         "text": "ЯРЛЫК ИСЧЕЗ.|*ШКОЛА* ОСТАЛАСЬ.",
         "start": {

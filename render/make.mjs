@@ -84,6 +84,43 @@ async function make(specFile) {
     } else console.log('  lint     skipped (render/spec-lib.mjs not found)');
   }
 
+  // ---- music: a finished track (ACE-Step, a licensed file) fitted to this film: cut, faded, set against the voice, ducked under the speech
+  let musicWav = null;
+  const mf = spec.music && (spec.music.file || spec.music.ace);
+  if (mf) {
+    t0 = Date.now();
+    let take = spec.music.file ? path.resolve(dir, spec.music.file) : null;
+    if (!take) {                                                  // music.ace: a track written by ACE-Step for this film, once (the same prompt and seed give the same audio)
+      const ace = spec.music.ace, askSeconds = ace.duration || Math.ceil(T.duration) + 3, mdir = path.join(out, 'music');
+      const id = 'ace-' + crypto.createHash('sha1').update(JSON.stringify([ace.caption, ace.bpm, ace.keyscale || '', ace.seed || 1, askSeconds])).digest('hex').slice(0, 8);
+      take = path.join(mdir, `${id}-${ace.bpm}bpm-s${ace.seed || 1}.wav`);
+      if (!exists(take)) {
+        const root = process.env.ACESTEP_DIR || path.join(here, '..', 'local', 'ACE-Step-1.5');
+        if (!exists(root)) { console.error(`music.ace: ACE-Step is not installed at ${root} (see 22-electronic-music.md), or give music.file`); return 2; }
+        fs.mkdirSync(mdir, { recursive: true });
+        const jobs = path.join(mdir, id + '.jobs.json');
+        fs.writeFileSync(jobs, JSON.stringify([{ name: id, caption: ace.caption, bpm: ace.bpm, keyscale: ace.keyscale || '', duration: askSeconds, seeds: [ace.seed || 1] }]));
+        console.log(`  music    writing ${askSeconds} s with ACE-Step (a cold start takes 1-3 minutes)...`);
+        const code = await sh('uv', ['run', '--project', root, 'python', path.join(here, 'ace-gen.py'), '--out', mdir, '--name', id, '--jobs', jobs], { cwd: path.join(here, '..') });
+        if (code || !exists(take)) { console.error('ACE-Step failed'); return 2; }
+      }
+    }
+    if (!exists(take)) { console.error(`music.file ${take} does not exist`); return 2; }
+    const { fitMusic } = await import(pathToFileURL(path.join(here, 'music-fit.mjs')).href);
+    const mu = spec.music;
+    musicWav = path.join(out, 'music.wav');
+    const mkey = sha(take, ...(voice ? [path.join(out, 'voice.words.json')] : [])) + '|' + JSON.stringify([T.duration.toFixed(3), mu.under, mu.duck, mu.start, mu.fadeIn, mu.fadeOut, mu.gainDb]);
+    if (!force && exists(musicWav) && state[musicWav] === mkey) console.log('  music    unchanged');
+    else {
+      try {
+        const r = fitMusic({ take, out: musicWav, duration: T.duration, words: voice ? voice.words : null, voice: voice ? path.join(out, 'voice.wav') : null, ...Object.fromEntries(['under', 'duck', 'attack', 'release', 'merge', 'pad', 'start', 'fadeIn', 'fadeOut', 'gainDb'].filter(k => mu[k] !== undefined).map(k => [k, mu[k]])) });
+        console.log(`  music    ${r.take}: take ${r.takeLufs} LUFS${r.voiceLufs !== undefined ? `, voice ${r.voiceLufs} LUFS` : ''} -> gain ${r.gainDb} dB, ${r.duckSpans ?? 0} duck span(s)`);
+      } catch (e) { console.error(`music: ${e.message}`); return 2; }
+      state[musicWav] = mkey; fs.writeFileSync(stateFile, JSON.stringify(state, null, 1));
+    }
+    step('music', t0);
+  }
+
   // ---- the film page
   t0 = Date.now();
   const customBlocks = path.join(dir, 'blocks.js'), page = path.join(out, 'film.html'), r2 = p => rel(out, path.join(runtime, p));
@@ -121,12 +158,13 @@ Short.create(SPEC, VOICE);
   // ---- render (skipped when the page, the voice and the runtime are unchanged)
   t0 = Date.now();
   const mp4 = path.join(out, draft ? 'draft.mp4' : `${spec.id}.mp4`);
-  const inputs = [page, path.join(out, 'voice.wav'), ...scripts.map(f => path.join(runtime, f)), path.join(here, 'render.mjs'), customBlocks];
+  const inputs = [page, path.join(out, 'voice.wav'), ...(musicWav ? [musicWav] : []), ...scripts.map(f => path.join(runtime, f)), path.join(here, 'render.mjs'), customBlocks];
   const key = sha(...inputs) + `|${draft}|${shot || ''}`;
   if (!force && exists(mp4) && state[mp4] === key) console.log(`  render   unchanged, ${path.basename(mp4)} is up to date`);
   else {
     const a = [path.join(here, 'render.mjs'), page, mp4];
     if (voice) a.push('--voice', path.join(out, 'voice.wav'));
+    if (musicWav) a.push('--music', musicWav);
     a.push('--loudnorm'); if (draft) a.push('--draft'); if (shot) a.push('--shot', shot);
     const code = await sh(process.execPath, a, { cwd: here });
     if (code) { console.error('render failed'); return 2; }

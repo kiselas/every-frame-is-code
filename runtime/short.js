@@ -100,7 +100,7 @@ function create(spec, voice) {
   // ---------------------------------------------------------------- music: sections from the shots' energies, bar by bar; effects by anchor
   let SCORE = null;
   const mu = spec.music;
-  if (mu && global.Compose && global.Chip) {
+  if (mu && !mu.file && !mu.ace && global.Compose && global.Chip) {          // music.file: a finished track, mixed by render/make.mjs, not written here
     const barLen = 4 * beat, nBars = Math.max(1, Math.ceil(T.duration / barLen)), en = [];
     for (let b = 0; b < nBars; b++) { const t = Math.min(T.duration - 1e-3, (b + .5) * barLen), s = T.shots.find(x => t >= x.start && t < x.end) || T.shots[T.shots.length - 1]; en.push({ e: spec.shots[s.i].energy ?? .3, shot: s.i }); }
     const sections = [];
