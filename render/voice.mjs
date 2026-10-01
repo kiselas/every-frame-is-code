@@ -22,6 +22,20 @@
 //           --gap 0.45                 seconds of silence between phrases (paragraphs)
 //           --sentence-gap 0.22        seconds of silence between sentences inside a phrase
 //           --max-words 4              longest subtitle group (the phrases.json "groups")
+//           --fit 58                   the longest the voice may run, in seconds. Fitting goes from the harmless to the audible and stops
+//                                      as soon as the voice fits: (1) pauses inside sentences longer than --max-pause are shortened to it,
+//                                      (2) our pauses between sentences and phrases shrink down to --min-gap / --min-sentence-gap,
+//                                      (3) the speech is sped up, the pitch kept, by at most --max-tempo. If it still does not fit,
+//                                      the voice is written anyway and the report says how many seconds (and about how many words)
+//                                      to cut and in which phrases: shortening the text is the author's call, never done silently.
+//                                      The cache keeps the takes as synthesized; fitting works on copies
+//           --max-tempo 1.10           the most the speech may be sped up while fitting (1.10: 10% faster, still natural)
+//           --max-pause 0.35           a pause inside a sentence longer than this is shortened to it while fitting
+//           --min-gap 0.30             the shortest pause between phrases while fitting
+//           --min-sentence-gap 0.15    the shortest pause between sentences while fitting
+//           --takes DIR                reuse the takes of another run (an audition's <out>.cache) for the sentences they have, whatever
+//                                      alignment they were made with: the take that was chosen by ear is the one that is used, and only
+//                                      its word times are paid for again (the transcription)
 //           --no-cache                 synthesize everything again
 //           --no-calibrate             trust the service's word offsets as they are (they run about 0.16 s ahead of the audio)
 //
@@ -70,6 +84,8 @@ if (args.includes('--voices')) {
 
 const engine = opt('--engine', 'edge'), rate = opt('--rate', '-5%'), gap = parseFloat(opt('--gap', '0.45')), sentenceGap = parseFloat(opt('--sentence-gap', '0.22')), maxWords = parseInt(opt('--max-words', '4'), 10);
 const noCache = flag('--no-cache'), calibrate = !flag('--no-calibrate');
+const fitTo = parseFloat(opt('--fit', '0')) || 0, maxTempo = parseFloat(opt('--max-tempo', '1.10')), maxPause = parseFloat(opt('--max-pause', '0.35'));
+const minGap = Math.min(gap, parseFloat(opt('--min-gap', '0.30'))), minSentenceGap = Math.min(sentenceGap, parseFloat(opt('--min-sentence-gap', '0.15'))), takesDir = opt('--takes', '');
 const voiceOpt = opt('--voice', ''), modelOpt = opt('--model', ''), styleOpt = opt('--style', ''), profileName = opt('--profile', 'default');
 const alignMode = opt('--align', 'whisper'), maxCost = parseFloat(opt('--max-cost', '0.25')), sttModel = opt('--stt-model', 'openai/whisper-1'), langOpt = opt('--lang', '');
 // the voice: what is asked for on the command line, else the profile in voices.json (a kind of voice, not a name written into the code)
@@ -213,6 +229,25 @@ function groupsOf(words, i0) {
   return groups.map(g => ({ text: words.slice(g.a, g.b).map(w => w.word + w.punct).join(' '), start: words[g.a].start, end: words[g.b - 1].end, words: [i0 + g.a, i0 + g.b] }));
 }
 
+// ---------------------------------------------------------------- takes from another run (an audition): the audio only, the words are redone here
+if (takesDir) {
+  if (!fs.existsSync(takesDir)) { console.error(`--takes: ${takesDir} does not exist`); process.exit(1); }
+  const keyWith = (al, text) => crypto.createHash('sha1').update([engine, voice, model, rate, style, al, lang, text].join('\u0001')).digest('hex').slice(0, 16);
+  let taken = 0;
+  for (const text of phrases.flatMap(p => p.split(/(?<=[.!?…])\s+/).filter(Boolean))) {
+    const base = path.join(cacheDir, cacheKeyOf(text));
+    if (audioOf(base)) continue;
+    for (const al of [alignMode, 'whisper', 'letters']) {
+      const src = audioOf(path.join(takesDir, keyWith(al, text)));
+      if (!src) continue;
+      fs.copyFileSync(src, base + path.extname(src));
+      if (al === alignMode && fs.existsSync(src.replace(/\.(wav|mp3)$/, '.words.json'))) fs.copyFileSync(src.replace(/\.(wav|mp3)$/, '.words.json'), base + '.words.json');
+      taken++; break;
+    }
+  }
+  console.log(`takes: ${taken} sentence(s) taken from ${takesDir}`);
+}
+
 // ---------------------------------------------------------------- guard
 if (engine === 'openrouter') {
   await loadPrices();
@@ -226,10 +261,9 @@ if (engine === 'openrouter') {
 // Each phrase is synthesized sentence by sentence. The service pads every file with about a second of silence and pauses about a second
 // after each full stop: far too slow for a short film. Each sentence is cut to its first and last word (plus a breath), and the pauses are ours.
 const LEAD = 0.04, TAIL = 0.14;
-const allWords = [], outPhrases = [], pieces = []; let clock = 0;
+const pieces = [];                                                // { wav, d, words (times local to the piece), phrase, last: the phrase's last sentence }
 for (let k = 0; k < phrases.length; k++) {
-  const text = phrases[k], sentences = text.split(/(?<=[.!?…])\s+/).filter(Boolean);
-  const phraseStart = clock, i0 = allWords.length, phraseWords = [];
+  const sentences = phrases[k].split(/(?<=[.!?…])\s+/).filter(Boolean);
   for (let s = 0; s < sentences.length; s++) {
     const r = await synth(sentences[s]);
     let ws = withPunct(sentences[s], r.words);
@@ -237,13 +271,68 @@ for (let k = 0; k < phrases.length; k++) {
     const cutA = Math.max(0, ws[0].start - LEAD), d = ws[ws.length - 1].end + TAIL - cutA;
     const wav = path.join(cacheDir, `piece-${pieces.length}.wav`);
     ffmpeg('-i', r.audio, '-ss', cutA.toFixed(3), '-t', d.toFixed(3), '-ar', '48000', '-ac', '1', wav);
-    ws.forEach(w => phraseWords.push({ ...w, start: +(w.start - cutA + clock).toFixed(3), end: +(w.end - cutA + clock).toFixed(3) }));
-    const gapAfter = s < sentences.length - 1 ? sentenceGap : (k < phrases.length - 1 ? gap : 0);
-    pieces.push({ wav, gapAfter });
-    clock += d + gapAfter;
+    pieces.push({ wav, d: duration(wav), words: ws.map(w => ({ ...w, start: w.start - cutA, end: w.end - cutA })), phrase: k, last: s === sentences.length - 1 });
   }
+}
+
+// ---------------------------------------------------------------- fit: no longer than --fit, losing as little as possible
+const gapAfter = (i, g, sg) => i === pieces.length - 1 ? 0 : pieces[i].last ? g : sg;
+const lengthWith = (g, sg) => pieces.reduce((t, p, i) => t + p.d + gapAfter(i, g, sg), 0);
+const remap = (p, fn) => { p.words = p.words.map(w => ({ ...w, start: fn(w.start), end: Math.max(fn(w.start) + 0.02, fn(w.end)) })); };
+// (1) a pause inside a sentence longer than max keeps max of itself (half at each side) and loses its middle
+function squeezePauses(p, max) {
+  const t = spawnSync('ffmpeg', ['-hide_banner', '-nostats', '-i', p.wav, '-af', `silencedetect=noise=-40dB:d=${max}`, '-f', 'null', '-']).stderr.toString();
+  const st = [...t.matchAll(/silence_start: (-?[\d.]+)/g)].map(m => +m[1]), en = [...t.matchAll(/silence_end: ([\d.]+)/g)].map(m => +m[1]);
+  const cuts = st.map((a, i) => [a, en[i]]).filter(([a, b]) => b !== undefined && a > LEAD + 0.02 && b < p.d - TAIL + 0.02 && b - a > max).map(([a, b]) => [a + max / 2, b - max / 2]);
+  if (!cuts.length) return 0;
+  const keep = []; let at = 0; for (const [a, b] of cuts) { keep.push([at, a]); at = b; } keep.push([at, p.d]);
+  const out = p.wav.replace(/\.wav$/, '-sq.wav'), before = p.d;
+  const fc = keep.map(([a, b], i) => `[0]atrim=start=${a.toFixed(4)}:end=${b.toFixed(4)},asetpts=PTS-STARTPTS[k${i}]`).join(';') + ';' + keep.map((_, i) => `[k${i}]`).join('') + `concat=n=${keep.length}:v=0:a=1[o]`;
+  ffmpeg('-i', p.wav, '-filter_complex', fc, '-map', '[o]', '-ar', '48000', '-ac', '1', out);
+  remap(p, x => { let r = 0; for (const [a, b] of cuts) { if (x >= b) r += b - a; else if (x > a) return a - r; } return x - r; });
+  p.wav = out; p.d = duration(out);
+  return before - p.d;
+}
+// (3) the speech faster, the pitch kept: Rubber Band when this ffmpeg has it, else atempo (WSOLA)
+const hasRubberband = /rubberband/.test(spawnSync('ffmpeg', ['-hide_banner', '-filters']).stdout.toString());
+function speedUp(p, tempo) {
+  const out = p.wav.replace(/\.wav$/, '-t.wav'), before = p.d;
+  ffmpeg('-i', p.wav, '-af', hasRubberband ? `rubberband=tempo=${tempo.toFixed(4)}:transients=mixed` : `atempo=${tempo.toFixed(4)}`, '-ar', '48000', '-ac', '1', out);
+  p.wav = out; p.d = duration(out);
+  const k = p.d / before; remap(p, x => x * k);
+}
+let G = gap, SG = sentenceGap, tempo = 1;
+const natural = lengthWith(G, SG), fitLog = [];
+if (fitTo && natural > fitTo + 0.05) {
+  const saved = pieces.reduce((s, p) => s + squeezePauses(p, maxPause), 0);
+  if (saved > 0.05) fitLog.push(`pauses inside sentences cut to ${maxPause} s: -${saved.toFixed(1)} s`);
+  let over = lengthWith(G, SG) - fitTo;
+  if (over > 0.05) {
+    const inner = pieces.slice(0, -1), nG = inner.filter(p => p.last).length, nS = inner.length - nG;
+    const room = (G - minGap) * nG + (SG - minSentenceGap) * nS, q = room > 0 ? Math.min(1, over / room) : 0;
+    if (q > 0) { const was = [G, SG]; G = +(G - (G - minGap) * q).toFixed(3); SG = +(SG - (SG - minSentenceGap) * q).toFixed(3); fitLog.push(`pauses between phrases ${was[0]} -> ${G} s, between sentences ${was[1]} -> ${SG} s: -${(room * q).toFixed(1)} s`); }
+  }
+  over = lengthWith(G, SG) - fitTo;
+  if (over > 0.05) {
+    const speech = pieces.reduce((s, p) => s + p.d, 0), before = lengthWith(G, SG);
+    tempo = Math.min(maxTempo, speech / (speech - over));
+    pieces.forEach(p => speedUp(p, tempo));
+    fitLog.push(`speech ${((tempo - 1) * 100).toFixed(0)}% faster (${hasRubberband ? 'Rubber Band' : 'atempo'}, pitch kept): -${(before - lengthWith(G, SG)).toFixed(1)} s`);
+  }
+}
+
+// ---------------------------------------------------------------- lay the pieces on the clock
+const allWords = [], outPhrases = []; let clock = 0;
+for (let k = 0; k < phrases.length; k++) {
+  const phraseStart = clock, i0 = allWords.length, phraseWords = [];
+  pieces.forEach((p, i) => {
+    if (p.phrase !== k) return;
+    p.words.forEach(w => phraseWords.push({ ...w, start: +(w.start + clock).toFixed(3), end: +(w.end + clock).toFixed(3) }));
+    p.gapAfter = +gapAfter(i, G, SG).toFixed(3);
+    clock += p.d + p.gapAfter;
+  });
   phraseWords.forEach(w => allWords.push({ ...w, phrase: k }));
-  outPhrases.push({ text, start: +phraseStart.toFixed(3), end: +(phraseWords[phraseWords.length - 1].end + TAIL).toFixed(3), words: [i0, allWords.length], groups: groupsOf(phraseWords, i0) });
+  outPhrases.push({ text: phrases[k], start: +phraseStart.toFixed(3), end: +(phraseWords[phraseWords.length - 1].end + TAIL).toFixed(3), words: [i0, allWords.length], groups: groupsOf(phraseWords, i0) });
 }
 
 // join: piece, silence, piece, ...; 48 kHz mono
@@ -262,6 +351,16 @@ outPhrases.forEach((p, k) => {
   const n = p.words[1] - p.words[0];
   console.log(`${String(k + 1).padStart(4)}  ${p.start.toFixed(2).padStart(6)} ${p.end.toFixed(2).padStart(6)}  ${String(n).padStart(4)}  ${(n / (p.end - p.start)).toFixed(2)}  ${p.text.length > 70 ? p.text.slice(0, 67) + '...' : p.text}`);
 });
+if (fitTo) {
+  if (!fitLog.length) console.log(`fit ${fitTo} s: the voice already fits (${natural.toFixed(1)} s), nothing changed`);
+  else console.log(`fit ${fitTo} s: ${natural.toFixed(1)} s -> ${total.toFixed(1)} s\n${fitLog.map(l => '  ' + l).join('\n')}`);
+  const left = total - fitTo;
+  if (left > 0.05) {
+    const wps = allWords.length / total, rank = outPhrases.map((p, k) => ({ k, s: p.end - p.start, n: p.words[1] - p.words[0] })).sort((a, b) => b.s - a.s).slice(0, 3);
+    console.log(`warn  the voice does not fit ${fitTo} s even at the limits (tempo x${maxTempo}, pauses ${minGap}/${minSentenceGap} s): ${left.toFixed(1)} s over, about ${Math.ceil(left * wps)} words at ${wps.toFixed(2)} words/s`);
+    console.log(`      -> shorten the text and voice it again; the longest phrases: ${rank.map(r => `${r.k + 1} (${r.s.toFixed(1)} s, ${r.n} words)`).join(', ')}`);
+  }
+}
 if (allWords.some(w => w.approx)) console.log(`note: ${allWords.filter(w => w.approx).length} of ${allWords.length} word times are approximate (spread by letter count)`);
 if (engine === 'openrouter' && (spend.calls || spend.stt)) {
   const ledger = path.join(cacheDir, 'spend.json'), prev = fs.existsSync(ledger) ? JSON.parse(fs.readFileSync(ledger, 'utf8')) : [];

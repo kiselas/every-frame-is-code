@@ -476,8 +476,6 @@ register('tree', {
     const levels = p.levels.slice(0, 4).map(n => Math.max(1, Math.round(n))), Ln = levels.length, nodeCount = [1, ...levels];
     const lab = (kind, text, x, y, o) => label(ctx, f, kind, text, x, y, { within: area, ...o });
     const padX = 40 * u, W_ = area.w - 2 * padX, cx = area.x + area.w / 2;
-    const rootY = up ? area.y + area.h - 92 * u : area.y + 92 * u, leafY = up ? area.y + 96 * u : area.y + area.h - 96 * u;
-    const yOf = l => lerp(rootY, leafY, l / Ln);
     // x of every node: leaves evenly spread, parents above the mean of their children
     const xs = nodeCount.map(n => Array.from({ length: n }, (_, j) => area.x + padX + (j + .5) / n * W_));
     const parentOf = (l, j) => Math.min(nodeCount[l - 1] - 1, Math.floor(j * nodeCount[l - 1] / nodeCount[l]));
@@ -487,10 +485,6 @@ register('tree', {
       kids.forEach((k, j) => { if (k.length) xs[l][j] = k.reduce((q, v) => q + v, 0) / k.length; });
     }
     xs[0][0] = xs[1].reduce((q, v) => q + v, 0) / xs[1].length;
-    const spacing = W_ / nodeCount[Ln], rLeaf = clamp(spacing * .3, 4 * u, 13 * u), rOf = l => l === 0 ? 17 * u : lerp(15 * u, rLeaf, l / Ln);
-    // timeline of every non-root node
-    const levelDur = p.dur / Ln, ed = Math.max(.3, levelDur * .5), tl = [];
-    for (let l = 1; l <= Ln; l++) tl[l] = Array.from({ length: nodeCount[l] }, (_, j) => p.at + (l - 1) * levelDur + (j / nodeCount[l]) * levelDur * .5);
     // names: pick the nodes
     const named = new Map(), perLevel = {};
     for (const nm of (p.names || [])) (perLevel[nm.level] = perLevel[nm.level] || []).push(nm);
@@ -498,6 +492,20 @@ register('tree', {
       const l = clamp(+lv, 1, Ln), n = nodeCount[l];
       arr.forEach((nm, k) => { const j = nm.i != null ? clamp(nm.i, 0, n - 1) : clamp(Math.round((k + .5) / arr.length * n - .5), 0, n - 1); named.set(l + ':' + j, { ...nm, l, j }); });
     }
+    // names; leaf names that would touch their left neighbour step out to a second row (a longer leader), alternating
+    const leafRow = new Map(); let prevLeaf = null;
+    for (const nm of [...named.values()].filter(q => q.l === Ln).sort((m, n) => m.j - n.j)) {
+      const w = measure(ctx, f, nm.label, { face: 'display', size: 40 }), x = xs[Ln][nm.j];
+      const row = prevLeaf && prevLeaf.row === 0 && x - w / 2 < prevLeaf.x + prevLeaf.w / 2 + 18 * u ? 1 : 0;
+      leafRow.set(nm.j, row); prevLeaf = { x, w, row };
+    }
+    const leafRoom = [...leafRow.values()].some(r => r) ? 50 * u : 0;   // a second row of leaf names needs its height above the leaves
+    const rootY = up ? area.y + area.h - 92 * u : area.y + 92 * u, leafY = up ? area.y + 96 * u + leafRoom : area.y + area.h - 96 * u - leafRoom;
+    const yOf = l => lerp(rootY, leafY, l / Ln);
+    const spacing = W_ / nodeCount[Ln], rLeaf = clamp(spacing * .3, 4 * u, 13 * u), rOf = l => l === 0 ? 17 * u : lerp(15 * u, rLeaf, l / Ln);
+    // timeline of every non-root node
+    const levelDur = p.dur / Ln, ed = Math.max(.3, levelDur * .5), tl = [];
+    for (let l = 1; l <= Ln; l++) tl[l] = Array.from({ length: nodeCount[l] }, (_, j) => p.at + (l - 1) * levelDur + (j / nodeCount[l]) * levelDur * .5);
     // edges
     const edgePts = (l, j) => {
       const pj = parentOf(l, j), ax = xs[l - 1][pj], ay = yOf(l - 1), bx = xs[l][j], by = yOf(l), my = (ay + by) / 2, o = [];
@@ -520,14 +528,13 @@ register('tree', {
       ctx.beginPath(); ctx.arc(xs[l][j], yOf(l), rOf(l) * (nm && nm.accent ? 1.5 : 1) * pop, 0, TAU); ctx.fill();
     }
     if (p.root) lab('name', p.root, xs[0][0] + rOf(0) + 16 * u, rootY, { face: 'display', size: 44, color: T.ink, a: seg(t, p.at, p.at + .4), base: 'middle' });
-    // names
     for (const nm of named.values()) {
       const { l, j } = nm, nx = xs[l][j], ny = yOf(l), r = rOf(l) * (nm.accent ? 1.5 : 1), td = tl[l][j] + ed, ta = nm.at ?? (td + .1), a = seg(t, ta, ta + .35);
       if (a <= 0) continue;
       const col = nm.accent ? tone : T.ink;
       if (nm.accent) { const q = seg(t, ta, ta + .7); if (q > 0 && q < 1) { ctx.strokeStyle = A(tone, (1 - q) * .7); ctx.lineWidth = 3 * u; ctx.beginPath(); ctx.arc(nx, ny, r * (1 + 2.2 * E.outCubic(q)), 0, TAU); ctx.stroke(); } }
       if (l === Ln) {                                              // leaves are dense: the name stands above (below) the dot, on a leader
-        const dy = (up ? -1 : 1) * (r + 44 * u);
+        const dy = (up ? -1 : 1) * (r + 44 * u + (leafRow.get(j) || 0) * 50 * u);
         ctx.strokeStyle = A(col, .8 * a); ctx.lineWidth = 2.5 * u; ctx.beginPath(); ctx.moveTo(nx, ny + (up ? -r - 4 * u : r + 4 * u)); ctx.lineTo(nx, ny + dy + (up ? 20 * u : -20 * u)); ctx.stroke();
         lab('name', nm.label, nx, ny + dy, { face: 'display', size: 40, color: col, align: 'center', a });
       } else {                                                     // inner levels: the name on the stem, between the node and its parent
@@ -555,6 +562,7 @@ register('units', {
     groups: { type: 'array', default: [], doc: "[{ n, label?, tone?: 'accent'|'ink'|'muted'|'ok', at?: seconds }]: consecutive runs of filled icons; a label is written beside the group's last icon on a leader line; at: when the group starts to arrive (default: after the previous one). Without groups all n icons are filled and accent" },
     unit: { type: 'string', default: '', doc: 'the word after the running count (PEOPLE, SCHEMES)' },
     dur: { type: 'seconds', default: 3, doc: 'seconds for all icons to arrive' },
+    counts: { type: 'boolean', default: true, doc: 'false: no running count and no group numbers (when the number of slots is a layout, not a fact: the rows of a hall)' },
   },
   sample: { block: 'units', n: 30, perRow: 10, icon: 'person', unit: 'PEOPLE', groups: [{ n: 18, label: 'STUDENTS' }, { n: 6, label: 'TEACHERS' }] },
   draw(ctx, s, f, p, area) {
@@ -573,7 +581,7 @@ register('units', {
       idx += g.n; g.last = idx - 1;
     });
     // geometry: header (the count), grid, labels column
-    const hh = 118 * u, labelled = groups.filter(g => g.label && g.n > 0);
+    const hh = p.counts === false ? 0 : 118 * u, labelled = groups.filter(g => g.label && g.n > 0);
     const numW = labelled.length ? Math.max(...labelled.map(g => measure(ctx, f, String(g.n), { face: 'display', size: 42 }))) : 0;
     const labW = labelled.length ? Math.max(...labelled.map(g => measure(ctx, f, g.label, { size: 26 }))) : 0;
     const colW = labelled.length ? Math.min(area.w * .46, numW + labW + 36 * u) : 0, lblGap = labelled.length ? 30 * u : 0;
@@ -601,7 +609,7 @@ register('units', {
       shape(cx, cy, E.outBack(q), true);
     }
     // the running count
-    const cc = lastTone ? (lastTone === 'muted' ? T.ink : colOf(lastTone)) : T.ink, nb = lab('number', String(counted), area.x + 6 * u, area.y + hh - 22 * u, { face: 'display', size: 118, base: 'alphabetic', color: cc, a: seg(t, p.at, p.at + .2) || (counted ? 1 : 0) });
+    const cc = lastTone ? (lastTone === 'muted' ? T.ink : colOf(lastTone)) : T.ink, nb = p.counts === false ? null : lab('number', String(counted), area.x + 6 * u, area.y + hh - 22 * u, { face: 'display', size: 118, base: 'alphabetic', color: cc, a: seg(t, p.at, p.at + .2) || (counted ? 1 : 0) });
     if (p.unit && nb) lab('label', p.unit, nb.x1 + 18 * u, area.y + hh - 24 * u, { size: 30, base: 'alphabetic', color: T.muted, a: seg(t, p.at, p.at + .4) });
     // group labels beside the last icon, on a leader line, pushed apart
     let prevY = -Infinity;
@@ -610,7 +618,7 @@ register('units', {
       const [ix, iy] = pos(g.last), ly = Math.max(iy, prevY + 54 * u), lx = gx + gridW + lblGap, col = colOf(g.tone);
       ctx.save(); ctx.setLineDash([3 * u, 8 * u]); ctx.strokeStyle = A(col, .85 * a); ctx.lineWidth = 3 * u;
       polyPath(ctx, [ix + R * .9, iy, gx + gridW + 12 * u, iy, lx - 8 * u, ly]); ctx.stroke(); ctx.restore();
-      const nbx = lab('number', String(g.n), lx, ly, { face: 'display', size: 42, color: col === T.muted ? T.ink : col, a });
+      const nbx = p.counts === false ? null : lab('number', String(g.n), lx, ly, { face: 'display', size: 42, color: col === T.muted ? T.ink : col, a });
       lab('label', g.label, (nbx ? nbx.x1 : lx) + 12 * u, ly + 3 * u, { size: 26, color: T.ink, a });
       prevY = ly;
     }

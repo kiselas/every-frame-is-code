@@ -37,7 +37,7 @@ A JSON file (`spec.json`) next to `voice.txt`. Everything not listed as required
   "hook": "the question the first 2 s ask",          // required
   "format": { "W": 1080, "H": 1920, "FPS": 30 },
   "tempo": 120,                                      // constant BPM: shots are laid on seconds, music and cuts-on-the-beat on this tempo
-  "voice": { "engine": "edge", "voice": "ru-RU-DmitryNeural", "rate": "-5%", "file": "voice.txt", "offset": 0 },   // null: a silent film
+  "voice": { "engine": "edge", "voice": "ru-RU-DmitryNeural", "rate": "-5%", "file": "voice.txt", "offset": 0, "fit": 58 },   // null: a silent film. fit: the longest the voice may run (render/voice.mjs --fit)
   "style": {
     "themes": ["paper", "blueprint"],                // preset names (see below) or { "name": { bg, ink, muted, accent, card, ok, hud, texture, grain, vignette } }
     "display": "Oswald", "mono": "IBM Plex Mono",    // Google Fonts families with the scripts the text needs
