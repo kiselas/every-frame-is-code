@@ -933,5 +933,11 @@
         "off": 0.6
       }
     }
+  },
+  "sfx": {
+    "stamp": {
+      "file": "sfx/stamp.mp3",
+      "under": 12
+    }
   }
 }

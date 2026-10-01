@@ -29,6 +29,7 @@ const HELP = `usage: node render.mjs <input.html> [out.mp4] [options]
   --crf N, --preset P     x264 settings (default 18, slow)
   --voice FILE.wav        mix a voice-over into the page audio
   --music FILE            mix a music track (any format ffmpeg reads); can be combined with --voice
+  --sfx FILE              mix a track of sound effects placed on the film's timeline (render/sfx-fit.mjs makes one)
   --loudnorm              normalize the final audio to -14 LUFS, with a limiter (-3 dB, room for the AAC overshoot) after it (single-pass loudnorm alone can overshoot)
   --no-audio              skip window.__renderAudio
   --profile               time every frame, print the slowest ones and where the time goes`;
@@ -48,6 +49,7 @@ const shotArg = opt('--shot', null);
 const listShots = flag('--shots');
 const voice = opt('--voice', null);
 const music = opt('--music', null);
+const sfxTrack = opt('--sfx', null);
 const scale = parseFloat(opt('--scale', draft ? '0.5' : '1'));
 const fpsArg = opt('--fps', draft ? '30' : null);
 const format = opt('--format', draft ? 'jpeg' : 'png');
@@ -126,6 +128,7 @@ if (hasAudio) {
   audioInputs.push(wav); console.log('ok');
 }
 if (music) audioInputs.push(path.resolve(music));
+if (sfxTrack) audioInputs.push(path.resolve(sfxTrack));
 if (voice) audioInputs.push(path.resolve(voice));
 
 const outW = Math.round(W * scale), outH = Math.round(H * scale);

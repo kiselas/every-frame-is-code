@@ -121,6 +121,35 @@ async function make(specFile) {
     step('music', t0);
   }
 
+  // ---- sound effects from recordings (spec.sfx.<kind>.file): placed on the timeline, set against the voice
+  let sfxWav = null;
+  const recordedKinds = Object.entries(spec.sfx || {}).filter(([, v]) => v && v.file);
+  if (recordedKinds.length) {
+    t0 = Date.now();
+    const { buildSfx } = await import(pathToFileURL(path.join(here, 'sfx-fit.mjs')).href);
+    const events = [], missing = new Set();
+    for (const [kind, cfg] of recordedKinds) {
+      const file = path.resolve(dir, cfg.file);
+      if (!exists(file)) { missing.add(kind); continue; }
+      spec.shots.forEach((sh, i) => (sh.sfx || []).filter(e => e.kind === kind).forEach(e => events.push({ t: T.shots[i].start + T.anchor(i, e.at ?? 0), file, under: cfg.under, gainDb: cfg.gainDb, hit: cfg.hit })));
+    }
+    for (const kind of missing) { console.log(`  warn  sfx.${kind}.file ${spec.sfx[kind].file} is not there: the synthesized ${kind} is used`); spec.sfx[kind] = { ...spec.sfx[kind], file: undefined }; }
+    if (events.length) {
+      sfxWav = path.join(out, 'sfx.wav');
+      const files = events.map(e => e.file);
+      const skey = sha(...new Set(files), ...(voice ? [path.join(out, 'voice.wav')] : [])) + '|' + JSON.stringify([T.duration.toFixed(3), events.map(e => [+e.t.toFixed(3), e.under, e.gainDb, e.hit])]);
+      if (!force && exists(sfxWav) && state[sfxWav] === skey) console.log('  sfx      unchanged');
+      else {
+        try {
+          const r = buildSfx({ events, duration: T.duration, voice: voice ? path.join(out, 'voice.wav') : null, out: sfxWav });
+          console.log(`  sfx      ${r.events} event(s) from ${r.files.map(f => `${path.basename(f.file)} (peak ${f.peak} dB, lands at ${f.hit} s)`).join(', ')}; voice peak ${r.voicePeak} dB`);
+        } catch (e) { console.error(`sfx: ${e.message}`); return 2; }
+        state[sfxWav] = skey; fs.writeFileSync(stateFile, JSON.stringify(state, null, 1));
+      }
+      step('sfx', t0);
+    }
+  }
+
   // ---- the film page
   t0 = Date.now();
   const customBlocks = path.join(dir, 'blocks.js'), page = path.join(out, 'film.html'), r2 = p => rel(out, path.join(runtime, p));
@@ -158,13 +187,14 @@ Short.create(SPEC, VOICE);
   // ---- render (skipped when the page, the voice and the runtime are unchanged)
   t0 = Date.now();
   const mp4 = path.join(out, draft ? 'draft.mp4' : `${spec.id}.mp4`);
-  const inputs = [page, path.join(out, 'voice.wav'), ...(musicWav ? [musicWav] : []), ...scripts.map(f => path.join(runtime, f)), path.join(here, 'render.mjs'), customBlocks];
+  const inputs = [page, path.join(out, 'voice.wav'), ...(musicWav ? [musicWav] : []), ...(sfxWav ? [sfxWav] : []), ...scripts.map(f => path.join(runtime, f)), path.join(here, 'render.mjs'), customBlocks];
   const key = sha(...inputs) + `|${draft}|${shot || ''}`;
   if (!force && exists(mp4) && state[mp4] === key) console.log(`  render   unchanged, ${path.basename(mp4)} is up to date`);
   else {
     const a = [path.join(here, 'render.mjs'), page, mp4];
     if (voice) a.push('--voice', path.join(out, 'voice.wav'));
     if (musicWav) a.push('--music', musicWav);
+    if (sfxWav) a.push('--sfx', sfxWav);
     a.push('--loudnorm'); if (draft) a.push('--draft'); if (shot) a.push('--shot', shot);
     const code = await sh(process.execPath, a, { cwd: here });
     if (code) { console.error('render failed'); return 2; }

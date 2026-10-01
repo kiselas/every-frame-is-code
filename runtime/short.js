@@ -127,7 +127,8 @@ function create(spec, voice) {
     else throw new Error(`unknown sfx kind "${kind}"`);
   }
   const SFX = [];
-  spec.shots.forEach((sh, i) => (sh.sfx || []).forEach(e => SFX.push({ t: T.shots[i].start + T.anchor(i, e.at ?? 0), kind: e.kind, o: e })));
+  const recorded = k => !!(spec.sfx && spec.sfx[k] && spec.sfx[k].file);        // a kind with a recording is mixed by render/make.mjs (sfx-fit.mjs), not synthesized here
+  spec.shots.forEach((sh, i) => (sh.sfx || []).forEach(e => { if (!recorded(e.kind)) SFX.push({ t: T.shots[i].start + T.anchor(i, e.at ?? 0), kind: e.kind, o: e }); }));
   function score(ac, bus, f, at) {
     const zero = at(f.DURATION) - f.DURATION, now = ac.currentTime || 0;       // film time -> context time, also mid-film in the live preview
     if (SCORE) global.Chip.playScore(ac, 0, bus.out, SCORE, { timeOf: b => zero + f.time(b), from: now, gain: mu.gain ?? .55 });

@@ -48,6 +48,7 @@ A JSON file (`spec.json`) next to `voice.txt`. Everything not listed as required
   //   the file is cut to the film, faded, set "under" LU below the voice and ducked "duck" dB while someone speaks (render/music-fit.mjs)
   // or a track written for this film: "music": { "ace": { "caption": "...no vocals", "bpm": 76, "keyscale": "D minor", "seed": 1, "duration": 66 }, "under": 17, "duck": 9 }
   //   make.mjs asks ACE-Step (22-electronic-music.md) once and keeps the take in out/music/; the same prompt and seed give the same audio. The prompts that were tried for a documentary: render/ace-underscore.json
+  "sfx": { "stamp": { "file": "sfx/stamp.mp3", "under": 12 } },   // optional: a recording instead of the synthesized effect of this kind; its peak sits 12 dB under the voice's loudest, and its "hit" lands on the event's time (render/sfx-fit.mjs)
   "hud": { "kind": "rail", "key": "year", "span": [1911, 1973], "marks": [1911, 1952, 1955, 1959, 1973] },   // kind: rail | counter | none
   "shots": [ /* Shot */ ],
   "facts": [ { "id": "f1", "text": "Born 8 Oct 1911 in Moscow", "source": "https://ru.wikipedia.org/wiki/…" } ],
