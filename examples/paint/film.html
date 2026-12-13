@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Poppy · A field journal</title>
+<style>
+*{box-sizing:border-box}body{margin:0;display:grid;place-items:center;min-height:100dvh;background:#342e28}
+canvas{display:block;width:min(100vw,177.7777778dvh);height:auto;touch-action:pan-y}
+</style>
+</head>
+<body>
+<canvas id="plate" width="1600" height="900" aria-label="Watercolour poppies in a field journal. Space plays or pauses, R replays, left and right arrows seek."></canvas>
+<script src="../../runtime/paint.js"></script>
+<script>
+'use strict';
+const W = 1600, H = 900, FPS = 30, DURATION = 10, beat = 60 / 96;
+const canvas = document.querySelector('#plate'), ctx = canvas.getContext('2d');
+const { wash, hatch, stroke, seeded } = Paint;
+const ink = '#253430', ochre = '#bd8127', green = '#496546', cream = '#fff6db';
+const tau = 2 * Math.PI, { sin, cos } = Math;
+const clamp = t => Math.max(0, Math.min(1, t));
+const smooth = t => t * t * (3 - 2 * t);
+const between = (t,a,b) => clamp((t-a)/(b-a));
+const rng = seeded(516);
+const ring = (x,y,w,h,n=100) => Array.from({length:n}, (_,i) => [x+w*cos(tau*i/n),y+h*sin(tau*i/n)]);
+const timeline = [];
+
+// Render every pigment layer once. Local bounds keep the working set small.
+function layer(bounds, start, end, paint) {
+  const [x,y,w,h] = bounds;
+  const g = new OffscreenCanvas(w,h).getContext('2d');
+  g.translate(-x,-y);
+  paint(g);
+  const image = g.canvas.transferToImageBitmap();
+  timeline.push(t => {
+    if (t < start) return;
+    ctx.globalAlpha = t >= end ? 1 : smooth(between(t,start,end));
+    ctx.drawImage(image,x,y);
+    ctx.globalAlpha = 1;
+  });
+}
+// Only the moving tip needs fresh vector geometry. Cache the settled stroke.
+function trace(bounds, start, end, mark, transform = () => {}) {
+  timeline.push(t => {
+    if (t <= start || t >= end) return;
+    ctx.save();
+    transform(ctx);
+    mark.draw(ctx, between(t, start, end));
+    ctx.restore();
+  });
+  layer(bounds, end, end, g => { transform(g); mark.draw(g); });
+}
+function line(g, pts, width, color, opacity=1) {
+  g.save();
+  g.globalAlpha *= opacity;
+  g.strokeStyle = color; g.lineWidth = width; g.beginPath();
+  for (const [x,y] of pts) g.lineTo(x,y);
+  g.stroke(); g.restore();
+}
+function spot(g,x,y,w,h,color,angle=0) {
+  g.fillStyle=color; g.beginPath(); g.ellipse(x,y,w,h,angle,0,tau); g.fill();
+}
+function flecks(g,x,y,r,color,count) {
+  g.save();
+  for(let i=0; i<count; i++){
+    const a = rng()*tau, d = Math.sqrt(rng())*r;
+    const size = .4+3*rng()**4;
+    g.globalAlpha = .12+.6*rng();
+    spot(g,x+d*cos(a),y+d*sin(a),size,size*(.6+.5*rng()),color);
+  }
+  g.restore();
+}
+function clip(g,pts) {
+  g.beginPath();
+  for (const p of pts) g.lineTo(...p);
+  g.closePath(); g.clip();
+}
+
+layer([0,0,W,H], -2,-1, g => {
+  g.fillStyle = '#f6efdb'; g.fillRect(0,0,W,H);
+  for(const [x,y,w,h,col,seed] of [[450,465,374,265,'#a1bba4',4],[720,326,427,205,'#e1b870',18],
+     [770,517,305,220,'#81a599',17],[340,341,216,232,'#e4b575',1]]) {
+    wash(g, ring(x,y,w,h), { color:col,opacity:.18,bleed:88,seed,layers:20 });
+  }
+  g.fillStyle = '#816538';
+  g.globalAlpha = .042;
+  for(let i=0;i<19000;i++) g.fillRect(W*rng(),H*rng(),rng()*9,rng()*1.8);
+  g.globalAlpha = 1;
+  g.strokeStyle = '#6749296b'; g.lineWidth = .9; g.strokeRect(32.5,32.5,W-65,H-65);
+  g.strokeStyle = '#67492952'; g.strokeRect(38.5,38.5,W-77,H-77);
+  g.fillStyle = '#6f614c';
+  g.font = 'italic 25px Georgia, serif'; g.fillText('Flora',83,103);
+  g.textAlign = 'right'; g.font = '18px Georgia, serif'; g.letterSpacing = '3px';
+  g.fillText('PLATE   07',1514,103);
+});
+
+// Graphite skeleton first, then a darker side and tiny hairs on each stem.
+const stems = [
+  [[640,837,.32],[612,705,.95],[603,557,.78],[575,355,.64]],
+  [[669,830,.25],[683,739,.9],[773,594,.87],[887,486,.78],[938,340,.58]],
+  [[599,816,.3],[476,686,.7],[366,604,.91],[290,480,.74],[237,351,.57],[182,340,.52],[158,400,.45]],
+  [[699,701,.35],[745,480,.68],[767,226,.5],[842,135,.38]],
+];
+stems.forEach((pts,i) => {
+  const pencil = stroke(pts, {tool:'pencil',width:4.7,color:ink,seed:10+i});
+  const t0 = .12*i;
+  trace([90,80,900,770], t0, t0+1.35, pencil);
+  layer([90,80,900,770],.84+t0,1.66+t0,g => {
+    stroke(pts,{tool:'charcoal',width:12-i,color:green,seed:20+i}).draw(g);
+    stroke(pts.map(([x,y,p])=>[x-2,y,p]),{width:3.3,color:'#94a65a',opacity:.8}).draw(g);
+    for(let k=0;k<110;k++){
+      const p=pencil.at(rng());
+      const s=rng()<.5?-1:1;
+      line(g,[[p.x+s*2,p.y],[p.x+s*(4+6*rng()),p.y-3-rng()*6]],.7,green,.78);
+    }
+  });
+});
+
+// Lateral lobes follow the midrib. Pigment remains in the leaf when seeking.
+function leaf(g,x,y,length,w,angle,seed) {
+  const rand=seeded(seed);
+  g.save(); g.translate(x,y); g.rotate(angle);
+  const spine = u => -length*.08*sin(u*3.3);
+  const points = [[0,0]];
+  for(const side of [-1,1]){
+    for(let i=0;i<11;i++){
+      const k=side<0 ? i : 10-i;
+      const u=(k+.5)/12;
+      const h=side*w*(.55+rand()*.65)*sin(Math.PI*u)**.65;
+      const lobe = [[u*length,spine(u)+h*.29],[u*length+10,spine(u)+h*.72],
+        [u*length+17,spine(u)+h*.6],[u*length+w*.68,spine(u)+h],
+        [u*length+w*.42,spine(u)+h*.37]];
+      points.push(...(side<0?lobe:lobe.reverse()));
+    }
+    if(side<0) points.push([length+8,spine(1)]);
+  }
+  wash(g,points,{seed,bleed:4,opacity:.76,color:seed%2?'#456348':'#718544'});
+  hatch(g,points,{spacing:3.5,angle:.9,opacity:.49,width:.8,seed});
+  g.save(); clip(g,points);
+  const centre = Array.from({length:31},(_,i)=>[i*length/30,spine(i/30)]);
+  wash(g,[...centre,[length,w*2],[0,w*2]],{color:'#254733',bleed:8,opacity:.44,seed});
+  for(let i=0;i<20;i++) {
+    const u=i/21;
+    for(const dir of [-1,1])
+      line(g,[[u*length,spine(u)],[u*length+w,spine(u)+dir*w]],1,cream,.52);
+  }
+  g.restore();
+  line(g,centre,1.8,'#ebe1a4',.9);
+  line(g,points,1,ink,.5);
+  g.restore();
+}
+[
+  [596,810,316,52,-2.74],[610,704,263,60,-2.15],[682,747,342,72,-.34],
+  [395,623,221,47,-2.96],[767,607,188,42,-.33],[593,516,152,42,-.78],
+  [615,752,152,54,-1.13],[699,708,212,48,.21]
+].forEach(([x,y,l,w,a],i)=>{
+  const t=2*beat+i*.135;
+  layer([x-l-40,y-l-40,l*2+80,l*2+80],t,t+.54,g=>leaf(g,x,y,l,w,a,i+20));
+});
+function bud(g,x,y,a,scale){
+  g.save();g.translate(x,y);g.rotate(a);g.scale(scale,scale);
+  const shape=ring(0,-39,33,55);
+  wash(g,shape,{color:'#728943',bleed:5,opacity:.86});
+  hatch(g,shape,{angle:1.02,spacing:4,opacity:.5});
+  for(let i=0;i<90;i++) {
+    const t=i*tau/90,c=cos(t),s=sin(t),r=3+6*rng();
+    line(g,[[32*c,-39+53*s],[(32+r)*c,-42+(53+r)*s]],.84,ink,.7);
+  }
+  stroke([[0,15,.3],[-13,-31,.8],[-9,-72,.6],[0,-97,.2]],{tool:'charcoal',width:6,color:ink}).draw(g);
+  stroke([[4,10,.4],[10,-28,1],[9,-70,.7],[0,-96,.2]],{width:5,color:'#cdd078'}).draw(g);
+  g.restore();
+}
+layer([80,68,850,460],2.08,3.05,g=>{
+  bud(g,156,396,Math.PI+.18,1.1); bud(g,838,139,.95,.79);
+});
+
+// Each poppy is built in flower coordinates. Petal outlines, veining and
+// pools share the same scalloped rim, so even the pale folds line up.
+function poppy(x,y,size,aspect,rot,start,seed){
+  const rand = seeded(seed);
+  const max = Math.ceil(340*size);
+  const box = [x-max,y-max,max*2,max*2];
+  function local(g){g.translate(x,y);g.rotate(rot);g.scale(size,size*aspect);}
+  const colors = ['#ea5529','#e34c25','#d92122','#e43425'];
+  const order=[3,1,2,0];
+  order.forEach((index,j)=>{
+    const angle = tau*index/4;
+    const radius = 222+52*rand();
+    const phase = rand()*tau;
+    const spread = 1.04+rand()*.16;
+    const edge = [];
+    for(let k=0;k<=210;k++){
+      const t=k/210;
+      const a=angle+(t-.5)*spread*2;
+      const r=radius*(.18+.82*Math.pow(sin(Math.PI*t),.34))*
+        (1+.055*sin(18*t+phase)+.029*cos(44*t+phase)+.014*sin(84*t+phase)+.015*rand());
+      edge.push([r*cos(a),r*sin(a)]);
+    }
+    const contour = [[0,0],...edge,[0,0]];
+    const t0=start+j*.34;
+    const outline=stroke(contour,{tool:'pencil',width:1.5,color:'#702e1b',seed:j,opacity:.76});
+    trace(box, t0-.34, t0+.38, outline, local);
+    layer(box,t0,t0+.86,g=>{
+      local(g);
+      wash(g,contour,{color:colors[j],bleed:12,opacity:.85,seed:index+seed,layers:14});
+      g.save();clip(g,contour);
+      const shrink=([u,v],s)=>[u*s,v*s];
+      // Alternating diluted ridges and deep folds.
+      for(let k=0;k<41;k++){
+        const lo=Math.floor(rand()*194),hi=lo+3+Math.floor(rand()*14);
+        const mid=Math.floor((lo+hi)/2), amt=rand();
+        const ridge=[shrink(edge[lo],.2),shrink(edge[lo],.7),...edge.slice(lo,hi),
+          shrink(edge[hi],.45),shrink(edge[mid],.18)];
+        wash(g,ridge,{color:k%3===0?'#ffe290':'#b00d1f',opacity:.06+amt*.2,bleed:3+amt*6,seed:k,layers:4});
+      }
+      const root = edge.map(p=>shrink(p,.21+rand()*.07));
+      wash(g,[[0,0],...root],{color:'#441726',opacity:.89,bleed:11,seed});
+      wash(g,[[0,0],...edge.map(p=>shrink(p,.36+rand()*.04))],
+         {color:'#90172a',opacity:.49,bleed:24,seed});
+      for(let k=0;k<137;k++){
+        const i=4+Math.floor(rand()*202), s=rand();
+        const p=edge[i];
+        line(g,[shrink(p,.18+s*.59),shrink(edge[i+3],.65+s*.19),
+          shrink(edge[i-1],.76+s*.19),shrink(p,.91+s*.1)],.5+rand(),k%4?'#70231d':cream,.1+.32*rand());
+      }
+      for(let k=0;k<64;k++){
+        const i=6+Math.floor(rand()*194);
+        line(g,[shrink(edge[i],.17),shrink(edge[i-2],.24+rand()*.35)],.9,'#521a1f',.42);
+      }
+      g.restore();
+      line(g,edge,.96,'#933520',.56);
+      const dot=edge[90];
+      flecks(g,dot[0]*.97,dot[1]*.97,49,'#b52e19',24);
+    });
+  });
+  layer(box,start+3*beat,start+4.4*beat,g=>{
+    local(g);
+    const charcoal='#201e26';
+    for(let k=0;k<146;k++){
+      const a=k*tau/146,d=45+rand()*39;
+      const u=cos(a),v=sin(a);
+      stroke([[24*u,24*v,.55],[d*u*.73-5*v,d*v*.73+5*u,1],[d*u,d*v,.84]],
+        {tool:k%3?'charcoal':'ink',width:1.3+rand()*1.7,color:charcoal,seed:k}).draw(g);
+      spot(g,d*u,d*v,3+rand()*3,1.8+rand(),charcoal,a+1.3);
+      if(k%3===0)spot(g,d*u-1,d*v-1,2.3,1,cream,a+1.3);
+    }
+    spot(g,0,0,33,33,charcoal);
+    wash(g,ring(0,-2,26,26),{color:'#9b9947',opacity:.96,bleed:3});
+    for(let k=0;k<13;k++){
+      const a=k*tau/13;
+      line(g,[[0,-2],[27*cos(a),-2+27*sin(a)]],3,ink,.97);
+      line(g,[[0,-3],[25*cos(a+.13),-3+25*sin(a+.13)]],1.7,cream,.72);
+    }
+    spot(g,0,-2,5,5,ink);
+    flecks(g,0,0,77,'#ffd280',132);
+  });
+}
+poppy(536,332,1,.95,.42,4*beat,92);
+poppy(963,350,.71,.83,-.55,5.5*beat,12);
+// A connected running hand. The nib is broader on the downward strokes.
+const letters = [
+  [[-12,-41,.1],[6,-72,.22],[43,-95,.46],[76,-99,.57],[96,-86,.77],[91,-60,.96],[60,-42,.5],[28,-43,.14]],
+  [[58,-86,.1],[40,-52,.98],[22,-7,.89],[11,8,.24],[17,-2,.1],[41,-8,.29],[61,-22,.18],[91,-39,.12]],
+  [[103,-32,.1],[95,-39,.39],[80,-34,.84],[68,-12,.93],[73,-1,.58],[89,-4,.32],
+    [103,-25,.27],[99,-38,.33],[96,-27,.58],[106,-21,.45],[119,-26,.21],[131,-39,.17],
+    [121,-9,.9],[102,46,.58],[116,4,.2],[140,-32,.4],[154,-37,.73],[157,-24,.96],
+    [145,-6,.74],[128,-1,.27],[124,-8,.18],[146,-5,.27],[165,-14,.19],[184,-38,.14],
+    [173,-8,.94],[153,45,.62],[169,2,.19],[191,-33,.51],[207,-37,.8],[209,-25,.97],
+    [197,-6,.72],[180,-1,.3],[176,-7,.15],[198,-4,.27],[217,-13,.17],[239,-38,.18],
+    [227,-9,.94],[234,0,.62],[253,-13,.26],[270,-40,.12],[253,9,.99],[230,51,.68],
+    [204,58,.38],[203,43,.4],[235,25,.33],[283,5,.22],[316,-18,.04]],
+];
+const signature = letters.map(pts=>stroke(pts,{color:ink,width:9,step:1}));
+const distance = signature.reduce((n,s)=>n+s.length,0);
+timeline.push(t=>{
+  ctx.save();
+  ctx.translate(1145,570);ctx.rotate(-.08);ctx.scale(1.05,1.05);
+  let length = distance * between(t,10*beat,14*beat);
+  for(const s of signature) {
+    s.draw(ctx, length/s.length);
+    length -= s.length;
+  }
+  ctx.restore();
+});
+layer([1090,650,415,100],8.25,8.85,g=>{
+  g.fillStyle='#544938';
+  g.font='italic 25px Georgia, serif'; g.textAlign='center';g.letterSpacing='2px';
+  g.fillText('Papaver rhoeas',1292,693);
+  line(g,[[1168,654],[1416,654]],1,ochre,.8);
+});
+
+// One sheet of tooth above every medium.
+layer([0,0,W,H],-2,-1,g=>{
+  for(let i=0;i<165000;i++){
+    g.fillStyle=i%2?'#36271316':'#ffffed42';
+    g.fillRect(W*rng(),H*rng(),.4+1.35*rng(),.4+1.25*rng());
+  }
+});
+function draw(t){for(const paint of timeline) paint(t);}
+window.__meta={ W,H,FPS,DURATION };
+window.__draw=draw;
+document.fonts.ready.then(()=>{
+  window.__ready=true;
+  if(new URLSearchParams(location.search).has('render')) return;
+  let playing=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let t = playing ? 0 : DURATION, previous=performance.now();
+  function seek(value){
+    t = Math.max(0,Math.min(value,DURATION));
+    draw(t);
+    if(t===DURATION) playing=false;
+  }
+  function toggle() {
+    if(t===DURATION) seek(0);
+    playing=!playing;
+  }
+  function play(now){
+    if(playing) seek(t+Math.max(0,now-previous)/1000);
+    previous=now;
+    requestAnimationFrame(play);
+  }
+  canvas.addEventListener('click',toggle);
+  addEventListener('keydown',e=>{
+    if(e.code==='Space'){e.preventDefault();toggle();}
+    if(e.code==='KeyR'){seek(0);playing=true;}
+    if(e.code==='ArrowLeft'||e.code==='ArrowRight'){
+      playing=false;
+      seek(t+(e.code==='ArrowLeft'?-.25:.25));
+    }
+  });
+  seek(t); requestAnimationFrame(play);
+});
+</script>
+</body>
+</html>

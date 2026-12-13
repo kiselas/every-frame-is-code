@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Место в облаке · Ника и Бип</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#211927;color:#fff4e4;font:14px system-ui,sans-serif;overflow:hidden}
+main{height:100dvh;display:grid;place-items:center;grid-template-rows:minmax(0,1fr) auto}
+canvas{display:block;width:min(100vw,calc((100dvh - 60px)*16/9));cursor:pointer}
+nav{display:flex;align-items:center;justify-content:center;gap:12px;width:min(96vw,920px);height:60px}
+button{color:inherit;cursor:pointer;background:#47374e;border:0;padding:9px 14px;border-radius:20px;font:600 14px system-ui}
+#play{background:#ffcb6e;color:#321b26;min-width:100px}
+input{accent-color:#ffc761;flex:1;min-width:0}output{font:bold 12px monospace}
+[aria-pressed=false]{opacity:.64}nav[hidden]{display:none}
+body.render main{display:block}body.render canvas{width:1280px}
+dialog{max-width:min(485px,94vw);padding:24px;color:inherit;background:#30253a;border:1px solid #6c526a;border-radius:20px}
+dialog::backdrop{background:#1b1024c9}
+dialog label,dialog input,dialog select{display:block;margin:10px 0;width:100%}
+dialog input,dialog select{padding:9px;font:inherit;border:1px solid #947495;border-radius:8px;color:#fffbef;background:#271c30}
+dialog p{font-size:13px;color:#dacbdd}dialog h2{margin:0}#apply{background:#93eedf;color:#142329}
+dialog button{margin:4px}#error{color:#ffb19a}
+@media(max-width:580px){nav{gap:4px}button{padding:9px}#play{min-width:85px}output{display:none}}
+</style></head>
+<body><main>
+<canvas width="1280" height="720" aria-label="Ника и Бип в студии обсуждают резервную копию"></canvas>
+<nav hidden>
+<button id="play">▶ Слушать</button>
+<input aria-label="Время" type="range" id="time" min="0" step="0.001" value="0">
+<output id="clock"></output>
+<button id="sub" aria-pressed="true" aria-label="Субтитры">Аа</button>
+<button id="again" aria-label="С начала">↺</button>
+<button id="dub">Озвучка</button>
+</nav>
+</main>
+<dialog id="editor">
+<h2>Сменить реплику</h2>
+<p>Выберите короткую запись голоса без музыки. Звук обрабатывается в браузере. Остальные реплики сдвинутся автоматически.</p>
+<label>Реплика<select id="line"></select></label>
+<label>Субтитры<input id="words" maxlength="52" required></label>
+<label>Аудиофайл<input id="file" type="file" accept="audio/*"></label>
+<p id="error" role="alert"></p>
+<button id="apply">Применить</button><button id="close">Закрыть</button><button id="save">Скачать voice.js</button>
+<p>Изменения живут до перезагрузки. Чтобы сохранить их в проекте, поместите скачанный файл вместо voice.js в копию примера.</p>
+</dialog>
+<!-- Russian dialogue was synthesized locally with Piper. Pitch, formants and timing edited.
+Denis and Dmitri voices. Dmitri uses hifi_tts_92, Hi-Fi Multi-Speaker English TTS Dataset,
+NVIDIA Corporation, Bakhturina, Lavrukhin, Ginsburg and Zhang (2021), reader 92 Cori Samuel.
+https://www.openslr.org/109/ · CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ -->
+<!-- Bundled Three.js 0.160.1
+The MIT License
+
+Copyright © 2010-2023 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+-->
+<script src="../../runtime/vendor/three-0.160.1/three.min.js"></script>
+<script src="../../runtime/speech.js"></script>
+<script src="../../runtime/dialogue.js"></script>
+<script src="../../runtime/puppets.js"></script>
+<script src="voice.js"></script>
+<script src="booth.js"></script>
+<script>
+'use strict';
+const params=new URLSearchParams(location.search);
+const render=params.has('render'), W=1280,H=720;
+const cv=document.querySelector('canvas'), g=cv.getContext('2d',{alpha:false});
+let bank=VoiceBank,cast=Dialogue.cast(bank.takes);
+const fps=bank.fps, frame=booth(THREE,W,H);
+const btn=document.getElementById('play'), time=document.getElementById('time');
+const sub=document.getElementById('sub'), clock=document.getElementById('clock');
+let captions=!params.has('clean');
+function draw(t){
+  g.drawImage(frame(t,cast,bank.drops),0,0);
+  const line=cast.at(t).caption;
+  if (captions && line){
+    const name=line.who==='nika'?'Ника':'Бип';
+    g.font='bold 30px Arial';
+    const nameWidth=g.measureText(name).width;
+    const w=Math.min(W*.9,nameWidth+g.measureText(line.text).width+86),x=(W-w)/2;
+    g.fillStyle='rgba(28,18,33,.93)';
+    g.beginPath();g.roundRect(x,604,w,70,19);g.fill();
+    g.fillStyle=line.who==='nika'?'#ffbf74':'#82f8eb';
+    g.fillText(name,x+24,649);
+    g.fillStyle='#958391';g.fillRect(x+nameWidth+43,622,2,34);
+    g.fillStyle='#fff9ea';g.fillText(line.text,x+nameWidth+62,649,w-nameWidth-86);
+  }
+  if(!render){
+    time.value=t;clock.value=t.toFixed(1)+' / '+bank.duration.toFixed(1)+' с';
+  }
+}
+function metadata(){
+  window.__meta={W,H,FPS:fps,DURATION:bank.duration};
+  window.__shots=bank.takes.map(({start,end,who},i)=>({id:who+(i+1),start,end}));
+}
+metadata();
+window.__draw=draw;
+window.__renderAudio=async()=>bank.audio;
+if(render)document.body.classList.add('render');
+else{
+  const player=new Audio('data:audio/wav;base64,'+bank.audio);
+  time.max=bank.duration;
+  document.querySelector('nav').hidden=false;
+  let raf;
+  function tick(){
+    draw(player.currentTime);
+    if(!player.paused)raf=requestAnimationFrame(tick);
+  }
+  function toggle(){
+    if(player.paused)player.play().catch(()=>{btn.textContent='Повторить'});
+    else player.pause();
+  }
+  player.onplay=()=>{btn.textContent='Ⅱ Пауза';cancelAnimationFrame(raf);tick()};
+  player.onpause=()=>{btn.textContent='▶ Слушать';cancelAnimationFrame(raf);draw(player.currentTime)};
+  player.onended=()=>{btn.textContent='↺ Ещё раз'};
+  function seek(t){player.pause();player.currentTime=Math.max(0,Math.min(bank.duration,t));draw(player.currentTime)}
+  cv.onclick=btn.onclick=toggle;
+  time.oninput=()=>seek(time.valueAsNumber);
+  sub.setAttribute('aria-pressed',String(captions));
+  sub.onclick=()=>{captions=!captions;sub.setAttribute('aria-pressed',String(captions));draw(player.currentTime)};
+  document.getElementById('again').onclick=()=>{seek(0);toggle()};
+  addEventListener('keydown',e=>{
+    if(e.target.closest('button,input,dialog'))return;
+    if(e.code==='Space'){e.preventDefault();toggle()}
+    if(e.code==='ArrowRight'||e.code==='ArrowLeft')seek(player.currentTime+(e.code==='ArrowRight'?1:-1)/fps);
+  });
+  const start=Number(params.get('t')||0);
+  if(Number.isFinite(start)&&start>0)seek(start);else draw(0);
+  const get=id=>document.getElementById(id);
+  const editor=get('editor'),line=get('line'),words=get('words'),file=get('file');
+  const decode=async bytes=>{
+    const result=await new OfflineAudioContext(1,1,24000).decodeAudioData(bytes);
+    const pcm=new Float32Array(result.length);
+    for(let i=0;i<result.numberOfChannels;i++){
+      const channel=result.getChannelData(i);
+      for(let j=0;j<pcm.length;j++)pcm[j]+=channel[j]/result.numberOfChannels;
+    }
+    return pcm;
+  };
+  function editLine(){
+    words.value=bank.takes[line.selectedIndex].text;
+    file.value='';get('error').textContent='';
+  }
+  get('dub').onclick=()=>{
+    player.pause();
+    line.replaceChildren(...bank.takes.map((v,i)=>new Option((i+1)+'. '+(v.who==='nika'?'Ника':'Бип')+' · '+v.text)));
+    line.selectedIndex=Math.max(0,cast.at(player.currentTime).index);
+    editLine();editor.showModal();
+  };
+  line.onchange=editLine;
+  get('close').onclick=()=>editor.close();
+  get('apply').onclick=async()=>{
+    const index=line.selectedIndex, text=words.value.trim(), clip=file.files[0];
+    if(!text || !clip){get('error').textContent='Укажите текст и аудиофайл.';return}
+    get('apply').disabled=true;
+    try {
+      const voice=await decode(await clip.arrayBuffer());
+      if(voice.length<.5*24000||voice.length>15*24000)throw Error('Нужна запись от 0,5 до 15 секунд.');
+      const old=await decode(Uint8Array.from(atob(bank.audio),ch=>ch.charCodeAt(0)).buffer);
+      const lines=bank.takes.map(({who,text:previous,gap,start,end},i)=>({
+        who,gap,text:i===index?text:previous,
+        samples:i===index?voice:old.slice(Math.round(start*24000),Math.round(end*24000))
+      }));
+      const next=Dialogue.compile(lines,{fps,tail:1.6,drops:[{after:1,delay:.84},{after:3,delay:.63}]});
+      if(!editor.open)return;
+      bank=next;cast=Dialogue.cast(bank.takes);metadata();
+      player.src='data:audio/wav;base64,'+bank.audio;
+      time.max=bank.duration;
+      seek(bank.takes[index].start-.15);
+      editor.close();toggle();
+    }catch(err){get('error').textContent='Не удалось заменить реплику. '+err.message}
+    finally{get('apply').disabled=false}
+  };
+  get('save').onclick=()=>{
+    const a=document.createElement('a');
+    a.download='voice.js';
+    a.href=URL.createObjectURL(new Blob(['window.VoiceBank = '+JSON.stringify(bank).replaceAll('<','\\u003c')+';'],{type:'text/javascript'}));
+    a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  };
+}
+window.__ready=true;
+</script></body></html>

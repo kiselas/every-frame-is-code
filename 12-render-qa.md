@@ -34,6 +34,8 @@ node render/still.mjs film.html stills/ two fast@0.3       # shots of a runtime/
 
 ## Checklist
 
+For comparison against an approved frame, plotted values or a music cue, use [Studio](28-studio.md). Its [local review page](render/review.html) saves timestamped observations as JSON.
+
 **Composition and text**
 - [ ] Text doesn't overlap objects and isn't placed on the brightest spot
 - [ ] Text stays within safe zones, not cropped by edges
@@ -41,7 +43,7 @@ node render/still.mjs film.html stills/ two fast@0.3       # shots of a runtime/
 - [ ] Every frame makes it clear where to look
 
 **Motion and pacing**
-- [ ] No motionless stretch longer than 2 s
+- [ ] Still holds serve reading, anticipation, or emphasis. Playback reveals any unintended lulls.
 - [ ] No linear motion where an eased curve is needed
 - [ ] Shots get shorter toward the peak, with a pause before it
 - [ ] The first 2 seconds hook the viewer (for vertical platforms)
@@ -53,7 +55,7 @@ node render/still.mjs film.html stills/ two fast@0.3       # shots of a runtime/
 - [ ] No flicker from `Math.random()` in rendering
 
 **Sound**
-- [ ] Cuts land on the beat
+- [ ] Cuts and accents align with the intended cue, such as a beat, spoken phrase, or impact
 - [ ] No single loud hits right after silence
 - [ ] Voice is intelligible over the music
 - [ ] Final loudness is around −14 LUFS

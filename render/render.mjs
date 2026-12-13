@@ -4,14 +4,14 @@
 // Optional: window.__renderAudio() -> base64 WAV.
 // Chrome: the installed Google Chrome by default; set CHROME_PATH for another binary.
 //
-// Speed: frames are captured with CDP Page.captureScreenshot (optimizeForSpeed) instead of an element
-// screenshot, which is 3-5x faster per frame, and the timeline is split into chunks that several
-// browsers render in parallel. Each chunk is encoded on its own and the chunks are joined without
-// re-encoding, so the result is the same as a single-process render.
+// Native opaque canvases can opt into raw capture. Other pages use CDP screenshots.
+// Workers encode independent chunks that are joined without another video encode.
 
 import { chromium } from 'playwright-core';
 import { spawn } from 'node:child_process';
-import { pathToFileURL } from 'node:url';
+import { once } from 'node:events';
+import { pageURL } from './page-url.mjs';
+import { openRawCapture } from './raw-capture.mjs';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -24,7 +24,7 @@ const HELP = `usage: node render.mjs <input.html> [out.mp4] [options]
   --draft                 fast preview: --scale 0.5 --fps 30 --format jpeg --preset veryfast
   --scale K               capture scale, e.g. 0.5 for a 960x540 draft of a 1080p page
   --fps N                 override the page FPS (the time step is 1/N)
-  --format png|jpeg       frame capture format (default png; jpeg is ~2x faster, lossy)
+  --format auto|png|raw|jpeg   auto uses raw for opted-in full-size canvases, PNG otherwise
   --quality Q             jpeg quality (default 92)
   --crf N, --preset P     x264 settings (default 18, slow)
   --voice FILE.wav        mix a voice-over into the page audio
@@ -34,6 +34,7 @@ const HELP = `usage: node render.mjs <input.html> [out.mp4] [options]
   --profile               time every frame, print the slowest ones and where the time goes`;
 
 // --- options ---------------------------------------------------------------
+const started = performance.now();
 const args = process.argv.slice(2);
 const flag = name => { const i = args.indexOf(name); if (i < 0) return false; args.splice(i, 1); return true; };
 const opt = (name, def) => { const i = args.indexOf(name); return i >= 0 ? args.splice(i, 2)[1] : def; };
@@ -50,13 +51,14 @@ const voice = opt('--voice', null);
 const music = opt('--music', null);
 const scale = parseFloat(opt('--scale', draft ? '0.5' : '1'));
 const fpsArg = opt('--fps', draft ? '30' : null);
-const format = opt('--format', draft ? 'jpeg' : 'png');
+const requested = opt('--format', draft ? 'jpeg' : 'auto');
 const quality = parseInt(opt('--quality', '92'), 10);
 const crf = opt('--crf', '18');
 const preset = opt('--preset', draft ? 'veryfast' : 'slow');
 const workersArg = opt('--workers', 'auto');
 const [input, out = 'out.mp4'] = args;
-if (!input || !['png', 'jpeg'].includes(format)) { console.error(HELP); process.exit(1); }
+if (!input || !['auto', 'png', 'raw', 'jpeg'].includes(requested)) { console.error(HELP); process.exit(1); }
+if (requested === 'raw' && scale !== 1) { console.error('raw capture requires --scale 1'); process.exit(1); }
 
 const launchOpts = process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' };
 const chromeArgs = [
@@ -64,8 +66,7 @@ const chromeArgs = [
   '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows',
   '--force-color-profile=srgb', '--hide-scrollbars',
 ];
-const url = pathToFileURL(path.resolve(input)).href + '?render';
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'mk-'));
+const url = pageURL(input);
 
 function run(cmd, argv, stdio = ['ignore', 'ignore', 'inherit']) {
   const p = spawn(cmd, argv, { stdio });
@@ -90,6 +91,15 @@ async function openPage() {
 // --- first browser: metadata, audio, then it becomes worker 0 ----------------
 const first = await openPage();
 const { W, H, DURATION } = first.meta;
+const nativeSize = scale === 1 && first.clip.x === 0 && first.clip.y === 0 &&
+  first.clip.width === W && first.clip.height === H;
+const optedIn = nativeSize && await first.page.evaluate(() =>
+  document.querySelector('canvas').dataset.capture === 'raw');
+const format = requested === 'auto' ? (optedIn ? 'raw' : 'png') : requested;
+if (format === 'raw' && !nativeSize) {
+  await first.browser.close();
+  throw new Error('raw capture requires a full-viewport canvas');
+}
 const FPS = fpsArg ? parseFloat(fpsArg) : first.meta.FPS;
 let to = toArg ? parseFloat(toArg) : DURATION;
 if (shotArg || listShots) {
@@ -113,7 +123,8 @@ const cores = os.cpus().length;
 const workers = Math.max(1, Math.min(workersArg === 'auto' ? Math.max(1, Math.min(6, Math.floor(cores / 4))) : parseInt(workersArg, 10), Math.ceil(total / FPS)));
 
 // chunks: several per worker, so a heavy scene does not leave the other workers idle
-const chunkLen = Math.max(FPS, Math.ceil(total / (workers * 4)));
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'mk-'));
+const chunkLen = Math.max(Math.ceil(FPS), Math.ceil(total / (workers * 4)));
 const chunks = [];
 for (let a = f0; a < f1; a += chunkLen) chunks.push({ a, b: Math.min(f1, a + chunkLen), file: path.join(tmp, `c${String(chunks.length).padStart(4, '0')}.mp4`) });
 
@@ -135,29 +146,87 @@ console.log(`${input}: ${total} frames, ${outW}x${outH} @ ${FPS} fps, ${format},
 const times = [];      // [t, drawMs, captureMs] per frame, for the report
 let done = 0, next = 0;
 const tStart = Date.now();
-const shot = { format, clip: null, optimizeForSpeed: true, captureBeyondViewport: false, fromSurface: true, ...(format === 'jpeg' ? { quality } : {}) };
+const shot = { format: format === 'jpeg' ? 'jpeg' : 'png', optimizeForSpeed: true, captureBeyondViewport: false, fromSurface: true, ...(format === 'jpeg' ? { quality } : {}) };
 
-async function worker(ctx) {
+async function encode(ctx, ch, raw) {
   const { page, cdp, clip } = ctx;
   const req = { ...shot, clip };
-  while (next < chunks.length) {
-    const ch = chunks[next++];
-    const ff = run('ffmpeg', ['-y', '-v', 'error', '-f', 'image2pipe', '-c:v', format === 'png' ? 'png' : 'mjpeg', '-framerate', String(FPS), '-i', '-',
-      '-vf', 'scale=trunc(iw/2)*2:trunc(ih/2)*2', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', crf, '-preset', preset, ch.file], ['pipe', 'ignore', 'inherit']);
+  const source = raw ? ['-f', 'rawvideo', '-pixel_format', 'rgba', '-video_size', `${W}x${H}`]
+    : ['-f', 'image2pipe', '-c:v', shot.format === 'png' ? 'png' : 'mjpeg'];
+  const ff = run('ffmpeg', ['-y', '-v', 'error', ...source, '-framerate', String(FPS), '-i', '-',
+    '-vf', 'scale=trunc(iw/2)*2:trunc(ih/2)*2', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', crf, '-preset', preset, ch.file], ['pipe', 'ignore', 'inherit']);
+  const samples = [];
+  let pipeError, draining;
+  ff.stdin.on('error', e => { pipeError = e; });
+  ff.done.catch(e => { pipeError = e; });
+  try {
     for (let i = ch.a; i < ch.b; i++) {
       const t = i / FPS;
-      // No getImageData here, not even for profiling: after a few readbacks Chrome moves the canvas
-      // from the GPU to the CPU and every drawImage gets ~50x slower. GPU work finishes inside capture.
-      const drawMs = await page.evaluate(t => { const a = performance.now(); window.__draw(t); return performance.now() - a; }, t);
-      const c0 = Date.now();
-      const { data } = await cdp.send('Page.captureScreenshot', req);
-      times.push([t, drawMs, Date.now() - c0]);
-      if (!ff.stdin.write(Buffer.from(data, 'base64'))) await new Promise(r => ff.stdin.once('drain', r));
+      const start = performance.now();
+      let drawMs, data;
+      if (raw) {
+        ({ data, drawMs } = await raw.capture(t, i));
+      } else {
+        drawMs = await page.evaluate(async t => { const a = performance.now(); await window.__draw(t); return performance.now() - a; }, t);
+        const result = await cdp.send('Page.captureScreenshot', req);
+        data = Buffer.from(result.data, 'base64');
+      }
+      const captureMs = performance.now() - start - drawMs;
+      // Draw the next frame while the previous write drains. Never queue a
+      // second write above the stream high water mark.
+      if (draining) await draining;
+      if (pipeError) throw pipeError;
+      draining = ff.stdin.write(data) ? null : once(ff.stdin, 'drain').catch(e => { pipeError = e; });
+      samples.push([t, drawMs, captureMs]);
       done++;
     }
-    ff.stdin.end(); await ff.done;
+    if (draining) await draining;
+    if (pipeError) throw pipeError;
+    ff.stdin.end();
+    for (const sample of samples) times.push(sample);
+    return ff;
+  } catch (error) {
+    done -= samples.length;
+    ff.stdin.destroy();
+    ff.kill();
+    await ff.done.catch(() => {});
+    throw error;
   }
-  await ctx.browser.close();
+}
+
+async function worker(ctx) {
+  let raw, previous;
+  try {
+    if (format === 'raw') {
+      try {
+        raw = await openRawCapture(ctx.page, W, H);
+      } catch (e) {
+        if (requested !== 'auto') throw e;
+        console.warn('Using PNG:', e.message);
+      }
+    }
+    while (next < chunks.length) {
+      const ch = chunks[next++];
+      let ff;
+      try {
+        ff = await encode(ctx, ch, raw);
+      } catch (e) {
+        if (requested !== 'auto' || !raw || e.name !== 'RawCaptureError') throw e;
+        // Restart the entire failed chunk so the FFmpeg pipe has just one format.
+        raw.close();
+        raw = null;
+        console.warn('Retrying with PNG:', e.message);
+        ff = await encode(ctx, ch, null);
+      }
+      // Overlap one encoder flush with capture of the next chunk.
+      const flushed = previous;
+      previous = ff.done;
+      await flushed;
+    }
+  } finally {
+    raw?.close();
+    await Promise.all([ctx.browser.close(), previous]);
+  }
 }
 
 const progress = setInterval(() => {
@@ -193,6 +262,7 @@ fs.rmSync(tmp, { recursive: true, force: true });
 const avg = k => times.reduce((s, r) => s + r[k], 0) / times.length;
 console.log(`done: ${out}  (${(avg(1) + avg(2)).toFixed(0)} ms per frame per worker: draw call ${avg(1).toFixed(1)} ms, capture ${avg(2).toFixed(0)} ms)`);
 if (profile) {
+  console.log(`end to end including browser startup, audio and mux: ${((performance.now() - started) / 1000).toFixed(2)}s`);
   // "draw" is only the JS side of __draw: the GPU finishes the frame inside the capture call,
   // so the capture column carries the real cost of heavy effects. Rank by the total.
   const fmt = s => `${Math.floor(s / 60)}:${(s % 60).toFixed(2).padStart(5, '0')}`;

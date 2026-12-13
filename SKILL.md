@@ -1,14 +1,28 @@
 ---
 name: motion-kit
-description: Code-drawn motion graphics, animated videos, explainers of 1-3 minutes with a story, kinetic typography, transitions, editing, Three.js scenes, pixel-art and retro films (fixed palettes, dithering, chiptune, demoscene effects) and browser games with strong game feel. Use when you need to make a good-looking animation, video, explainer, intro, interactive scene or game in HTML/JS and render it to MP4, or to break down a reference video.
+description: Design, build, and review code-drawn films, motion graphics, explainers, kinetic typography, Three.js scenes, pixel-art and retro animation, and browser games. Use for motion choreography, reference video breakdowns, and timing or performance audits of these artifacts.
 ---
 
 # Motion Kit
+
+For a new movement or a sequence of cues, use [motion design](20-motion-design.md) to decide what moves, when it lands, and what holds. For an existing animation, use [motion review](21-motion-review.md) to review, audit, simplify, find opportunities, or diagnose performance as requested.
+
+For a vocabulary question, review, or audit plan, use the relevant reference and project constraints. Build or export a scene only when the task calls for it.
 
 1. Read `00-agent-brief.md` in full. These rules are mandatory.
 2. Read the files for the task:
    - any video: `01-pipeline.md`, `04-motion-easing.md`, `06-montage.md`, `12-render-qa.md`, `13-performance.md`;
    - choosing a style: `03-visual-style.md`;
+   - talking characters, lip sync, dialogue, voxel actors, mascots or dubbing: `29-dialogue.md`, `runtime/speech.js`, `runtime/dialogue.js` and `examples/dialogue/`;
+   - cast design, speaker and listener gestures, automatic shot selection or local voice production: `30-character-factory.md`, `31-acting.md`, `32-director.md`, `33-voice-studio.md` and `examples/moon/`;
+   - Russian character dialogue: consult `examples/moon/AUDITION.md` before choosing voices. Audition Qwen3-TTS VoiceDesign for original voices described in words, CustomVoice for named presets and TeraTTSv2 for explicit stress. Check continuity across turns. Lock the chosen audio before timing the animation;
+   - comparing looks or building a style library: `22-style-studies.md`, open `examples/index.html` for interactive studies;
+   - mechanical cutaways, exploded views and product turntables: `24-anatomy.md`, `runtime/anatomy.js` and `examples/anatomy/`;
+   - miniature worlds, isometric scenes, blueprint and halftone finishes: `25-diorama.md`, `runtime/diorama.js` and `examples/diorama/`;
+   - handwriting, pressure strokes, watercolour, pencil, charcoal or hatching: `26-paint.md`, `runtime/paint.js` and `examples/paint/`;
+   - layered relief, felt, wood, gingerbread, clay, indexed lighting or ASCII: `27-craft.md` and `examples/craft/`;
+   - adaptive motion blur, beat alignment, frame notes, comparing rendered styles and checking plotted quantities: `28-studio.md`;
+   - papercraft, pop-up books and hinged cutouts: `23-papercraft.md` and `runtime/paper.js`, see `examples/paper/`;
    - transitions between scenes: `05-transitions.md`;
    - fire, particles, glow, grain, shaders: `07-effects-cookbook.md`;
    - titles and animated text: `08-kinetic-typography.md`;

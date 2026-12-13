@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Кофе на орбите · Motion Kit</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--a:#ffbf69;--mint:#8fe8d3}
+body{margin:0;background:#101522;color:#fff4e1;font:14px system-ui,sans-serif}
+main{height:100dvh;display:flex}
+section{min-width:0;flex:1;display:grid;place-items:center;grid-template-rows:minmax(0,1fr) auto;container-type:inline-size}
+canvas{display:block;width:min(100cqw,calc((100dvh - 64px)*16/9));cursor:pointer}
+nav{display:flex;align-items:center;gap:12px;width:min(95cqw,960px);height:64px}
+button,input,select{font:inherit;color:inherit;background:#253349;border:0;border-radius:9px;padding:9px;min-width:0}
+button{cursor:pointer;font-weight:600;padding:10px 15px}
+button:hover{filter:brightness(1.17)}
+#play,#save{background:var(--a);color:#251e2f}
+#play{min-width:104px}
+#time{flex:1;accent-color:var(--a);padding:0}
+output{font:bold 12px monospace}
+[aria-pressed=false]{opacity:.64}
+[hidden]{display:none!important}
+body.render main,body.render section{display:block}
+body.render canvas{width:1280px}
+aside{background:#192233;width:350px;overflow:auto;padding:21px;border-left:1px solid #35445c}
+header,footer{display:flex;align-items:center;justify-content:space-between;gap:8px}
+h1{font-size:20px;margin:0}
+small{font-size:10px;font-weight:bold;letter-spacing:2px;color:var(--mint)}
+fieldset{padding:0;margin:15px 0;border:none;min-width:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+label{color:#c3d2e8;font-size:12px}
+input,select{display:block;width:100%;margin-top:5px;font-size:14px;color:#fff}
+input[type=color]{height:34px;padding:3px}
+.wide,details{grid-column:span 2}
+summary{cursor:pointer}
+details fieldset{grid-template-columns:repeat(3,minmax(0,1fr))}
+p{font-size:12px;line-height:1.55;color:#b1c6dc}
+#msg{color:var(--mint)}
+#tabs{display:flex;margin-top:18px;border-bottom:1px solid #41506a}
+#tabs button{border-radius:0;background:none;color:#b1c6dc}
+#tabs [aria-selected=true]{color:var(--a);border-bottom:2px solid}
+#edit{color:var(--mint)}
+@container(max-width:620px){output{display:none}nav{gap:5px}button{padding:9px}#play{min-width:82px}}
+@media(max-width:800px){main:has(aside:not([hidden])){display:block;overflow:auto}body:has(aside:not([hidden])) section{height:auto;position:sticky;top:0;background:#101522}aside{width:100%;max-width:480px;margin:auto}}
+</style></head>
+<body><main><section>
+<canvas id="screen" width="1280" height="720" aria-label="Лика и Тико в лунном кафе"></canvas>
+<nav hidden>
+<button id="play">▶ Смотреть</button><input id="time" type="range" min="0" step=".001" value="0" aria-label="Время">
+<output id="clock"></output>
+<button id="sub" aria-pressed="true" aria-label="Субтитры">Аа</button>
+<button id="again" aria-label="Сначала">↺</button><button id="edit">Студия</button>
+</nav></section>
+<aside hidden>
+<header><div><small>MOTION KIT &nbsp; / &nbsp; 07</small><h1>Кофе на орбите</h1></div><button id="close" aria-label="Закрыть">✕</button></header>
+<div id="tabs"><button id="people">Герои</button><button id="lines">Режиссура и звук</button></div>
+<fieldset id="person">
+<label class="wide">Роль<select id="role"></select></label>
+<label>Персонаж<select id="preset"></select></label><label>Имя<input id="name" maxlength="16"></label>
+<label>Костюм<select id="costume"></select></label><label>Аксессуар<select id="accessory"></select></label>
+<label>Причёска<select id="haircut"></select></label><label>Характер<select id="intensity"><option value="0.5">Сдержанный</option><option value="1">Обычный</option><option value="1.3">Энергичный</option></select></label>
+<details open><summary>Палитра</summary><fieldset id="palette"></fieldset></details>
+</fieldset>
+<fieldset id="line" hidden>
+<label class="wide">Реплика<select id="take"></select></label>
+<label>Говорит<select id="who"></select></label><label>Пауза до, с<input type="number" step=".05" min="0" max="30" id="gap"></label>
+<label class="wide">Субтитры<input id="text" maxlength="62"></label>
+<label>Игра<select id="acting"></select></label><label>Слушатель<select id="react"></select></label>
+<label>План<select id="shot"></select></label><label>После фразы<select id="action"><option value="">Без действия</option><option value="launch">Взлёт чашки</option></select></label>
+<label class="wide">Заменить голосовой дубль<input id="file" type="file" accept="audio/*"></label>
+<button id="duplicate">＋ Копия</button><button id="remove">Удалить</button>
+</fieldset>
+<footer><button id="preview">▶ Проба</button><button id="save">Скачать HTML</button></footer>
+<p role="status" id="msg"></p>
+<p>Правки применяются сразу. Смена героя или субтитров сохраняет звук. Для новой речи выберите аудиофайл в разделе «Режиссура и звук».</p>
+</aside></main>
+<!-- Original Russian dialogue. Text-to-speech powered by TeraTTSv2 by TeraSpace.
+https://huggingface.co/TeraSpace/TeraTTSv2 · ru_f1 and ru_m5 · teacher sampler -->
+<!-- Bundled Three.js 0.160.1
+The MIT License
+
+Copyright © 2010-2023 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+-->
+
+<script src="../../runtime/vendor/three-0.160.1/three.min.js"></script>
+<script src="../../runtime/speech.js"></script>
+<script src="../../runtime/dialogue.js"></script>
+<script src="../../runtime/puppets.js"></script>
+<script src="../../runtime/acting.js"></script>
+<script src="../../runtime/director.js"></script>
+<script id="voices" src="voice.js"></script>
+<script src="stage.js"></script>
+<script src="studio.js"></script>
+</body></html>

@@ -1,0 +1,3 @@
+# Keep the vendored distribution byte-identical to the checksum in the credits.
+runtime/vendor/three-0.160.1/three.min.js -text
+scripts/*.sh text eol=lf

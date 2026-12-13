@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The bamboo clock · motion-kit</title>
+<style>
+  body:not(.render) { background:#f7f2e7 !important; height:100vh }
+  body.halftone { background:#ffefcb !important }
+  body.blueprint { background:#1a4482 !important }
+  body:not(.render) canvas { max-width:min(100vw, calc((100vh - 60px)*1.7777)); bottom:52px !important }
+  nav { position:fixed; bottom:12px; left:50%; transform:translateX(-50%); display:flex; gap:3px;
+    background:#fffef8; border:1px solid #29393632; padding:4px; border-radius:28px; }
+  button { font:600 clamp(11px,1.3vw,14px)/1.5 system-ui; color:#29413e; background:transparent;
+    padding:7px clamp(7px,1.25vw,19px); cursor:pointer; border:0; border-radius:20px; }
+  button[aria-pressed=true] { background:#29413e; color:white }
+  button:hover { box-shadow:inset 0 0 0 1px #29413e70 }
+</style>
+</head>
+<body>
+<canvas data-capture="raw" aria-label="A bamboo fountain tips, drops water into a garden pond and swings back."></canvas>
+<script src="../../runtime/film.js"></script>
+<script src="../../runtime/pixel.js"></script>
+<script src="../../runtime/diorama.js"></script>
+<script src="garden.js"></script>
+<script>
+'use strict';
+const params=new URLSearchParams(location.search);
+let finish=Diorama.finishes.includes(params.get('finish')) ? params.get('finish') : 'mini';
+const garden=Diorama.scene({
+  build:Garden.build, animate:Garden.animate, duration:8, span:10.58, yaw:-.44, pitch:.50,
+  target:[0,2.06,0], background:'#f7f2e7', light:{yaw:-1.07,pitch:1.04},
+  palette:['#f7f2e7','#f9bec3','#e57883','#ee6033','#ffc051','#a75328','#533745','#293945',
+           '#66808b','#a4a996','#325848','#7b8b4b','#b2c663','#358a92','#57c4c6','#a1eaee'],
+});
+function score(ac,bus,f,at) {
+  const cue=Garden.cue, {pluck,tick,ping,pad}=Film.audio;
+  if(at(0)>=0) pad(ac,at(0),7.94,bus.out,{notes:['C3','G3','D4'],g:.032,att:1.55});
+  for (const [t,n] of [[.27,'G4'],[1.12,'D5'],[1.78,'C5'],[2.26,'G5'],[cue.tip,'G3'],[cue.refill,'D5'],[6.55,'C5'],[7.06,'G4']]) {
+    const start=at(t);
+    if(start>=0) pluck(ac,start,bus.out,{note:n,g:.113,d:.78});
+  }
+  for(let i=0;i<18;i++) {
+    const t=at(cue.splash+i*.055);
+    if(t>=0) {
+      tick(ac,t,bus.out,.074,3200+Math.sin(i*2.7)*680);
+      ping(ac,t,bus.out,{freq:550+180*Math.sin(i*5),g:.028,d:.138});
+    }
+  }
+  if(at(cue.knock)>=0) {
+    tick(ac,at(cue.knock),bus.out,.32,1040);
+    ping(ac,at(cue.knock),bus.out,{freq:260,g:.225,d:.32});
+    pluck(ac,at(cue.knock),bus.verb,{note:'G4',g:.27,d:1.2});
+  }
+}
+const film=Film.create({
+  tempo:120, score, post(){},
+  shots:[{id:'garden',bars:4,bg:false,draw(ctx,s){garden.draw(ctx,s.t,finish);}}],
+});
+
+if(!params.has('render')) {
+  const nav=document.createElement('nav');
+  nav.setAttribute('aria-label','Scene finish');
+  document.body.append(nav);
+  function select(index) {
+    finish=Diorama.finishes[index];
+    document.body.className=finish;
+    [...nav.children].forEach((el,i)=>el.setAttribute('aria-pressed',String(i===index)));
+    film.preview?.refresh();
+  }
+  ['Miniature','Pixel','Blueprint','Halftone'].forEach((name,i)=>{
+    const button=document.createElement('button');
+    button.textContent=name;
+    button.title='Press '+(i+1);
+    button.onclick=e=>{e.stopPropagation(); select(i);};
+    nav.append(button);
+  });
+  select(Diorama.finishes.indexOf(finish));
+  addEventListener('keydown',e=>{
+    if(!e.altKey && !e.ctrlKey && !e.metaKey && /^[1-4]$/.test(e.key)) select(+e.key-1);
+  });
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)
+    document.fonts.ready.then(()=>requestAnimationFrame(()=>film.preview?.pause()));
+} else document.body.className='render';
+</script>
+</body>
+</html>

@@ -1,0 +1,71 @@
+{
+  "fps": 30,
+  "tail": 2.45,
+  "voices": {
+    "lika": {
+      "engine": "qwen",
+      "model": "voice-design",
+      "seed": 431,
+      "design": "Native Russian, standard Moscow pronunciation. Young adult woman, 24. Bright clear mezzo-soprano, slightly airy, light and nimble, with a mischievous smile. Natural conversational rhythm. Animated space traveller."
+    },
+    "tiko": {
+      "engine": "qwen",
+      "model": "voice-design",
+      "seed": 817,
+      "design": "Native Russian, standard Moscow pronunciation. A man about 40 with a warm low baritone, smooth and resonant, slightly grainy. Crisp measured diction, calm, friendly, understated dry humor. A deadpan barista in an animated comedy."
+    }
+  },
+  "lines": [
+    {
+      "who": "lika",
+      "file": "0.wav",
+      "text": "Один капучино, пожалуйста.",
+      "gap": 0.45,
+      "acting": "order",
+      "react": "happy"
+    },
+    {
+      "who": "tiko",
+      "file": "1.wav",
+      "text": "С сахаром?",
+      "gap": 0.33,
+      "react": "think"
+    },
+    {
+      "who": "lika",
+      "file": "2.wav",
+      "text": "Без сахара. И без гравитации.",
+      "gap": 0.45,
+      "acting": "playful",
+      "react": "puzzled",
+      "shot": "speaker"
+    },
+    {
+      "who": "tiko",
+      "file": "3.wav",
+      "text": "Как скажете!",
+      "gap": 0.47,
+      "action": "launch",
+      "shot": "wide",
+      "acting": "offer",
+      "react": "curious"
+    },
+    {
+      "who": "lika",
+      "file": "4.wav",
+      "text": "Эй! А кофе где?",
+      "gap": 1.65,
+      "shot": "wide",
+      "acting": "search",
+      "react": "surprised"
+    },
+    {
+      "who": "tiko",
+      "file": "5.wav",
+      "text": "Уже на орбите.",
+      "gap": 0.55,
+      "acting": "shrug",
+      "react": "doubt"
+    }
+  ]
+}

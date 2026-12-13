@@ -23,10 +23,10 @@ Short rules. Details in the neighboring files.
 10. Don't fall back on the default: a dark-blue background with an amber accent, a neon gradient, centered text for everything, random particles to fill empty space. If no style is specified, propose a style that follows from the subject.
 
 ## Motion
-11. Nothing moves linearly. Every motion follows an easing curve; large objects have anticipation and overshoot.
-12. Stagger instead of simultaneity: elements in a group start with a 30-80 ms offset.
-13. No dead stretches: something in the frame is always alive (breathing, drift, flicker), but not everything at once.
-14. Cuts and accents land on strong beats.
+11. Match the curve to the action. Use easing for arrivals and changes in speed, linear travel for steady processes, and anticipation or overshoot where the action supports it.
+12. Give each beat a lead and decide what follows, moves together, or stays fixed. Use stagger when the order conveys a relationship. See [motion design](20-motion-design.md).
+13. Hold the frame when stillness helps reading, anticipation, or emphasis. Add quiet ambient motion when an otherwise unintended lull feels frozen.
+14. Anchor cuts and accents to the cue that matters, such as contact, narration, or a strong beat in a music-led sequence.
 
 ## Text
 15. Fonts are loaded before the first frame (`document.fonts.ready`).
@@ -48,6 +48,6 @@ Short rules. Details in the neighboring files.
 
 ## Review
 23. Iterate on fragments with `render.mjs --draft`; run `--profile` when a render is slow, it names the slowest timecodes.
-24. After every version, render a contact sheet (one frame every 0.5 s) and look at it yourself. Look for: text overlaps, empty frames, static stretches longer than 2 s, elements running off the edges, brightness jumps.
+24. After each render, inspect a contact sheet (one frame every 0.5 s) for overlaps, unintended lulls, clipping, and brightness jumps. Play the affected interval to judge the movement and holds.
 25. Fix issues by specific frame, citing the timecode.
 26. No sharp isolated hits in the audio right after silence.
