@@ -8,8 +8,29 @@ cd "$(dirname "$0")/.."
 OUT="${1:-motion-kit.zip}"
 git archive --format=zip --prefix=motion-kit/ -o "$OUT" HEAD \
   SKILL.md LICENSE sources.md [0-9][0-9]-*.md \
-  runtime/film.js runtime/pixel.js runtime/pixel-fx.js runtime/chip.js runtime/inline.mjs runtime/README.md \
-  render/README.md render/package.json render/render.mjs render/contact-sheet.sh \
-  render/still.mjs render/analyze.mjs render/beatmap.mjs render/audio-analysis.mjs \
+  runtime/film.js runtime/paper.js runtime/pixel.js runtime/pixel-fx.js runtime/chip.js runtime/inline.mjs runtime/README.md \
+  runtime/anatomy.js runtime/diorama.js runtime/paint.js runtime/craft.js runtime/pixel-light.js runtime/studio.js \
+  runtime/dialogue.js runtime/puppets.js runtime/speech.js runtime/test/dialogue.test.mjs runtime/test/speech.test.mjs \
+  runtime/vendor/three-0.160.1/three.min.js runtime/vendor/three-0.160.1/LICENSE \
+  render/voice-track.mjs render/dialogue.mjs render/test/dialogue.check.mjs \
+  examples/dialogue/film.html examples/dialogue/booth.js examples/dialogue/voice.js examples/dialogue/script.json \
+  examples/dialogue/SCRIPT.md examples/dialogue/preview.jpg examples/dialogue/CREDITS.md \
+  runtime/acting.js runtime/director.js runtime/test/acting.test.mjs runtime/test/director.test.mjs runtime/test/puppets.test.mjs \
+  render/voice-studio.py render/test/voice-studio.test.py render/test/moon.check.mjs \
+  examples/moon/film.html examples/moon/stage.js examples/moon/studio.js examples/moon/voice.js \
+  examples/moon/qwen.json examples/moon/voice-qwen.js examples/moon/AUDITION.md \
+  examples/moon/voice-design.json examples/moon/voice-design.js \
+  examples/moon/script.json examples/moon/SCRIPT.md examples/moon/preview.jpg examples/moon/CREDITS.md \
+  runtime/test/anatomy.test.mjs runtime/test/diorama.test.mjs runtime/test/paint.test.mjs runtime/test/studio.test.mjs \
+  render/compare.mjs render/review.html render/test/studies.check.mjs \
+  examples/index.html examples/paper/preview.jpg \
+  examples/anatomy/film.html examples/anatomy/lens.js examples/anatomy/SCRIPT.md examples/anatomy/preview.jpg \
+  examples/diorama/film.html examples/diorama/garden.js examples/diorama/SCRIPT.md examples/diorama/preview.jpg \
+  examples/paint/film.html examples/paint/SCRIPT.md examples/paint/preview.jpg \
+  examples/craft/film.html examples/craft/SCRIPT.md examples/craft/preview.jpg \
+  render/README.md render/package.json render/package-lock.json render/render.mjs render/contact-sheet.sh \
+  render/still.mjs render/page-url.mjs render/raw-capture.mjs render/test/capture.check.mjs \
+  render/analyze.mjs render/beatmap.mjs render/audio-analysis.mjs \
+  examples/paper/film.html examples/paper/SCRIPT.md examples/paper/AUDIT.md runtime/test/paper.test.mjs \
   examples/gps/film.html examples/gps/SCRIPT.md examples/pixel/film.html examples/pixel/SCRIPT.md
 echo "skill archive: $OUT"

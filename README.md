@@ -59,6 +59,46 @@ Long films need more than good frames: a question, a through-line, chapters, cal
 
 To learn from someone else's film: `node render/analyze.mjs reference.mp4 out/` writes a report on its shots, pace, tempo and cuts, with contact sheets.
 
+## Talking characters
+
+[Coffee in orbit](examples/moon/film.html) opens a two-person animation studio. Click **Студия** to cast either role from eight original designs. Set the costume, colours and temperament. In **Режиссура и звук**, choose from 44 performances for each speaker and listener, edit pauses, change a camera angle or replace the audio. The standalone HTML saves a new editable film. The source page saves a replacement `voice.js`.
+
+[![Lika and Tiko watch a coffee cup lift off](examples/moon/preview.jpg)](examples/moon/film.html)
+
+Text-to-speech powered by [TeraTTSv2 by TeraSpace](https://huggingface.co/TeraSpace/TeraTTSv2). The [alternate Qwen3-TTS performances](examples/moon/AUDITION.md) include Serena and Ryan in CustomVoice and original characters in VoiceDesign. All three editions include prepared audio. See [Voice Studio](33-voice-studio.md) to generate new takes locally.
+
+[Character Factory](30-character-factory.md) · [Acting](31-acting.md) · [Director and export](32-director.md) · [Voice Studio](33-voice-studio.md) · [Credits](examples/moon/CREDITS.md)
+
+[Cloud storage](examples/dialogue/film.html) is an original Russian-language short. Nika and Beep trade lines, follow a falling drop with their eyes and react to each other. Click **▶ Слушать** to play. Choose **Озвучка** to replace a line with a local recording.
+
+[![Nika and Beep in their recording booth](examples/dialogue/preview.jpg)](examples/dialogue/film.html)
+
+[How to stage and dub a conversation](29-dialogue.md) · [Script](examples/dialogue/SCRIPT.md) · [Sources and credits](examples/dialogue/CREDITS.md)
+
+## Interactive studies
+
+Open [the live gallery](https://kiselas.github.io/every-frame-is-code/examples/) or [the offline gallery](examples/index.html) in Chrome. Every film has a shot plan, an editable example and a reusable drawing API.
+
+| [Iris](examples/anatomy/film.html) | [The bamboo clock](examples/diorama/film.html) |
+|---|---|
+| ![An exploded camera lens](examples/anatomy/preview.jpg) | ![A bamboo fountain in a miniature garden](examples/diorama/preview.jpg) |
+| [Anatomy](24-anatomy.md) · Drag to orbit, scrub to separate the optical groups. | [Diorama](25-diorama.md) · Switch finishes as the fountain tips. |
+| [Poppy](examples/paint/film.html) | [Summit line](examples/craft/film.html) |
+| ![Poppies painted in a field journal](examples/paint/preview.jpg) | ![A toy locomotive on an Alpine viaduct](examples/craft/preview.jpg) |
+| [Paint](26-paint.md) · Build up pigment, then follow a pressure-sensitive pen. | [Craft](27-craft.md) · Compare five relief materials, lit pixels and ASCII. |
+
+[Review a local film](render/review.html) with a beat map and timestamped notes. [Studio tools](28-studio.md) also cover adaptive motion blur, reference frame comparisons and checks for chart geometry.
+
+## Pop-up papercraft
+
+[The turning field](examples/paper/film.html) opens a windmill by a canal, turns the sails once and folds the village away. Open the HTML locally in Chrome and click for sound. The three prints below show the same frame at four seconds.
+
+<img src="examples/paper/preview.jpg" width="900" alt="The same paper windmill in green May, ochre harvest and blue frost inks">
+
+[Build a paper scene](23-papercraft.md) · [Canvas runtime](runtime/paper.js) · [Shot plan](examples/paper/SCRIPT.md) · [Inspiration](sources.md#pop-up-papercraft)
+
+Append `?print=harvest&frame=square` or `?print=frost&frame=portrait` to the page URL to change the inks and framing. Both [render tools](render/README.md) accept the same parameters.
+
 ## Pixel and retro
 
 A limit is a style. 160×90 pixels, 16 colors and four sound channels take away the defaults a model reaches for (gradients, glow, navy and amber) and leave what it does well: composition, timing, shapes. The pixel toolkit borrows the best ideas of [Pyxel](https://github.com/kitao/pyxel), PICO-8 and the demoscene and rebuilds them around `draw(t)`:
@@ -161,11 +201,17 @@ node render.mjs ../examples/demo/demo.html ../examples/demo/demo.mp4
 | [15-pixel-retro.md](15-pixel-retro.md) | Pixel art and retro looks: fixed palettes, dithering, sprites as text, Mode 7, the palette post pass, dithered transitions |
 | [16-chiptune.md](16-chiptune.md) | A score as text: MML on four channels, 8-bit sound effects, synced to the film's tempo map |
 | [17-demoscene.md](17-demoscene.md) | Per-pixel effects as functions of (x, y, t): plasma, tunnel, rotozoom, copper bars, fire and more |
+| [23-papercraft.md](23-papercraft.md) | Printed cutouts, moving hinges, pinned parts, projected shadows and paper sounds |
+| [Style studies](22-style-studies.md) · [gallery](examples/index.html) | Matched comparisons of motion, material and finish |
+| [Anatomy](24-anatomy.md) · [Diorama](25-diorama.md) | Mechanical assemblies, orthographic rendering and miniature worlds |
+| [Paint](26-paint.md) · [Craft](27-craft.md) | Pressure-sensitive strokes, washes, relief, pixel lighting and character cells |
+| [Studio](28-studio.md) | Beat maps, review notes, adaptive blur, frame comparisons and chart checks |
 | [runtime/](runtime/) | `film.js`: the runtime for long films, `pixel.js`, `pixel-fx.js` and `chip.js` for pixel and retro films, and `inline.mjs` to fold a film into one file |
 | [render/](render/) | Render, contact sheets, stills, reference breakdown, beat maps (Node + Playwright + ffmpeg) |
 | [examples/demo/](examples/demo/) | Demo film: script and source |
 | [examples/gps/](examples/gps/) | Four Clocks: a 90 s explainer built on the runtime, with its script and sources |
 | [examples/pixel/](examples/pixel/) | Sixteen Colors: a 64 s pixel film that uses the whole pixel toolkit, with its script |
+| [examples/paper/](examples/paper/) | The turning field, an eight-second pop-up loop in three palettes and three formats |
 | [scripts/pack-skill.sh](scripts/pack-skill.sh) | Builds `motion-kit.zip` for ChatGPT and Claude.ai. Releases build it automatically: just push a `vX.Y.Z` tag |
 | [sources.md](sources.md) | Sources and further reading |
 

@@ -78,11 +78,11 @@ function staggered(t, start, dur, i, n, spread = 0.4, curve = ease.outExpo){
 }
 ```
 
-Stagger order carries meaning: left to right (reading order), from center outward (explosion, reveal), from the point of contact (reaction), random seeded (organic).
+Use stagger when the order carries meaning, such as reading order, an outward reveal, or a reaction spreading from contact. Use simultaneous motion when the group represents one change. See [motion design](20-motion-design.md) for choosing the relationship.
 
 ## Continuous life
 
-A static frame longer than 1.5-2 s looks frozen. Minimal life:
+Use stillness for reading or emphasis. If a hold feels unintentionally frozen, try one quiet background cue.
 - scale breathing of 0.5-1.5% on a sine wave with a period of 3-5 s;
 - background and particle drift;
 - light flicker of 2-5%;

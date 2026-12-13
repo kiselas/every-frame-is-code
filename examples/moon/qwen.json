@@ -1,0 +1,80 @@
+{
+  "fps": 30,
+  "tail": 2.45,
+  "voices": {
+    "lika": {
+      "engine": "qwen",
+      "model": "qwen",
+      "speaker": "Serena",
+      "seed": 1234
+    },
+    "tiko": {
+      "engine": "qwen",
+      "model": "qwen",
+      "speaker": "Ryan",
+      "seed": 1234
+    }
+  },
+  "lines": [
+    {
+      "who": "lika",
+      "file": "0.wav",
+      "text": "Один капучино, пожалуйста.",
+      "gap": 0.45,
+      "acting": "order",
+      "react": "happy",
+      "instruct": "Speak natural native Russian. A cheerful young woman casually placing a coffee order, warm and polite."
+    },
+    {
+      "who": "tiko",
+      "file": "1.wav",
+      "text": "С сахаром?",
+      "gap": 0.33,
+      "react": "think",
+      "seed": 333,
+      "instruct": "Speak natural native Russian. A friendly barista asks a very short question with rising intonation."
+    },
+    {
+      "who": "lika",
+      "file": "2.wav",
+      "text": "Без сахара. И без гравитации.",
+      "gap": 0.45,
+      "acting": "playful",
+      "react": "puzzled",
+      "shot": "speaker",
+      "instruct": "Speak natural native Russian. Sound playful and confident. Pause briefly after the first sentence, then emphasize the surprising extra request."
+    },
+    {
+      "who": "tiko",
+      "file": "3.wav",
+      "text": "Как скажете!",
+      "gap": 0.47,
+      "action": "launch",
+      "shot": "wide",
+      "acting": "offer",
+      "react": "curious",
+      "seed": 333,
+      "instruct": "Speak natural native Russian. A helpful barista agrees with a little amused smile."
+    },
+    {
+      "who": "lika",
+      "file": "4.wav",
+      "text": "Эй! А кофе где?",
+      "gap": 1.65,
+      "shot": "wide",
+      "acting": "search",
+      "react": "surprised",
+      "seed": 99,
+      "instruct": "Speak natural native Russian. She suddenly notices her coffee is gone. Startled and confused, she raises her voice slightly."
+    },
+    {
+      "who": "tiko",
+      "file": "5.wav",
+      "text": "Уже на орбите.",
+      "gap": 0.55,
+      "acting": "shrug",
+      "react": "doubt",
+      "instruct": "Speak natural native Russian. Calm dry humor, matter-of-fact and understated, with a tiny smile."
+    }
+  ]
+}
