@@ -2,10 +2,10 @@
 
 ## Rendering to MP4
 
-Scripts live in the `render/` folder. Requirements: Node 18+, Chrome, ffmpeg.
+Scripts live in the `render/` folder. Use Node.js 20 or newer, Chrome and ffmpeg.
 
 ```bash
-cd render && npm install
+cd render && npm ci
 node render.mjs ../my-film.html ../out.mp4
 ```
 

@@ -7,7 +7,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 OUT="${1:-motion-kit.zip}"
 git archive --format=zip --prefix=motion-kit/ -o "$OUT" HEAD \
-  SKILL.md LICENSE sources.md [0-9][0-9]-*.md \
+  SKILL.md LICENSE CHANGELOG.md sources.md [0-9][0-9]-*.md \
   runtime/film.js runtime/paper.js runtime/pixel.js runtime/pixel-fx.js runtime/chip.js runtime/inline.mjs runtime/README.md \
   runtime/anatomy.js runtime/diorama.js runtime/paint.js runtime/craft.js runtime/pixel-light.js runtime/studio.js \
   runtime/dialogue.js runtime/puppets.js runtime/speech.js runtime/test/dialogue.test.mjs runtime/test/speech.test.mjs \

@@ -16,6 +16,8 @@ videos, explainers, kinetic typography, 3D scenes, pixel-art films and games, an
 
 </div>
 
+[Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md) · [Interactive gallery](https://kiselas.github.io/every-frame-is-code/examples/)
+
 ## Why
 
 Models can write graphics code, but without rules they produce the same screensaver every time: a dark navy background, a neon gradient, particles "for atmosphere", everything moving linearly and all at once, text on top of objects, and crossfades as the only transition.
@@ -162,7 +164,7 @@ In a plain chat, attach `00-agent-brief.md` and one or two topic files.
 ## Rendering
 
 ```bash
-cd render && npm install
+cd render && npm ci
 node render.mjs ../film.html ../film.mp4              # the whole film with sound
 node render.mjs ../film.html ../part.mp4 --from 20 --to 35 --draft   # quick preview of a fragment
 node render.mjs ../film.html ../film.mp4 --profile    # where the time goes, by timecode
@@ -171,7 +173,7 @@ node render.mjs ../film.html ../film.mp4 --profile    # where the time goes, by 
 
 Frames are captured over CDP and rendered by several browsers in parallel: the 60 s demo renders in about 3 minutes on a laptop, and a draft of a fragment in seconds. What makes a page fast or slow to render is measured in [13-performance.md](13-performance.md).
 
-Requires Node 18+, Google Chrome and ffmpeg. The page must expose `window.__meta`, `window.__draw(t)` and `window.__ready`; details in [01-pipeline.md](01-pipeline.md) and [render/README.md](render/README.md).
+Use Node.js 20 or newer, Google Chrome and ffmpeg. The page must expose `window.__meta`, `window.__draw(t)` and `window.__ready`. See [01-pipeline.md](01-pipeline.md) and [render/README.md](render/README.md).
 
 The full demo film (1080p, 60 fps, with sound):
 
