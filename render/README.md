@@ -12,10 +12,10 @@ Open [review.html](review.html) locally to load a film and an optional beat map,
 
 ## Installation
 
-Requires Node 18+, Google Chrome, and ffmpeg on PATH.
+The locked dependencies require Node.js 20 or newer. Install Google Chrome and put ffmpeg on PATH.
 
 ```bash
-npm install
+npm ci
 ```
 
 If Chrome isn't installed in the default location: `CHROME_PATH=/path/to/chrome node render.mjs ...`
