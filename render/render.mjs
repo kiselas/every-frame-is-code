@@ -245,9 +245,10 @@ const elapsed = (Date.now() - tStart) / 1000;
 console.log(`\rframe ${done}/${total}  ${(done / elapsed).toFixed(1)} fps  ${elapsed.toFixed(1)}s                 `);
 
 // --- join chunks, add audio ------------------------------------------------------
-const list = path.join(tmp, 'list.txt');
-fs.writeFileSync(list, chunks.map(c => `file '${c.file.replace(/\\/g, '/')}'`).join('\n'));
-const ffArgs = ['-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', list];
+// Older Windows FFmpeg builds need forward slashes to resolve files relative to the list.
+const list = path.join(tmp, 'list.txt').replaceAll(path.sep, '/');
+fs.writeFileSync(list, chunks.map(c => `file ${path.basename(c.file)}`).join('\n'));
+const ffArgs = ['-y', '-v', 'error', '-f', 'concat', '-i', list];
 for (const a of audioInputs) ffArgs.push('-ss', String(from), '-t', String(to - from), '-i', a);
 ffArgs.push('-map', '0:v');
 const af = [];
