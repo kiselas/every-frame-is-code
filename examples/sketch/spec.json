@@ -28,7 +28,7 @@
       ] }
     },
     {
-      "id": "turn", "beats": 13, "claim": "change", "energy": 0.55, "in": "cut",
+      "id": "turn", "beats": 13, "claim": "change", "energy": 0.9, "in": "cut",
       "picture": { "block": "sketch", "cast": { "owner": "kai", "lock": "uno" }, "set": "door", "lines": [
         { "who": "owner", "text": "I have lived here for nine years!", "act": "angry", "react": "deadpan" },
         { "who": "lock", "text": "Add one special character.", "act": "offer", "react": "think" }
@@ -43,7 +43,7 @@
       "sfx": [{ "at": { "$beat": 7.5 }, "kind": "ping" }]
     },
     {
-      "id": "button", "beats": 9, "claim": "change", "energy": 0.9, "in": "cut",
+      "id": "button", "beats": 9, "claim": "change", "energy": 0.5, "in": "cut",
       "picture": { "block": "sketch", "cast": { "owner": "kai", "lock": "uno" }, "set": "door", "on": true, "frame": "two", "lines": [
         { "who": "lock", "text": "Your password has expired.", "at": { "$beat": 2 }, "act": "deadpan", "react": "viewer", "cue": "off" }
       ] },

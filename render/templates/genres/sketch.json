@@ -38,7 +38,7 @@
       "note": "ESCALATION. The reasonable one answers normally; the odd one applies their own logic. The viewer learns the rule of the joke here."
     },
     {
-      "id": "turn", "beats": 13, "claim": "change", "energy": 0.6, "in": "cut",
+      "id": "turn", "beats": 13, "claim": "change", "energy": 0.9, "in": "cut",
       "picture": { "block": "sketch", "cast": { "ann": "lika", "bob": "uno" }, "set": "office", "lines": [
         { "who": "ann", "text": "TODO: tries harder", "at": { "$beat": 1 } },
         { "who": "bob", "text": "TODO: the line that loads the joke" }
@@ -54,7 +54,7 @@
       "note": "PUNCHLINE. At most 7 words, the surprise at the end of the line. The block stops both actors before it and moves the camera in. The answer is 1-3 words, or cut it."
     },
     {
-      "id": "button", "beats": 9, "claim": "change", "energy": 0.9, "in": "cut",
+      "id": "button", "beats": 9, "claim": "change", "energy": 0.5, "in": "cut",
       "picture": { "block": "sketch", "cast": { "ann": "lika", "bob": "uno" }, "set": "office", "on": true, "frame": "two", "lines": [
         { "who": "bob", "text": "TODO: the button", "at": { "$beat": 2 }, "act": "deadpan", "react": "viewer", "cue": "off" }
       ] },
