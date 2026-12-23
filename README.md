@@ -16,7 +16,7 @@ videos, explainers, kinetic typography, 3D scenes, pixel-art films and games, an
 
 </div>
 
-[Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md) · [Interactive gallery](https://kiselas.github.io/every-frame-is-code/examples/)
+[Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md) · [Interactive gallery](https://kiselas.github.io/every-frame-is-code/examples/)
 
 ## Why
 
