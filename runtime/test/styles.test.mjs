@@ -77,8 +77,10 @@ test('the fonts address asks for the weights the runtime draws with', () => {
   assert.equal(Styles.fontsHref({ fontsUrl: 'fonts.css' }), 'fonts.css');
 });
 
-test('the gallery page is the one the packs give', () => {
-  const dir = fileURLToPath(new URL('../../examples/styles/', import.meta.url));
+// the gallery is a page of the site, not a part of the skill archive (scripts/pack-skill.sh): in an unpacked skill there is nothing to compare
+const GALLERY = fileURLToPath(new URL('../../examples/styles/', import.meta.url));
+test('the gallery page is the one the packs give', { skip: !fs.existsSync(GALLERY + 'index.html') && 'no gallery page here (the skill archive)' }, () => {
+  const dir = GALLERY;
   const page = fs.readFileSync(dir + 'index.html', 'utf8').replace(/\r\n/g, '\n');
   const film = JSON.parse(page.match(/const FILM = ("[^"]*")/)[1]), duration = Number(page.match(/DURATION = ([\d.]+)/)[1]);
   const title = page.match(/<h1 id="title">/) && page.match(/<title>(.*) · motion-kit style packs<\/title>/)[1];
