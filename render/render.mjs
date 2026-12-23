@@ -10,7 +10,7 @@
 import { chromium } from 'playwright-core';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { pageURL } from './page-url.mjs';
+import { pageURL, pageReady } from './page-url.mjs';
 import { openRawCapture } from './raw-capture.mjs';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -81,8 +81,9 @@ async function openPage() {
   const page = await browser.newPage();
   page.on('console', m => { if (m.type() === 'error') console.error('[page]', m.text()); });
   page.on('pageerror', e => console.error('[page]', e.message));
+  const ready = pageReady(page);
   await page.goto(url);
-  await page.waitForFunction(() => window.__ready === true, null, { timeout: 120000 });
+  await ready();
   const meta = await page.evaluate(() => window.__meta);
   await page.setViewportSize({ width: meta.W, height: meta.H });
   const box = await page.evaluate(() => { const r = document.querySelector('canvas').getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height }; });

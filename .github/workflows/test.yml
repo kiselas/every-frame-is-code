@@ -44,6 +44,7 @@ jobs:
           - render/test/moon.check.mjs
           - render/test/capture.check.mjs
           - render/test/concat.check.mjs
+          - render/test/broken-page.check.mjs
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

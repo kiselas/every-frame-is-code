@@ -45,7 +45,7 @@
           { "id": "c", "kind": "pill", "label": "TODO: result" }
         ],
         "edges": [["a", "b"], ["b", "c", { "label": "TODO" }], ["b", "a", { "label": "TODO" }]],
-        "token": { "route": ["a", "b", "a", "b", "c"], "at": { "$word": "TODO" }, "dur": 4 }
+        "token": { "route": ["a", "b", "a", "b", "c"], "at": { "$beat": 1 }, "dur": 4 }
       },
       "note": "The mechanism that closes the loop: ends exactly where the first shot begins."
     }

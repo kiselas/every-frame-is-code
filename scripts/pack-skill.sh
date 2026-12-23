@@ -40,6 +40,7 @@ git archive --format=zip --prefix=motion-kit/ -o "$OUT" HEAD \
   render/post.mjs render/new.mjs render/templates/genres examples/lyapunov/spec.json \
   examples/lyapunov/voice.txt examples/lyapunov/SCRIPT.md examples/pixel/music-lab.html \
   examples/house/track.js render/music-fit.mjs render/sfx-fit.mjs render/ace-underscore.json CONTRIBUTING.md \
-  render/test/concat.check.mjs runtime/test/browser.check.mjs runtime/test/pixel-fx.test.mjs \
-  examples/pixel/stills/fx-sheet.jpg examples/lyapunov/preview.jpg .env.example
+  render/test/concat.check.mjs render/test/broken-page.check.mjs runtime/test/browser.check.mjs runtime/test/pixel-fx.test.mjs \
+  examples/pixel/stills/fx-sheet.jpg examples/lyapunov/preview.jpg examples/lyapunov/v1/film.html examples/lyapunov/v1/SCRIPT.md \
+  .env.example
 echo "skill archive: $OUT"
