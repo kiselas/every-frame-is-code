@@ -11,3 +11,4 @@ __pycache__/
 sheet*.png
 .DS_Store
 !examples/demo/teaser.gif
+!examples/pixel/teaser.gif

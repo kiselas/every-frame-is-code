@@ -1,0 +1,55 @@
+# Runs on every pull request and on main. The same commands work locally: see CONTRIBUTING.md.
+name: test
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Links in the docs
+        run: node scripts/check-links.mjs
+      - name: Runtime
+        run: node --test runtime/test/*.test.mjs
+      - name: Voice Studio
+        run: |
+          pip install numpy praat-parselmouth
+          python render/test/voice-studio.test.py
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        check:
+          - runtime/test/browser.check.mjs
+          - render/test/studies.check.mjs
+          - render/test/dialogue.check.mjs
+          - render/test/moon.check.mjs
+          - render/test/capture.check.mjs
+          - render/test/concat.check.mjs
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install FFmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: npm ci
+        working-directory: render
+      - run: node ${{ matrix.check }}

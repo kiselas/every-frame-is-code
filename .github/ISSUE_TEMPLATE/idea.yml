@@ -1,0 +1,15 @@
+name: Suggest a style or a feature
+description: A look, a format or a tool the kit is missing
+labels: [enhancement]
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: What would you like to make
+      description: The film or graphic you have in mind. Links to references help.
+    validations:
+      required: true
+  - type: textarea
+    id: gap
+    attributes:
+      label: Where the kit falls short today

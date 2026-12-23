@@ -1,0 +1,21 @@
+name: Show your film
+description: Share something you made with Motion Kit
+body:
+  - type: textarea
+    id: film
+    attributes:
+      label: Your film
+      description: A link or an attached video.
+    validations:
+      required: true
+  - type: textarea
+    id: how
+    attributes:
+      label: How you made it
+      description: The prompt, the agent, and what you had to fix by hand.
+  - type: checkboxes
+    id: consent
+    attributes:
+      label: Showcase
+      options:
+        - label: You may link to this film from the README
