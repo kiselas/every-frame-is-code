@@ -1,5 +1,44 @@
 # Motion Kit changelog
 
+## [1.4.0](https://github.com/kiselas/every-frame-is-code/releases/tag/v1.4.0) · 2026-12-23
+
+One `spec.json` and a script are now enough for a voiced vertical short. A single command checks the plan, speaks the text, renders the film and prepares the subtitles, the cover and the post. Cuts and stamps follow the spoken words, so the voice can change without redoing the film.
+
+### Vertical shorts
+
+- Start a film from one of 11 genres with `node render/new.mjs my-film --genre one-number`, then build it with `node render/make.mjs videos/my-film/spec.json`. The [short factory](37-short-factory.md) describes the whole line.
+- Tie shots, statements and effects to words, phrases or beats instead of seconds.
+- Keep text clear of the buttons in Reels, Shorts and TikTok. [Silent genres](34-silent-social.md) work with the sound off.
+- Show numbers with 12 picture blocks and [rules for honest infographics](35-infographics.md).
+- Read an automatic review of the rendered film: overlaps, safe areas, reading time, loudness, black and frozen frames.
+
+### Pick a voice
+
+- Use a free voice (Edge), your own key (Gemini, ElevenLabs, Yandex, OpenRouter), any OpenAI-style server, a model on your computer (Piper, Supertonic, TeraTTSv2, Qwen3-TTS), your own recording, or no voice at all. `node render/voice.mjs --engines` shows what is ready. See [Voice-over](38-voice-over.md).
+- Get the time of every word on your computer with faster-whisper, or from the pauses of the sound.
+- Stop a run before it spends more than you allow. Only a changed sentence is paid for again.
+- The direct Gemini, ElevenLabs and Yandex engines pass offline tests and have not been run with a real key yet. Reports are welcome.
+
+### Music
+
+- Write a track at the film's tempo with a local open model, [ACE-Step 1.5](36-electronic-music.md), or bring a file. It is cut to length, faded and ducked under the voice.
+
+### Fixed
+
+- Rendering works when the temporary folder has an apostrophe in its path. Thanks to @eamiyatui for the report and the fix ([#6](https://github.com/kiselas/every-frame-is-code/pull/6)).
+- A page with an error is reported instead of being waited for.
+- The review page seeks and takes notes in WebM files that do not state their duration.
+
+### Contributing
+
+- Every pull request now runs the full set of checks. The [contributing guide](CONTRIBUTING.md) lists the same commands for a local run.
+
+### Upgrading from 1.3
+
+Existing films need no changes. Run `npm ci` in `render/`. Voices on your computer need separate Python packages and models, listed in [Voice-over](38-voice-over.md).
+
+[Compare 1.3.0 and 1.4.0](https://github.com/kiselas/every-frame-is-code/compare/v1.3.0...v1.4.0)
+
 ## [1.3.0](https://github.com/kiselas/every-frame-is-code/releases/tag/v1.3.0) · 2026-12-13
 
 Motion Kit now covers a whole conversation, from casting the speakers to reviewing the final cut. [Try the seven interactive studies](https://kiselas.github.io/every-frame-is-code/examples/) or open `examples/index.html` in the unpacked skill.
