@@ -85,9 +85,11 @@ export function blockFiles() {
   for (const file of fs.readdirSync(dir).filter(f => /^blocks-[a-z0-9-]+\.js$/.test(f)).sort()) {
     const needs = (fs.readFileSync(dir + file, 'utf8').slice(0, 3000).match(/^\/\/\s*needs:\s*(.+)$/m) || [, ''])[1].split(',').map(s => s.trim()).filter(Boolean);
     for (const n of needs) if (!fs.existsSync(dir + n)) throw new Error(`runtime/${file} needs runtime/${n}, which does not exist`);
-    const before = new Set(B.names());
+    const src = fs.readFileSync(dir + file, 'utf8'), before = new Set(B.names());
     try { require('../runtime/' + file); } catch (e) { throw new Error(`runtime/${file} does not load in Node: ${e.message}`); }
-    out.push({ file, needs, blocks: B.names().filter(n => !before.has(n)) });
+    // the names the file added now, and those it registers by name in its source: the second holds when something loaded the file before us
+    const named = [...src.matchAll(/\bregister\(\s*['"]([a-z][a-z0-9-]*)['"]/g)].map(m => m[1]).filter(n => B.get(n));
+    out.push({ file, needs, blocks: [...new Set([...B.names().filter(n => !before.has(n)), ...named])] });
   }
   return (recipeFiles = out);
 }

@@ -32,7 +32,7 @@ A JSON file (`spec.json`) next to `voice.txt`. Everything not listed as required
   "id": "lyapunov",                                  // required: [a-z0-9-]+, names the output folder
   "title": "Lyapunov: first the scheme",             // required
   "lang": "ru",
-  "genre": "one-life",                               // required: how-it-works | one-life | one-number | timeline | versus | myth-vs-fact | countdown | process | statement | teaser | loop
+  "genre": "one-life",                               // required: how-it-works | one-life | one-number | timeline | versus | myth-vs-fact | countdown | process | statement | teaser | loop | teardown | sketch
   "thesis": "one concrete sentence",                 // required
   "hook": "the question the first 2 s ask",          // required
   "format": { "W": 1080, "H": 1920, "FPS": 30 },
@@ -127,6 +127,10 @@ All times in `p` are seconds from the start of the shot (anchors are already res
 | `card` | identity (a prop) | `layers: [{ kind: 'dictionary' \| 'article' \| 'plain', title, heading?, meta?, lines?: 9, offset?: [x, y], rot?, scale?, dim?, alpha?, stamps?: [{ text, at, tone: 'accent' \| 'ok', rot?, size?, pos?: [x, y], out?: { at, dur } }], strike?: { at }, out?: { at, dur } }]`. Documents and stamps: a stamp lands (anticipation, shake, ink) at `at` (a negative `at`: already on the card from the first frame); `out` on a stamp dissolves it like a label peeling off; `strike` draws a slash through the layer's earlier stamps |
 | `plate` | identity (a name) | `title`, `sub?`, `years?`, `facts?: [{ k, v }]`. A typographic name plate; the letters rise one by one |
 | `type` | typographic | `lines: [{ text, size?, tone? }]`. The picture is the text itself, for shots with `claim: "typographic"` |
+| `teardown` | structure, mechanism, identity | `parts`, `calls`, `open`, `close`. An object opens along its axis and its parts are named in turn: [40-teardown.md](40-teardown.md) |
+| `sketch` | identity, change | `cast`, `lines`, `set?`, `prop?`. Two characters play a joke with speech bubbles: [43-sketch.md](43-sketch.md) |
+
+The last two are recipe blocks. A recipe block lives in its own file, `runtime/blocks-<name>.js`; the linter knows it, and `make.mjs` adds the file to the page of a film that draws with it.
 
 Sub-pictures (in `split`) are `{ block: …, … }` objects again, so `split` of `columns` and `flow` is the "before/after" of the Lyapunov film. A block that needs a time not in the list takes it as `at`/`dur`.
 

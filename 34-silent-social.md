@@ -54,7 +54,7 @@ Numbered, to be cited in reviews.
 
 ## The genres
 
-Formats that need a person on camera (talking head, skit, reaction, vlog), a screen recording or found footage are outside this kit. What a code-drawn film can be:
+Formats that need a person on camera (talking head, reaction, vlog), a screen recording or found footage are outside this kit. A skit played by drawn characters is inside it: [43-sketch.md](43-sketch.md). What a code-drawn film can be:
 
 | Genre | The promise to the viewer | Spine | The picture is... | Length | Text budget | Kills it |
 |---|---|---|---|---|---|---|

@@ -236,6 +236,8 @@ node render.mjs ../examples/demo/demo.html ../examples/demo/demo.mp4
 | [examples/paper/](examples/paper/) | The turning field, an eight-second pop-up loop in three palettes and three formats |
 | [scripts/pack-skill.sh](scripts/pack-skill.sh) | Builds `motion-kit.zip` for ChatGPT and Claude.ai. Releases build it automatically: just push a `vX.Y.Z` tag |
 | [39-style-packs.md](39-style-packs.md) | Style packs: a look as one JSON file (two themes, two fonts, a texture) that any short can wear without a change to its shots. Ten packs in [styles/](styles/), a check for contrast and fonts, `film.html?pack=id` to restyle a finished film, a matrix that shows one film in all of them, a pack made from a brand's own colours, and [a live gallery](https://kiselas.github.io/every-frame-is-code/styles/) |
+| [40-teardown.md](40-teardown.md) | Teardown shorts: list the parts of an object in the spec, and it opens along its axis, names every part in turn and closes again. Eleven part shapes, a genre template, and [a flashlight](examples/teardown/spec.json) as the example |
+| [43-sketch.md](43-sketch.md) | A sketch short from a spec: two block characters, one joke in five shots, speech bubbles, reactions, a still beat before the punchline. [The smart lock](examples/sketch/spec.json) is the example |
 | [bench/](bench/) | The benchmark: the same film tasks given to an agent with the kit and without it, rendered, measured and put side by side for a blind vote. Shows what the kit adds on a new model and which chapters it no longer needs |
 | [sources.md](sources.md) | Sources and further reading |
 

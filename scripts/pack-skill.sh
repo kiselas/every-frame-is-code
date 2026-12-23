@@ -44,5 +44,8 @@ git archive --prefix=motion-kit/ -o "$OUT" HEAD \
   render/test/concat.check.mjs render/test/broken-page.check.mjs runtime/test/browser.check.mjs runtime/test/pixel-fx.test.mjs \
   examples/pixel/stills/fx-sheet.jpg examples/lyapunov/preview.jpg examples/lyapunov/v1/film.html examples/lyapunov/v1/SCRIPT.md \
   .env.example \
-  styles runtime/styles.js render/styles.mjs runtime/test/styles.test.mjs examples/styles/spec.json
+  styles runtime/styles.js render/styles.mjs runtime/test/styles.test.mjs examples/styles/spec.json \
+  40-teardown.md runtime/blocks-teardown.js runtime/test/teardown.test.mjs runtime/test/teardown.check.mjs examples/teardown/spec.json \
+  43-sketch.md runtime/blocks-sketch.js runtime/three-classic.js runtime/test/sketch.test.mjs runtime/test/sketch.check.mjs \
+  examples/sketch/spec.json examples/sketch/preview.jpg
 echo "skill archive: $OUT"

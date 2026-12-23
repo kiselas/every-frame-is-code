@@ -273,8 +273,11 @@ const fakeVoice = spec => {
 const only = (list, rule) => list.filter(f => f.rule !== rule);
 const todoOnly = r => assert.deepEqual(only(r.errors, 'todo').map(f => `${f.rule}${f.shot ? '@' + f.shot : ''}: ${f.message}`), []);
 
-test('there are 11 genres and each has a template and (unless silent) a voice skeleton', () => {
-  assert.equal(GENRES.length, 11);
+// the genres whose films are made without a voice: a loop, and a sketch (its lines are read in speech bubbles)
+const SILENT_GENRES = ['loop', 'sketch'];
+test('every genre has a template and (unless silent) a voice skeleton', () => {
+  assert.ok(GENRES.length >= 13);
+  assert.equal(new Set(GENRES.map(g => g.name)).size, GENRES.length, 'no genre is listed twice');
   for (const g of GENRES) {
     const f = path.join(GENRE_DIR, g.name + '.json');
     assert.ok(fs.existsSync(f), `${g.name}.json`);
@@ -284,7 +287,7 @@ test('there are 11 genres and each has a template and (unless silent) a voice sk
       const txt = fs.readFileSync(path.join(GENRE_DIR, g.name + '.voice.txt'), 'utf8'), paragraphs = txt.split(/\r?\n\s*\r?\n/).map(p => p.trim()).filter(Boolean);
       assert.equal(paragraphs.length, 1 + Math.max(...t.shots.flatMap(s => s.phrases || [])), `${g.name}: one paragraph per phrase`);
       assert.ok(paragraphs.every(p => /^\[TODO: .*\]$/.test(p)), `${g.name}: bracketed instructions`);
-    } else assert.equal(g.name, 'loop', 'only the loop is silent');
+    } else assert.ok(SILENT_GENRES.includes(g.name), `${g.name} has no voice in its template: a genre is voiced unless it is one of ${SILENT_GENRES.join(', ')}`);
   }
 });
 for (const g of GENRES) {
@@ -295,7 +298,8 @@ for (const g of GENRES) {
     todoOnly(plain);
     assert.ok(plain.errors.some(f => f.rule === 'todo'), 'TODO placeholders are errors');
     assert.deepEqual(plain.warnings, [], `no warnings without a voice: ${JSON.stringify(plain.warnings)}`);
-    const withMeta = lintSpec(t, { blocks: BLOCKS, voice: t.voice ? fakeVoice(t) : null });
+    // the real library, so that a genre built on a recipe block (runtime/blocks-<name>.js) is checked against that block
+    const withMeta = lintSpec(t, { blocks: loadBlocksMeta(), voice: t.voice ? fakeVoice(t) : null });
     todoOnly(withMeta);
     assert.deepEqual(withMeta.warnings.filter(f => !['genre-length', 'budget', 'budget-voice', 'voice-pace', 'hook-length', 'anchor-range', 'timeline-pace', 'countdown-items'].includes(f.rule)), [], `no structural warnings against the blocks metadata: ${JSON.stringify(withMeta.warnings)}`);
     // transition vocabulary, shot count, the through-line
@@ -344,7 +348,7 @@ test('formatJson is JSON: it parses back to the same value and drops undefined',
 });
 
 function runNode(script, args, cwd) { return spawnSync(process.execPath, [path.join(root, 'render', script), ...args], { cwd, encoding: 'utf8' }); }
-test('new.mjs --genres lists the 11 genres; an unknown genre prints the list and fails', () => {
+test('new.mjs --genres lists the genres; an unknown genre prints the list and fails', () => {
   const r = runNode('new.mjs', ['--genres']);
   assert.equal(r.status, 0);
   for (const g of GENRES) assert.ok(r.stdout.includes(g.name) && r.stdout.includes(g.promise), g.name);
