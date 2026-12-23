@@ -1,6 +1,41 @@
 # Sources and further reading
 
-The ideas and observations in this kit come from open community material published after the release of Claude Opus 5.5 (September 2026) and from the classics of animation, film editing and game design.
+This kit draws on open community material and the classics of animation, film editing, and game design.
+
+## Pop-up papercraft
+
+[Shikhar's Papercraft](https://github.com/xikhar/papercraft) ([MIT](https://github.com/xikhar/papercraft/blob/main/LICENSE)) inspired the use of hinged printed stock, tinted shadows and a shallow band of focus. See the upstream [material notes](https://github.com/xikhar/papercraft/blob/main/skills/papercraft/references/look.md) and [motion notes](https://github.com/xikhar/papercraft/blob/main/skills/papercraft/references/motion.md). Motion Kit supplies its own [Canvas implementation](runtime/paper.js), [guide](23-papercraft.md) and [windmill artwork and score](examples/paper/film.html).
+
+## Interactive studies and review tools
+
+For talking characters see [research and viewing notes](29-dialogue.md#references-to-study) and [the Russian voices, training data and Three.js credits](examples/dialogue/CREDITS.md).
+
+The [moon café](examples/moon/CREDITS.md) includes original geometry, procedural animation and locally processed speech. [Voice Studio](33-voice-studio.md) lists the optional Python tools, models and attribution for new recordings.
+
+The [study catalogue](22-style-studies.md) links to the techniques behind these independent implementations. The gallery thumbnails come from the local scenes.
+
+| Studies | References |
+| --- | --- |
+| Iris and the garden | [Anatomy Reveal](https://github.com/annnguyentt/anatomy-reveal-skill), [Open 3D Skills](https://github.com/Moh4696/open-3d-skills), [Diorama](https://github.com/educlopez/diorama) |
+| Poppy | [p5.brush](https://github.com/acamposuribe/p5.brush), [perfect-freehand](https://github.com/steveruizok/perfect-freehand) |
+| Summit line | [Craft Diorama](https://github.com/ID10-Soft/craft-diorama), [Pixelcore](https://github.com/xikhar/pixelcore), [ASCII Motion](https://github.com/zgyk4167/ascii-motion) |
+| Studio | [Motion Educator](https://github.com/zeative/motion-educator), [Explainer Film](https://github.com/FrancyJGLisboa/explainer-film), [Motion Graphics](https://github.com/igorls/motion-graphics) |
+
+## Motion design and review
+
+[Emil Kowalski's skills](https://github.com/emilkowalski/skills/tree/5206a950b715e0cabe7043ea0b2304332b91494e) are published under the [MIT license](https://github.com/emilkowalski/skills/blob/5206a950b715e0cabe7043ea0b2304332b91494e/LICENSE). The references below adapt their UI motion methods to time-driven shots, edits over recorded footage, and browser interactions.
+
+| Upstream skill | Motion Kit adaptation |
+| --- | --- |
+| [animate](https://github.com/emilkowalski/skills/tree/5206a950b715e0cabe7043ea0b2304332b91494e/skills/animate) | [Purpose, curve, and duration](20-motion-design.md#give-each-movement-a-job) |
+| [animate-expo](https://github.com/emilkowalski/skills/tree/5206a950b715e0cabe7043ea0b2304332b91494e/skills/animate-expo) | [Live input, release, and interruption](20-motion-design.md#handle-live-input) |
+| [choreograph](https://github.com/emilkowalski/skills/tree/5206a950b715e0cabe7043ea0b2304332b91494e/skills/choreograph) | [Roles, cue relationships, and event timing](20-motion-design.md#stage-the-beat) |
+| [animation-vocabulary](https://github.com/emilkowalski/skills/tree/5206a950b715e0cabe7043ea0b2304332b91494e/skills/animation-vocabulary) | [Translate a feel into a visible result](20-motion-design.md#turn-a-feel-into-a-testable-brief) |
+| [review-animations](https://github.com/emilkowalski/skills/tree/5206a950b715e0cabe7043ea0b2304332b91494e/skills/review-animations) | [Findings grounded in playback, frames, or code](21-motion-review.md#review-an-existing-scene) |
+| [find-animation-opportunities](https://github.com/emilkowalski/skills/tree/5206a950b715e0cabe7043ea0b2304332b91494e/skills/find-animation-opportunities) | [Identify moments that need a cue](21-motion-review.md#find-opportunities-or-simplify-existing-motion) |
+| [remove-animations](https://github.com/emilkowalski/skills/tree/5206a950b715e0cabe7043ea0b2304332b91494e/skills/remove-animations) | [Remove competing motion while preserving the cue](21-motion-review.md#find-opportunities-or-simplify-existing-motion) |
+| [improve-animations](https://github.com/emilkowalski/skills/tree/5206a950b715e0cabe7043ea0b2304332b91494e/skills/improve-animations) | [Prioritized, self-contained plans](21-motion-review.md#turn-a-broad-audit-into-executable-plans) |
+| [animation-performance](https://github.com/emilkowalski/skills/tree/5206a950b715e0cabe7043ea0b2304332b91494e/skills/animation-performance) | [Separate live jank from slow export](21-motion-review.md#diagnose-dropped-frames-and-slow-export-separately) |
 
 ## Code animation with Opus
 
@@ -33,8 +68,8 @@ The ideas and observations in this kit come from open community material publish
 - [Ditherpunk](https://surma.dev/things/ditherpunk/) by Surma and [Ordered dithering](https://en.wikipedia.org/wiki/Ordered_dithering): why a Bayer matrix is stateless and suits real-time; the look of *Return of the Obra Dinn*.
 - [Lospec palette list](https://lospec.com/palette-list): a large catalog of ready palettes.
 - [ChatMusician](https://arxiv.org/pdf/2402.16153) and [ComposerX](https://arxiv.org/html/2404.18081v1): why one-shot note writing by an LLM fails on structure, and why staged composition works better (behind `runtime/compose.js`).
-- [Euclidean rhythm](https://en.wikipedia.org/wiki/Euclidean_rhythm), [Tonal](https://github.com/tonaljs/tonal), [Strudel](https://strudel.cc/) (patterns as text; AGPL, so it is run as a tool through `strudel-render` and never embedded, see `22-electronic-music.md`) and [chiptune arrangement guides](https://ozzed.net/how-to-make-8-bit-music.shtml): the music-generation background.
-- [ACE-Step 1.5](https://github.com/ACE-Step/ACE-Step-1.5): an MIT text-to-music model run locally for film music (`render/ace-gen.py`), its [model card](https://huggingface.co/ACE-Step/Ace-Step1.5), see `22-electronic-music.md`.
+- [Euclidean rhythm](https://en.wikipedia.org/wiki/Euclidean_rhythm), [Tonal](https://github.com/tonaljs/tonal), [Strudel](https://strudel.cc/) (patterns as text; AGPL, so it is run as a tool through `strudel-render` and never embedded, see `36-electronic-music.md`) and [chiptune arrangement guides](https://ozzed.net/how-to-make-8-bit-music.shtml): the music-generation background.
+- [ACE-Step 1.5](https://github.com/ACE-Step/ACE-Step-1.5): an MIT text-to-music model run locally for film music (`render/ace-gen.py`), its [model card](https://huggingface.co/ACE-Step/Ace-Step1.5), see `36-electronic-music.md`.
 - [Fantasy console overview](https://www.davideaversa.it/blog/how-choose-fantasy-console/): PICO-8, TIC-80 and their constraints as a creative tool.
 
 ## Vertical video and non-Latin text
@@ -48,6 +83,6 @@ The ideas and observations in this kit come from open community material publish
 - Muted viewing and captions: [Digiday on Facebook's 85%](https://digiday.com/media/silent-world-facebook-video/), the [Verizon/Publicis survey](https://digiday.com/sponsored/75-percent-of-people-watch-mobile-videos-on-mute/) (69% muted in public, captions raise completion by about 80%).
 - Hooks and retention benchmarks: [TikTok 3-second hook statistics](https://insights.ttsvibes.com/tiktok-first-3-seconds-hook-retention-rate/), [TikTok view-rate benchmarks](https://www.shortimize.com/blog/what-is-a-good-view-rate-for-tiktok), [retention curves for TikTok ads](https://sociavault.com/blog/tiktok-ad-retention-curves-hook-optimization).
 - Reading speed for on-screen text: [University of Melbourne captioning style guide](https://www.unimelb.edu.au/accessibility/video-captioning/style-guide), [Netflix's 20 characters per second](https://en.wikipedia.org/wiki/Closed_captioning).
-- Cleveland and McGill, [Graphical Perception](https://www.textbookofusability.com/references/clevelandmcgill1984.html) (1984): the ranking of encodings behind `21-infographics.md`.
+- Cleveland and McGill, [Graphical Perception](https://www.textbookofusability.com/references/clevelandmcgill1984.html) (1984): the ranking of encodings behind `35-infographics.md`.
 - Edward Tufte, *The Visual Display of Quantitative Information*; Otto Neurath, Isotype; Claus Wilke, [Fundamentals of Data Visualization](https://clauswilke.com/dataviz/introduction.html).
 - Shu et al., [What Makes a Data-GIF Understandable?](https://arxiv.org/abs/2008.07227), IEEE VIS 2020: animated charts, what helps and hurts comprehension.

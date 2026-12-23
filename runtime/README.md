@@ -147,6 +147,26 @@ Digits sit in fixed cells, so a running number doesn't jitter. `format`: `'int'`
 
 Instruments in `Film.audio`, each `(ac, t, out, ...)`: `kick, hat, clap, tick, ping, pluck, bass, pad, riser, impact, sub, whoosh`; notes as `'A2'` or Hz (`Film.audio.hz`). For an existing track instead: `render/beatmap.mjs` gives the tempo map, `render.mjs --music track.wav` mixes it in.
 
+## Study modules
+
+Open [the gallery](../examples/index.html) or load just the classic scripts a shot uses.
+
+| Global | Guide and implementation |
+|---|---|
+| Anatomy | [Exploded assemblies](../24-anatomy.md) · [anatomy.js](anatomy.js) |
+| SpeechTrack, Dialogue, Puppets | [Talking characters](../29-dialogue.md) · [speech.js](speech.js) · [dialogue.js](dialogue.js) · [puppets.js](puppets.js) |
+| Puppets, Acting, Director | [Character Factory](../30-character-factory.md) · [44 gestures](../31-acting.md) · [Two-person direction](../32-director.md) · [acting.js](acting.js) · [director.js](director.js) |
+| Diorama | [Miniatures and finishes](../25-diorama.md) · [diorama.js](diorama.js) |
+| Paint | [Pressure, washes and hatching](../26-paint.md) · [paint.js](paint.js) |
+| Craft, PixelLight | [Relief and indexed lighting](../27-craft.md) · [craft.js](craft.js) · [pixel-light.js](pixel-light.js) |
+| Studio | [Exposure, music and charts](../28-studio.md) · [studio.js](studio.js) |
+
+## Paper cutouts
+
+For a new scene use `const stage = kit.scene()`, then `stage.place(card, x, z, { fold: { open: .2, close: 3 } })` once and `stage.draw(ctx, t)` per frame. See [shot setup and placement](../23-papercraft.md#block-a-shot-quickly).
+
+Load [paper.js](paper.js) as a classic script. Create a kit with `Paper.create()`, paint each design once with `kit.cut(w, h, paint)`, and pass an ordered array of pieces to `kit.draw(ctx, pieces, camera)`. Use `Paper.hinge(t, open, duration, close)` for the pose and `Paper.rustle(ac, at(open), bus.out)` for sound. See [the coordinate system and a minimal shot](../23-papercraft.md) and [the full example](../examples/paper/film.html).
+
 ## Pixel toolkit
 
 Three optional scripts for pixel and retro films. Each is a classic script with no dependencies; load them after `film.js`. A complete film that uses all of them: [examples/pixel/film.html](../examples/pixel/film.html).
@@ -174,6 +194,10 @@ Film.create({
 Notes: use `bg: false` on pixel shots so the runtime doesn't paint the theme background first; indexes of a frame in a shot must survive negative `s.t` (`((Math.floor(x) % n) + n) % n`), because the incoming shot of a transition is drawn before its start. In the live preview `at()` returns `-1` for moments before the playback start, so a score that must survive seeking derives the clock once: `const zero = at(f.DURATION) - f.DURATION;` and schedules at `zero + f.time(beat)` (`Chip.play` skips notes already in the past). Tests: `node --test "runtime/test/*.test.mjs"`.
 
 ## Preview
+
+After `window.__ready` in a live page, use `window.__film.preview` to connect a custom control. Call `pause()` before dragging, `seek(seconds)` to move, `refresh()` after changing a view, and `play()` to resume. Read `playing` to show the current state. The render path uses `__draw(t)` directly.
+
+Append `?paused&t=3` to inspect a pose without playing. Comma and period pause and step one output frame backwards or forwards. The preview sleeps on pause and wakes on navigation, overlay changes or playback.
 
 Open the page in Chrome. Click or `S` for sound, `Space` pause, `←` `→` previous / next shot, `Shift` + arrows ±1 s, `Home` restart, `L` loop the current shot, `D` debug overlay (shot, chapter, bar.beat, BPM, safe zone). URL: `?shot=id`, `?t=12.5`, `&loop`, `&debug`.
 

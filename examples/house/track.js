@@ -1,4 +1,4 @@
-// House template for strudel-render (see 22-electronic-music.md).  Render:
+// House template for strudel-render (see 36-electronic-music.md).  Render:
 //   npx strudel-render examples/house/track.js -o track.wav --end 64 --tail 1
 // ONE table drives the track: SECTIONS. `bars` of a section = bars of the film's shots, and BPM = the film's tempo
 // (Film.create({ tempo: BPM })), so every cut lands on a downbeat. Change SECTIONS, BPM and the chords; keep the rest.

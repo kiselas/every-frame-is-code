@@ -21,7 +21,7 @@ const SPEC = readJson(fx('spec-lyapunov.json'));
 const VOICE = { words: readJson(fx('lyapunov.voice.words.json')), phrases: readJson(fx('lyapunov.voice.phrases.json')) };
 const clone = o => JSON.parse(JSON.stringify(o));
 
-// Blocks.list() as 23-short-factory.md documents it (the real library is written separately)
+// Blocks.list() as 37-short-factory.md documents it (the real library is written separately)
 const P = (names, required = []) => Object.fromEntries(names.split(' ').map(n => [n, { type: 'any', required: required.includes(n) }]));
 const BLOCKS = [
   { name: 'bars', claim: 'magnitude, comparison, ranking', params: P('items unit max log order showValue', ['items']) },

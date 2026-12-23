@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Review · Motion Kit</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#171916;color:#eeeee3;font:15px/1.5 system-ui,sans-serif}
+main{width:min(1500px,96%);margin:auto}header,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{padding:18px 0;border-bottom:1px solid #44473e}header strong{letter-spacing:-.04em;font-size:23px;margin-right:auto}
+button,.file,input,select{border:1px solid #494b43;border-radius:6px;color:inherit;padding:9px 13px;background:#282c26;font:inherit}
+button,.file,select{cursor:pointer}button:hover,.file:hover{border-color:#d2ed81}button:disabled{opacity:.5;cursor:default}
+.primary{background:#d2ed81;color:#20261b;font-weight:600}.file input{position:absolute;width:1px;height:1px;opacity:0}
+.file:focus-within{outline:2px solid #fff}.layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px;padding-top:20px}
+.screen{background:#090a09;position:relative;display:grid;place-items:center;overflow:hidden;border-radius:6px}
+video{display:block;width:100%;height:min(58vh,55vw);object-fit:contain}#empty{position:absolute;text-align:center;padding:20px}
+#empty strong{font-size:clamp(20px,3vw,38px);font-weight:550;letter-spacing:-.04em}
+small,.sub{color:#b4b8aa}#meta{margin:12px 0;overflow-wrap:anywhere}#clock,time{font:15px monospace;color:#d2ed81}
+#clock{margin-right:auto}.timeline{display:block;height:56px;width:100%;background:#272a25;cursor:crosshair;margin:10px 0;touch-action:none}
+aside{border-left:1px solid #44473e;padding-left:22px}h2{font-size:18px;margin:0 auto 0 0}form{margin:20px 0 10px}
+#note{width:100%;margin-bottom:10px}ol{list-style:none;padding:0;max-height:54vh;overflow:auto}li{display:flex;align-items:start;border-top:1px solid #44473e;padding:10px 0}
+li button{background:none;text-align:left;border:none;padding:5px;overflow-wrap:anywhere}li button:first-child{flex:1}
+#fps{width:88px}#status{color:#ffb19a}p{margin:8px 0}#beats{font:13px monospace;margin:10px 0;color:#e3c88a}
+@media(max-width:850px){.layout{grid-template-columns:1fr}aside{padding:0;border:none}button,.file,input,select{padding:7px 9px}}
+</style>
+<main>
+<header><strong>Motion Kit / Review</strong>
+<label class="file primary">Open film<input id="film" type="file" accept="video/*,audio/*"></label>
+<label class="file">Beat map<input id="map" type="file" accept=".json"></label>
+<select id="alignment" aria-label="Music alignment"><option value="trim">Trimmed to beat 1</option><option value="full">Original track</option></select>
+</header>
+<div class="layout"><section>
+<div class="screen"><video id="v" playsinline></video><div id="empty"><strong>Inspect the cut</strong><p class="sub">Open a local film or music track. Files stay on this device.</p></div></div>
+<div class="row" id="meta"><output id="clock">0.000 / 0.000 s</output><small id="name"></small></div>
+<canvas class="timeline" id="rail" height="112" width="2000" role="slider" aria-label="Timeline" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" tabindex="0"></canvas>
+<div class="row">
+<button id="play" class="primary">Play</button><button id="prev" aria-label="Previous frame">−1f</button><button id="next" aria-label="Next frame">+1f</button>
+<label>fps <input id="fps" type="number" value="30" min="1" max="240" step="any"></label>
+<button id="snap" disabled>Nearest beat</button>
+<select id="rate" aria-label="Playback speed"><option value=".25">¼×</option><option value=".5">½×</option><option selected value="1">1×</option><option value="2">2×</option></select>
+</div>
+<p id="beats">Add a .beats.json from render/beatmap.mjs to see timing.</p>
+<small>Space plays or pauses · ← → step by frame · green lines mark bars · gold dots mark hits</small>
+<p role="alert" id="status"></p>
+</section>
+<aside><div class="row"><h2>Frame notes</h2><button id="save" disabled>Save JSON</button></div>
+<form><input id="note" type="text" placeholder="What changes here?" aria-label="Note" required maxlength="2000"><button>Add at playhead</button></form>
+<small>Click a note to revisit the cut. Save before closing.</small>
+<ol id="notes"></ol></aside></div>
+</main>
+<script src="../runtime/studio.js"></script>
+<script>
+const el = id => document.getElementById(id);
+const v = el('v'), rail = el('rail'), g = rail.getContext('2d');
+const fps = () => Math.min(240,Math.max(1,+el('fps').value || 30));
+let source, grid, map, notes = [], dirty = false, raf;
+function draw() {
+  const d = v.duration, t = v.currentTime;
+  const w = rail.width, h = rail.height;
+  g.clearRect(0,0,w,h);
+  if (!(d>0 && isFinite(d))) return;
+  el('clock').value = t.toFixed(3)+' / '+d.toFixed(3)+' s   ·   f '+Math.round(t*fps());
+  rail.setAttribute('aria-valuenow',t);rail.setAttribute('aria-valuemax',d);
+  function line(s,y,height,color,width) {
+    g.fillStyle=color;g.fillRect(s/d*w,y,width,height);
+  }
+  if(grid){
+    for(const s of grid.beats)line(s,48,42,'#979c91',2);
+    for(const s of grid.downbeats)line(s,12,78,'#bdda75',4);
+    for(const s of grid.hits)line(s,9,10,'#edbd5b',8);
+    const b = grid.nearest(t);
+    el('beats').textContent='Beat '+(b.index+1)+' at '+b.time.toFixed(3)+' s   ·   '+(b.delta>=0?'+':'')+Math.round(b.delta*1000)+' ms';
+  }
+  for(const n of notes)line(n.t,91,21,'#fd916b',8);
+  line(Math.min(t,d-d/w*5),0,h,'white',5);
+}
+function seek(t){if(isFinite(v.duration)){v.pause();v.currentTime=Math.max(0, Math.min(v.duration,t));draw()}}
+function step(k){seek((Math.round(v.currentTime*fps())+k)/fps())}
+function toggle(){if(v.src){if(v.paused)v.play().catch(e=>el('status').textContent=e.message);else v.pause()}}
+el('play').onclick=toggle;v.onclick=toggle;
+v.onplay=()=>{el('play').textContent='Pause';cancelAnimationFrame(raf);function loop(){draw();if(!v.paused)raf=requestAnimationFrame(loop)}loop()};
+v.onpause=()=>{el('play').textContent='Play';draw()};
+v.onloadedmetadata=()=>{v.playbackRate=+el('rate').value;draw()};
+v.onseeked=draw;v.onended=draw;el('fps').oninput=draw;
+v.onerror=()=>el('status').textContent='This browser cannot play this file.';
+el('rate').onchange=e=>v.playbackRate=+e.target.value;
+el('prev').onclick=()=>step(-1);el('next').onclick=()=>step(1);
+el('snap').onclick=()=>seek(grid.nearest(v.currentTime).time);
+function point(e){const rect=rail.getBoundingClientRect();seek((e.clientX-rect.left)/rect.width*v.duration)}
+rail.onpointerdown=e=>{rail.setPointerCapture(e.pointerId);point(e)};
+rail.onpointermove=e=>{if(rail.hasPointerCapture(e.pointerId))point(e)};
+document.onkeydown=e=>{
+  if(e.target.closest('input,button,select'))return;
+  if(e.key===' ')toggle();else if(e.key==='ArrowRight')step(1);else if(e.key==='ArrowLeft')step(-1);else return;
+  e.preventDefault();
+};
+function list(){
+  el('save').disabled=!notes.length;
+  el('notes').replaceChildren(...notes.map((n,i)=>{
+    const row=document.createElement('li'),jump=document.createElement('button'),remove=document.createElement('button');
+    const time=document.createElement('time');time.textContent=n.t.toFixed(3)+' s';
+    jump.append(time,document.createElement('br'),n.text);jump.onclick=()=>seek(n.t);
+    remove.textContent='×';remove.setAttribute('aria-label','Remove note '+(i+1));
+    remove.onclick=()=>{notes.splice(i,1);dirty=!!notes.length;list()};
+    row.append(jump,remove);return row;
+  }));draw();
+}
+el('film').onchange=e=>{
+  const file=e.target.files[0];e.target.value='';
+  if(!file || (dirty && !confirm('Discard unsaved notes?')))return;
+  if(source){URL.revokeObjectURL(source);map=grid=null;el('snap').disabled=true;el('beats').textContent='Add a beat map to see timing.'}
+  v.src=source=URL.createObjectURL(file);el('name').textContent=file.name;
+  el('empty').hidden=true;el('status').textContent='';notes=[];dirty=false;list();
+};
+function align(){
+  if(!map)return;
+  grid=Studio.music(map,{trimmed:el('alignment').value==='trim'});
+  el('snap').disabled=false;draw();
+}
+el('alignment').onchange=align;
+el('map').onchange=async e=>{
+  const file=e.target.files[0];if(!file)return;e.target.value='';
+  try{
+    const next=JSON.parse(await file.text());
+    Studio.music(next,{trimmed:false});map=next;align();el('status').textContent='';
+  } catch(err){el('status').textContent='Cannot read beat map. '+err.message}
+};
+el('note').onfocus=()=>v.pause();
+document.querySelector('form').onsubmit=e=>{
+  e.preventDefault();const text=el('note').value.trim();
+  if(!isFinite(v.duration)||!text)return;
+  notes.push({t:v.currentTime,text});notes.sort((a,b)=>a.t-b.t);
+  dirty=true;list();el('note').value='';el('note').blur();
+};
+el('save').onclick=()=>{
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify({file:el('name').textContent,fps:fps(),notes},null,2)],{type:'application/json'}));
+  a.download='review.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);dirty=false;
+};
+</script></html>

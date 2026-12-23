@@ -1,0 +1,83 @@
+{
+  "fps": 30,
+  "tail": 2.45,
+  "voices": {
+    "lika": {
+      "engine": "tera",
+      "model": "tera",
+      "speaker": "ru_f1",
+      "seed": 1234,
+      "sampler": "teacher"
+    },
+    "tiko": {
+      "engine": "tera",
+      "model": "tera",
+      "speaker": "ru_m5",
+      "seed": 1234,
+      "sampler": "teacher"
+    }
+  },
+  "lines": [
+    {
+      "who": "lika",
+      "file": "0.wav",
+      "text": "Один капучино, пожалуйста.",
+      "gap": 0.45,
+      "acting": "order",
+      "react": "happy",
+      "spoken": "Од+ин капуч+ино, пож+алуйста."
+    },
+    {
+      "who": "tiko",
+      "file": "1.wav",
+      "text": "С сахаром?",
+      "gap": 0.33,
+      "react": "think",
+      "spoken": "С с+ахаром?",
+      "seed": 333,
+      "delivery": "ask"
+    },
+    {
+      "who": "lika",
+      "file": "2.wav",
+      "text": "Без сахара. И без гравитации.",
+      "gap": 0.45,
+      "spoken": "Без с+ахара. И без гравит+ации.",
+      "acting": "playful",
+      "react": "puzzled",
+      "shot": "speaker"
+    },
+    {
+      "who": "tiko",
+      "file": "3.wav",
+      "text": "Как скажете!",
+      "gap": 0.47,
+      "action": "launch",
+      "shot": "wide",
+      "acting": "offer",
+      "react": "curious",
+      "spoken": "Как ск+ажете!",
+      "seed": 333
+    },
+    {
+      "who": "lika",
+      "file": "4.wav",
+      "text": "Эй! А кофе где?",
+      "gap": 1.65,
+      "shot": "wide",
+      "acting": "search",
+      "react": "surprised",
+      "spoken": "Эй! А к+офе гд+е?",
+      "seed": 99
+    },
+    {
+      "who": "tiko",
+      "file": "5.wav",
+      "text": "Уже на орбите.",
+      "gap": 0.55,
+      "spoken": "Уж+е на орб+ите.",
+      "acting": "shrug",
+      "react": "doubt"
+    }
+  ]
+}

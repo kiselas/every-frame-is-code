@@ -2,7 +2,7 @@
 // Usage: node lint-spec.mjs <spec.json> [--voice out/voice] [--json]
 //   --voice BASE   the voice files BASE.words.json and BASE.phrases.json (default: <spec folder>/out/voice); without them the timing checks are skipped
 //   --json         print the result { errors, warnings, info } as JSON instead of text
-// Exit code: 1 on any error, 0 otherwise, 2 when the spec cannot be read. The rules are listed in 23-short-factory.md, "Spec lint".
+// Exit code: 1 on any error, 0 otherwise, 2 when the spec cannot be read. The rules are listed in 37-short-factory.md, "Spec lint".
 import fs from 'node:fs';
 import path from 'node:path';
 import { lintSpec, loadBlocksMeta } from './spec-lib.mjs';

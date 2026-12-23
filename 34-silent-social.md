@@ -1,6 +1,6 @@
 # Silent social video: the genres and their rules
 
-Most of a feed is watched with the sound off. Instagram, Facebook and LinkedIn autoplay muted; surveys put muted viewing at 69% in public places and about 85% of all plays where mute is the default, and captions raise the share of people who watch to the end by about 80%. A video for Reels, Shorts or TikTok is therefore a **silent film with music as a bonus layer**: everything the viewer must know is on screen, and the sound only helps the fifth who turned it on. This chapter is the rulebook for that film and a map of the genres it comes in. The frame, the safe zones and the type are in [19-vertical.md](19-vertical.md); how to make the pictures carry an argument is in [21-infographics.md](21-infographics.md).
+Most of a feed is watched with the sound off. Instagram, Facebook and LinkedIn autoplay muted; surveys put muted viewing at 69% in public places and about 85% of all plays where mute is the default, and captions raise the share of people who watch to the end by about 80%. A video for Reels, Shorts or TikTok is therefore a **silent film with music as a bonus layer**: everything the viewer must know is on screen, and the sound only helps the fifth who turned it on. This chapter is the rulebook for that film and a map of the genres it comes in. The frame, the safe zones and the type are in [19-vertical.md](19-vertical.md); how to make the pictures carry an argument is in [35-infographics.md](35-infographics.md).
 
 ## The silent contract
 
@@ -74,7 +74,7 @@ Formats that need a person on camera (talking head, skit, reaction, vlog), a scr
 
 **How it works.** The hook is the everyday image with a question on it (a map and a dot: "how does it know?"). The mechanism is shown by *running* it: a token moves through the steps, a signal propagates, a part turns. Each step is a statement with the step's own picture, never a labeled box. The complication is a visible failure of the mechanism (the dot drifts, the loop never exits). The fix changes one visible thing. The last shot is the hook's image, now understood. Reference: [examples/gps/](examples/gps/) (landscape, with sound) and [14-long-form.md](14-long-form.md).
 
-**One life.** Open on the tension, not the birth: the label, the misconception, the thing that was impossible. The person enters second, by name, with two or three facts that set them up for the deed. Each deed is one shot with one proof-picture: *what the idea looked like*, *what it replaced*, *how much*. Never a list of posts and titles. The through-line is a timeline in the HUD with the year marker; the motif is one object that changes meaning (a stamp, a page, a tool). Names of students and colleagues are not a picture: show *how many* and *what they did*, or do not show them. Close on the opening image, transformed. Reference: [examples/lyapunov/](examples/lyapunov/) and its critique in [21-infographics.md](21-infographics.md).
+**One life.** Open on the tension, not the birth: the label, the misconception, the thing that was impossible. The person enters second, by name, with two or three facts that set them up for the deed. Each deed is one shot with one proof-picture: *what the idea looked like*, *what it replaced*, *how much*. Never a list of posts and titles. The through-line is a timeline in the HUD with the year marker; the motif is one object that changes meaning (a stamp, a page, a tool). Names of students and colleagues are not a picture: show *how many* and *what they did*, or do not show them. Close on the opening image, transformed. Reference: [examples/lyapunov/](examples/lyapunov/) and its critique in [35-infographics.md](35-infographics.md).
 
 **One number.** The number is the hook *and* the ending: it appears early, large, with a question, and comes back at the end with its meaning. It needs a yardstick in the same frame (a known quantity, a before value, a human scale) before it means anything. Everything in the middle is where the number comes from (its arithmetic, as counters) and what moves it (one variable at a time). Encode with length or position, never area; animate the bar, not the axis.
 
@@ -121,7 +121,7 @@ If the material fits two genres, take the one whose picture is stronger: a biogr
 - [ ] Word count at most 2.5 times the seconds; no statement over 8 words; none shorter than 2 s on screen
 - [ ] Each payoff word lands with the picture's decisive move, on a beat
 - [ ] Each number has a yardstick in the frame and a source in the caption
-- [ ] No picture is a list of labels in shapes ([21-infographics.md](21-infographics.md), the label test)
+- [ ] No picture is a list of labels in shapes ([35-infographics.md](35-infographics.md), the label test)
 - [ ] Three random paused frames pass the poster test
 - [ ] Transitions: 3-5 types, each with one meaning, used consistently
 - [ ] The ending returns to the first frame and resolves in the last 2 s

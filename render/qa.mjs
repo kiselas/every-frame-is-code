@@ -1,4 +1,4 @@
-// Automatic reviewer for vertical social videos: the rules of chapters 19-21 as checks, with a report.
+// Automatic reviewer for vertical social videos: the rules of chapters 19, 34 and 35 as checks, with a report.
 // Usage: node qa.mjs <film.html> [--video film.mp4] [--spec spec.json] [--out qa] [--step 0.25] [--strict]
 //   film.html  a page built on the render contract and runtime/film.js (window.__draw, window.__film, window.__meta); a page made by
 //              the factory also exposes window.__short = { spec, timing }, but nothing here depends on it

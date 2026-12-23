@@ -1,4 +1,4 @@
-// The pure parts of the short factory's tools (23-short-factory.md): the spec linter, the caption cues (SRT/VTT), the cover time, the post text.
+// The pure parts of the short factory's tools (37-short-factory.md): the spec linter, the caption cues (SRT/VTT), the cover time, the post text.
 // Used by lint-spec.mjs, post.mjs, new.mjs, make.mjs and the tests. Nothing here touches the filesystem, except loadBlocksMeta (it loads runtime/blocks.js).
 //
 //   lintSpec(spec, { voice, blocks, voiceText }) -> { errors, warnings, info }     entries { rule, shot?, message, fix }
@@ -16,7 +16,7 @@ export const TRANSITIONS = ['cut', 'push-up', 'push-down', 'dip', 'flash', 'punc
 export const SFX_KINDS = ['stamp', 'impact', 'whoosh', 'tick', 'riser', 'ping', 'print'];
 export const HUD_KINDS = ['rail', 'counter', 'none'];
 
-// The table of chapter 20: the promise, the length in seconds, the text budget in words (statements and captions), and a plausible number of shots.
+// The table of chapter 34: the promise, the length in seconds, the text budget in words (statements and captions), and a plausible number of shots.
 export const GENRES = [
   { name: 'how-it-works', promise: 'You will understand X', length: [30, 60], words: [100, 150], shots: [6, 10] },
   { name: 'one-life', promise: 'This person did X, and here is how', length: [40, 60], words: [120, 160], shots: [7, 10] },
@@ -151,7 +151,7 @@ export function lintSpec(spec, { voice = null, blocks = null, voiceText = null }
     if (typeof s.id !== 'string' || !s.id) err('required', id, 'the shot has no "id"', 'give it a short unique label');
     else if (seen.has(s.id)) err('shot-id', id, `the shot id "${s.id}" is used twice`, 'ids must be unique (they name stills and --shot)');
     seen.add(s.id);
-    if (!s.claim) err('required', id, 'the shot has no "claim"', `one of: ${CLAIMS.join(', ')} (21-infographics.md)`);
+    if (!s.claim) err('required', id, 'the shot has no "claim"', `one of: ${CLAIMS.join(', ')} (35-infographics.md)`);
     else if (!CLAIMS.includes(s.claim)) err('claim', id, `unknown claim "${s.claim}"`, `one of: ${CLAIMS.join(', ')}`);
     // phrases: covered in order, each used once
     if (s.phrases !== undefined) {
@@ -208,7 +208,7 @@ export function lintSpec(spec, { voice = null, blocks = null, voiceText = null }
     for (const part of ['say', 'picture', 'sfx', 'set']) {
       for (const [p, a] of anchorsIn(s[part], part)) {
         const bad = anchorSyntax(a);
-        if (bad) { err('anchor-syntax', id, `${p}: ${bad}`, 'see "Anchors" in 23-short-factory.md'); continue; }
+        if (bad) { err('anchor-syntax', id, `${p}: ${bad}`, 'see "Anchors" in 37-short-factory.md'); continue; }
         if (hasTodo(a.$word)) continue;                                       // a placeholder: the TODO finding covers it
         if (!voiced && ('$word' in a || '$phrase' in a)) { err('anchor', id, `${p}: ${('$word' in a) ? '$word "' + a.$word + '"' : '$phrase'} in a silent film (no voice to anchor on)`, 'use seconds, $beat or $shot'); continue; }
         if (!T) { if (voiced && ('$word' in a || '$phrase' in a)) missedVoice = true; continue; }
@@ -325,7 +325,7 @@ export function lintSpec(spec, { voice = null, blocks = null, voiceText = null }
     }
     // the shot's claim should be one the picture's block draws
     const metas = layers.map(l => byName.get(l.block)).filter(m => m && m.claim);
-    if (s.claim && metas.length && !metas.some(m => String(Array.isArray(m.claim) ? m.claim.join(' ') : m.claim).toLowerCase().includes(s.claim))) warn('block-claim', id, `claim "${s.claim}" but the block${metas.length > 1 ? 's draw' : ' draws'} ${[...new Set(metas.map(m => m.claim))].join(' / ')}`, 'choose the block for the claim (21-infographics.md), or change the claim');
+    if (s.claim && metas.length && !metas.some(m => String(Array.isArray(m.claim) ? m.claim.join(' ') : m.claim).toLowerCase().includes(s.claim))) warn('block-claim', id, `claim "${s.claim}" but the block${metas.length > 1 ? 's draw' : ' draws'} ${[...new Set(metas.map(m => m.claim))].join(' / ')}`, 'choose the block for the claim (35-infographics.md), or change the claim');
   });
 
   // ---- genre card

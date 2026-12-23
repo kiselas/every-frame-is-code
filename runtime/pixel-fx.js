@@ -230,10 +230,22 @@ fx.rotozoom = (scr, t, o = {}) => {
 // 4. copper: horizontal color bars that wave and pass in front of one another. opts: count (6), thickness (bar half-height, fraction of the height, .07),
 // bend (how much the bars sag sideways, .05), ramps (one ramp spec per bar, cycled; default fire/ice/toxic/sunset), ramp (one ramp for all bars), bg (index)
 const COPPER_DEFAULT = ['fire', 'ice', 'toxic', 'sunset'];
+// The curve is monotone. If both ends of a bin quantize to the same colour
+// index, skip the per-pixel power. Keep exact arithmetic at every boundary.
+const copperCurve = Float64Array.from({ length: 4097 }, (_, i) => (i / 4096) ** 1.3);
+function copperQuant(rp, dither) {
+  const [th, mask, shift] = TH[dither || 'bayer4'], levels = rp.length - 1;
+  return (v, x, y) => {
+    const b = (v * 4096) | 0, bias = th[((y & mask) << shift) | (x & mask)];
+    const lo = (copperCurve[b] * levels + bias) | 0;
+    if (b === 4096 || lo === ((copperCurve[b + 1] * levels + bias) | 0)) return rp[lo];
+    return rp[(v ** 1.3 * levels + bias) | 0];
+  };
+}
 fx.copper = (scr, t, o = {}) => {
   const c = prep(scr, t, o, 'fire'); if (!c) return scr;
   const { px, S, x0, y0, w, h, hh, hw, T, sc, sd } = c, n = o.count ?? 8, bw = max(2, (o.thickness ?? .075) * h), bend = (o.bend ?? .05) * hh * sc;
-  const specs = o.ramp ? [o.ramp] : o.ramps || COPPER_DEFAULT, qs = specs.map(s => quant(ramp(scr, s), o.dither, false));
+  const specs = o.ramp ? [o.ramp] : o.ramps || COPPER_DEFAULT, qs = specs.map(s => copperQuant(ramp(scr, s), o.dither));
   const bg = o.bg ?? ramp(scr, specs[0])[0];
   for (let j = 0; j < h; j++) px.fill(bg, (y0 + j) * S + x0, (y0 + j) * S + x0 + w);
   const phase = o.phase ?? .55, mid = h / 2, amp = h * .36, order = Array.from({ length: n }, (_, k) => k).sort((a, b) => cos(T * 1.1 + a * phase + sd) - cos(T * 1.1 + b * phase + sd));
@@ -245,7 +257,7 @@ fx.copper = (scr, t, o = {}) => {
       const y = y0 + j, row = y * S + x0;
       for (let i = 0; i < w; i++) {
         const d = abs(j + .5 - (cy + bend * (bx[i] * ck + sk))) * ibw;
-        if (d < 1) px[row + i] = q((1 - d) ** 1.3, x0 + i, y);
+        if (d < 1) px[row + i] = q(1 - d, x0 + i, y);
       }
     }
   }
@@ -365,7 +377,13 @@ fx.voxel = (scr, t, o = {}) => {
   const cx = 6 * T + 70 * sin(T * .17 + sd), cy = 20 * T + 50 * sin(T * .13 + 1 + sd), heading = Math.atan2(dyp, dxp), ch = cos(heading), sh = sin(heading);
   let camH = 0; for (const z of [0, 5, 10, 16, 24]) camH = max(camH, H(cx + ch * z, cy + sh * z) * hs);      // fly above the ridge ahead
   camH += 9;
-  const skyAt = (j, xa, ya) => skyQ(clamp01(1 - (hor - j) / hor) ** 1.6, xa, ya);
+  // The sky gradient depends only on the row. All supported Bayer tiles repeat within eight columns.
+  const sky = fbuf(0, h * 8);
+  for (let j = 0; j < h; j++) {
+    const value = clamp01(1 - (hor - j) / hor) ** 1.6;
+    for (let col = 0; col < 8; col++) sky[j * 8 + col] = skyQ(value, col, y0 + j);
+  }
+  const skyAt = (j, xa) => sky[j * 8 + (xa & 7)];
   for (let i = 0; i < w; i++) {
     const a = heading + ((i + .5) / w - .5) * 1.15, dx = cos(a), dy = sin(a), xa = x0 + i;
     let ybuf = h;
@@ -375,11 +393,11 @@ fx.voxel = (scr, t, o = {}) => {
       const v = clamp01(hv * .95 + .04 + (hv - H(mx + .6, my + .4)) * 2.5), fa = clamp01((z - fogAt) / (far - fogAt)), top = max(0, Math.ceil(ys));
       for (let j = top; j < ybuf; j++) {
         const ya = y0 + j;
-        px[ya * S + xa] = fa > 0 && fa > bay8[((ya & 7) << 3) | (xa & 7)] ? skyAt(j, xa, ya) : q(v, xa, ya);
+        px[ya * S + xa] = fa > 0 && fa > bay8[((ya & 7) << 3) | (xa & 7)] ? skyAt(j, xa) : q(v, xa, ya);
       }
       ybuf = top;
     }
-    for (let j = 0; j < ybuf; j++) px[(y0 + j) * S + xa] = skyAt(j, xa, y0 + j);      // the sky, only where the terrain did not cover it
+    for (let j = 0; j < ybuf; j++) px[(y0 + j) * S + xa] = skyAt(j, xa);      // the sky, only where the terrain did not cover it
   }
   return scr;
 };

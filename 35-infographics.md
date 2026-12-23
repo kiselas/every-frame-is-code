@@ -1,6 +1,6 @@
 # Infographics in motion: a picture is an argument
 
-The weak frame of an explainer is almost never the text: it is the picture that looks like a diagram and says nothing. Boxes with words in them, arranged in a circle. A list of names on a line. A big number with no scale. These are *labels in costume*: remove the drawing and read the labels as a list, and nothing is lost. This chapter is how to make a picture that proves the statement above it, in the few seconds a silent viewer gives it. It applies to every genre in [20-silent-social.md](20-silent-social.md) and to landscape films too; the worked critique at the end is of [examples/lyapunov/](examples/lyapunov/).
+The weak frame of an explainer is almost never the text: it is the picture that looks like a diagram and says nothing. Boxes with words in them, arranged in a circle. A list of names on a line. A big number with no scale. These are *labels in costume*: remove the drawing and read the labels as a list, and nothing is lost. This chapter is how to make a picture that proves the statement above it, in the few seconds a silent viewer gives it. It applies to every genre in [34-silent-social.md](34-silent-social.md) and to landscape films too; the worked critique at the end is of [examples/lyapunov/](examples/lyapunov/).
 
 ## What a picture is for
 

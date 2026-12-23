@@ -46,6 +46,10 @@ For a fixed-palette pixel look, start from a ready palette (`pico8`, `sweetie16`
 
 ## Texture
 
+For a pop-up book or a paper diorama, [Papercraft](23-papercraft.md) shows how to place a crease, project shadows and keep the print attached to each moving piece.
+
+For a material that affects construction, movement and sound, see [Style studies](22-style-studies.md). It compares paper, felt and wood on the same shot and links to examples of other techniques.
+
 Clean vector looks like a slide deck. What gives it a "handmade" feel:
 - seeded line jitter;
 - line boil: the jitter changes 8-12 times per second, not every frame, the way hand-drawn animation does;

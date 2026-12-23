@@ -1,0 +1,58 @@
+# Contributing
+
+Bug fixes, new styles, examples and clearer docs are all welcome. For a small fix, open a pull request right away. For a new style or a new runtime module, open an issue first so we can agree on the scope.
+
+## Set up
+
+You need Node.js 20 or newer, Google Chrome and FFmpeg on PATH.
+
+```bash
+git clone https://github.com/kiselas/every-frame-is-code
+cd every-frame-is-code
+cd render && npm ci && cd ..
+```
+
+## Run the checks
+
+Run them from the repository root. GitHub runs the same checks on every pull request.
+
+```bash
+node scripts/check-links.mjs                # links and images in the docs
+node --test runtime/test/*.test.mjs         # the runtime, no browser needed
+node runtime/test/browser.check.mjs         # the runtime in Chrome
+node runtime/test/blocks.check.mjs          # the picture blocks of the short factory
+node render/test/studies.check.mjs          # the gallery examples
+node render/test/dialogue.check.mjs
+node render/test/moon.check.mjs
+node render/test/capture.check.mjs          # frame capture
+node render/test/concat.check.mjs           # joining the rendered chunks
+python render/test/voice-studio.test.py     # Voice Studio, needs numpy and praat-parselmouth
+```
+
+If Chrome is not in the default place, set `CHROME_PATH`.
+
+## Rules for drawing code
+
+- A frame depends only on time: `draw(ctx, t)` gives the same picture in any order of calls.
+- Randomness is seeded. Never call `Math.random()` while drawing.
+- No pixel readbacks in the frame loop. See [13-performance.md](13-performance.md).
+
+The full list is in [00-agent-brief.md](00-agent-brief.md).
+
+## Adding a style or an example
+
+Include:
+
+1. a film page in `examples/<name>/film.html` that plays in a browser and renders with `render/render.mjs`;
+2. `SCRIPT.md` with the shot plan, and `preview.jpg`;
+3. a chapter that tells an agent when to use the style and how to build it;
+4. a line in [SKILL.md](SKILL.md), so the agent can find the chapter;
+5. the new files in [scripts/pack-skill.sh](scripts/pack-skill.sh), so they reach the release ZIP.
+
+Use your own drawings, characters and sounds, or ones whose license allows it. List third-party work in [sources.md](sources.md) or in a `CREDITS.md` next to the example.
+
+## Pull requests
+
+Say what was wrong or missing, what changed, and how you checked it. For a visual change, attach a still or a short clip. AI-assisted work is fine as long as you have run it and looked at the result.
+
+By contributing you agree that your work is released under the [MIT license](LICENSE).

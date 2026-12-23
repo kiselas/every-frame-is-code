@@ -263,7 +263,7 @@ test('format, transitions, spec, poster', () => {
 });
 
 // ------------------------------------------------------------------ the report
-test('report: a summary table of every check with its status, the details with timecodes, the checklist of chapters 19-21', () => {
+test('report: a summary table of every check with its status, the details with timecodes, the checklist of chapters 19, 34 and 35', () => {
   const checks = [
     Q.checkFrame0(series(run(20, 'still'))),
     Q.checkSafeZones([at(1, box('label', 100, 1500, 500, 1650))], film({ shots: [{ id: 'low', start: 0, end: 5 }] }), STEP),

@@ -16,6 +16,8 @@ videos, explainers, kinetic typography, 3D scenes, pixel-art films and games, an
 
 </div>
 
+[Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md) · [Interactive gallery](https://kiselas.github.io/every-frame-is-code/examples/)
+
 ## Why
 
 Models can write graphics code, but without rules they produce the same screensaver every time: a dark navy background, a neon gradient, particles "for atmosphere", everything moving linearly and all at once, text on top of objects, and crossfades as the only transition.
@@ -61,7 +63,7 @@ To learn from someone else's film: `node render/analyze.mjs reference.mp4 out/` 
 
 ## Vertical video
 
-Reels, Shorts and TikTok are a different screen: 9:16, the platform's own interface over the edges, a hook in the first second, text read at arm's length. [19-vertical.md](19-vertical.md) is the frame (safe zones, three bands, type, fonts for Cyrillic and other non-Latin scripts, tools), [20-silent-social.md](20-silent-social.md) is the film (the contract with a viewer who has the sound off, the word budget, eleven genres and what each demands), [21-infographics.md](21-infographics.md) is the picture (how a diagram proves a claim instead of decorating it), and `runtime/film.js` switches to portrait defaults when `H > W`. The worked example, [examples/lyapunov/](examples/lyapunov/), is a 50-second film in Russian about the mathematician Alexey Lyapunov: a rubber stamp that lands, a flowchart that runs, a program that assembles itself, a stamp that is struck out.
+Reels, Shorts and TikTok are a different screen: 9:16, the platform's own interface over the edges, a hook in the first second, text read at arm's length. [19-vertical.md](19-vertical.md) is the frame (safe zones, three bands, type, fonts for Cyrillic and other non-Latin scripts, tools), [34-silent-social.md](34-silent-social.md) is the film (the contract with a viewer who has the sound off, the word budget, eleven genres and what each demands), [35-infographics.md](35-infographics.md) is the picture (how a diagram proves a claim instead of decorating it), and `runtime/film.js` switches to portrait defaults when `H > W`. The worked example, [examples/lyapunov/](examples/lyapunov/), is a 50-second film in Russian about the mathematician Alexey Lyapunov: a rubber stamp that lands, a flowchart that runs, a program that assembles itself, a stamp that is struck out.
 
 <div align="center">
 <img src="examples/lyapunov/preview.jpg" width="270" alt="Lyapunov: the 1953 article that attacked cybernetics and the 1954 dictionary page stamped as pseudoscience">
@@ -69,7 +71,47 @@ Reels, Shorts and TikTok are a different screen: 9:16, the platform's own interf
 
 Spec: [examples/lyapunov/spec.json](examples/lyapunov/spec.json) (voiced, version 2) · script, facts and sources: [examples/lyapunov/SCRIPT.md](examples/lyapunov/SCRIPT.md) · the silent first version, a [live page](https://kiselas.github.io/every-frame-is-code/lyapunov/): [v1/](examples/lyapunov/v1/)
 
-For a series, [23-short-factory.md](23-short-factory.md) is the line: a voiced, subtitled short is described by one `spec.json` (a voice text, shots tied to the spoken words, picture blocks, a music plan, facts with sources), and `node render/make.mjs spec.json` lints it, synthesizes the voice (free Edge TTS or OpenRouter), builds the film, renders it, reviews it against the rules above and writes the captions, the cover and the post text.
+For a series, [37-short-factory.md](37-short-factory.md) is the line: a voiced, subtitled short is described by one `spec.json` (a voice text, shots tied to the spoken words, picture blocks, a music plan, facts with sources), and `node render/make.mjs spec.json` lints it, synthesizes the voice (free Edge TTS or OpenRouter), builds the film, renders it, reviews it against the rules above and writes the captions, the cover and the post text.
+
+## Talking characters
+
+[Coffee in orbit](examples/moon/film.html) opens a two-person animation studio. Click **Студия** to cast either role from eight original designs. Set the costume, colours and temperament. In **Режиссура и звук**, choose from 44 performances for each speaker and listener, edit pauses, change a camera angle or replace the audio. The standalone HTML saves a new editable film. The source page saves a replacement `voice.js`.
+
+[![Lika and Tiko watch a coffee cup lift off](examples/moon/preview.jpg)](examples/moon/film.html)
+
+Text-to-speech powered by [TeraTTSv2 by TeraSpace](https://huggingface.co/TeraSpace/TeraTTSv2). The [alternate Qwen3-TTS performances](examples/moon/AUDITION.md) include Serena and Ryan in CustomVoice and original characters in VoiceDesign. All three editions include prepared audio. See [Voice Studio](33-voice-studio.md) to generate new takes locally.
+
+[Character Factory](30-character-factory.md) · [Acting](31-acting.md) · [Director and export](32-director.md) · [Voice Studio](33-voice-studio.md) · [Credits](examples/moon/CREDITS.md)
+
+[Cloud storage](examples/dialogue/film.html) is an original Russian-language short. Nika and Beep trade lines, follow a falling drop with their eyes and react to each other. Click **▶ Слушать** to play. Choose **Озвучка** to replace a line with a local recording.
+
+[![Nika and Beep in their recording booth](examples/dialogue/preview.jpg)](examples/dialogue/film.html)
+
+[How to stage and dub a conversation](29-dialogue.md) · [Script](examples/dialogue/SCRIPT.md) · [Sources and credits](examples/dialogue/CREDITS.md)
+
+## Interactive studies
+
+Open [the live gallery](https://kiselas.github.io/every-frame-is-code/examples/) or [the offline gallery](examples/index.html) in Chrome. Every film has a shot plan, an editable example and a reusable drawing API.
+
+| [Iris](examples/anatomy/film.html) | [The bamboo clock](examples/diorama/film.html) |
+|---|---|
+| ![An exploded camera lens](examples/anatomy/preview.jpg) | ![A bamboo fountain in a miniature garden](examples/diorama/preview.jpg) |
+| [Anatomy](24-anatomy.md) · Drag to orbit, scrub to separate the optical groups. | [Diorama](25-diorama.md) · Switch finishes as the fountain tips. |
+| [Poppy](examples/paint/film.html) | [Summit line](examples/craft/film.html) |
+| ![Poppies painted in a field journal](examples/paint/preview.jpg) | ![A toy locomotive on an Alpine viaduct](examples/craft/preview.jpg) |
+| [Paint](26-paint.md) · Build up pigment, then follow a pressure-sensitive pen. | [Craft](27-craft.md) · Compare five relief materials, lit pixels and ASCII. |
+
+[Review a local film](render/review.html) with a beat map and timestamped notes. [Studio tools](28-studio.md) also cover adaptive motion blur, reference frame comparisons and checks for chart geometry.
+
+## Pop-up papercraft
+
+[The turning field](examples/paper/film.html) opens a windmill by a canal, turns the sails once and folds the village away. Open the HTML locally in Chrome and click for sound. The three prints below show the same frame at four seconds.
+
+<img src="examples/paper/preview.jpg" width="900" alt="The same paper windmill in green May, ochre harvest and blue frost inks">
+
+[Build a paper scene](23-papercraft.md) · [Canvas runtime](runtime/paper.js) · [Shot plan](examples/paper/SCRIPT.md) · [Inspiration](sources.md#pop-up-papercraft)
+
+Append `?print=harvest&frame=square` or `?print=frost&frame=portrait` to the page URL to change the inks and framing. Both [render tools](render/README.md) accept the same parameters.
 
 ## Pixel and retro
 
@@ -134,7 +176,7 @@ In a plain chat, attach `00-agent-brief.md` and one or two topic files.
 ## Rendering
 
 ```bash
-cd render && npm install
+cd render && npm ci
 node render.mjs ../film.html ../film.mp4              # the whole film with sound
 node render.mjs ../film.html ../part.mp4 --from 20 --to 35 --draft   # quick preview of a fragment
 node render.mjs ../film.html ../film.mp4 --profile    # where the time goes, by timecode
@@ -143,7 +185,7 @@ node render.mjs ../film.html ../film.mp4 --profile    # where the time goes, by 
 
 Frames are captured over CDP and rendered by several browsers in parallel: the 60 s demo renders in about 3 minutes on a laptop, and a draft of a fragment in seconds. What makes a page fast or slow to render is measured in [13-performance.md](13-performance.md).
 
-Requires Node 18+, Google Chrome and ffmpeg. The page must expose `window.__meta`, `window.__draw(t)` and `window.__ready`; details in [01-pipeline.md](01-pipeline.md) and [render/README.md](render/README.md).
+Use Node.js 20 or newer, Google Chrome and ffmpeg. The page must expose `window.__meta`, `window.__draw(t)` and `window.__ready`. See [01-pipeline.md](01-pipeline.md) and [render/README.md](render/README.md).
 
 The full demo film (1080p, 60 fps, with sound):
 
@@ -175,16 +217,22 @@ node render.mjs ../examples/demo/demo.html ../examples/demo/demo.mp4
 | [17-demoscene.md](17-demoscene.md) | Per-pixel effects as functions of (x, y, t): plasma, tunnel, rotozoom, copper bars, fire and more |
 | [18-music-generation.md](18-music-generation.md) | A score from a plan: key, style and an energy per section become chords, bass, hook, groove and fills; a linter and an audio report for music you cannot hear |
 | [19-vertical.md](19-vertical.md) | Vertical video for Reels, Shorts and TikTok: 1080×1920, safe zones, type, non-Latin fonts, text-fit checks, review |
-| [20-silent-social.md](20-silent-social.md) | Silent social video: the contract with a muted viewer, the word budget, eleven genres (how it works, one life, one number, timeline, versus, myth vs fact, countdown, process, statement, teaser, loop) and their requirements |
-| [21-infographics.md](21-infographics.md) | Infographics in motion: claim types, the label test, encodings people read accurately, yardsticks, motion as data, density limits for a phone, a worked critique |
-| [22-electronic-music.md](22-electronic-music.md) | Electronic music for a film without hunting for a licensed track: a local open-source model (ACE-Step 1.5, MIT) makes house, techno, lo-fi, synthwave and more at the film's tempo, a prompt library, a tempo fit and a grid check for music you cannot hear; Strudel patterns as a fallback; a list of what to use and what to avoid, with licences |
-| [23-short-factory.md](23-short-factory.md) | A line for voiced vertical shorts: one `spec.json` per video, picture blocks, anchors on spoken words, and the tools that lint, voice, build, render, review and package it |
-| [runtime/](runtime/) | `film.js`: the runtime for long films, `pixel.js`, `pixel-fx.js`, `chip.js`, `compose.js` and `music-lint.js` for pixel, retro and generated music, and `inline.mjs` to fold a film into one file |
+| [23-papercraft.md](23-papercraft.md) | Printed cutouts, moving hinges, pinned parts, projected shadows and paper sounds |
+| [Style studies](22-style-studies.md) · [gallery](examples/index.html) | Matched comparisons of motion, material and finish |
+| [Anatomy](24-anatomy.md) · [Diorama](25-diorama.md) | Mechanical assemblies, orthographic rendering and miniature worlds |
+| [Paint](26-paint.md) · [Craft](27-craft.md) | Pressure-sensitive strokes, washes, relief, pixel lighting and character cells |
+| [Studio](28-studio.md) | Beat maps, review notes, adaptive blur, frame comparisons and chart checks |
+| [34-silent-social.md](34-silent-social.md) | Silent social video: the contract with a muted viewer, the word budget, eleven genres (how it works, one life, one number, timeline, versus, myth vs fact, countdown, process, statement, teaser, loop) and their requirements |
+| [35-infographics.md](35-infographics.md) | Infographics in motion: claim types, the label test, encodings people read accurately, yardsticks, motion as data, density limits for a phone, a worked critique |
+| [36-electronic-music.md](36-electronic-music.md) | Electronic music for a film without hunting for a licensed track: a local open-source model (ACE-Step 1.5, MIT) makes house, techno, lo-fi, synthwave and more at the film's tempo, a prompt library, a tempo fit and a grid check for music you cannot hear; Strudel patterns as a fallback; a list of what to use and what to avoid, with licences |
+| [37-short-factory.md](37-short-factory.md) | A line for voiced vertical shorts: one `spec.json` per video, picture blocks, anchors on spoken words, and the tools that lint, voice, build, render, review and package it |
+| [runtime/](runtime/) | `film.js`: the runtime for long and vertical films; `pixel.js`, `pixel-fx.js` and `chip.js` for pixel and retro films; `compose.js` and `music-lint.js` for generated music; `blocks.js` and `short.js` for the short factory; and `inline.mjs` to fold a film into one file |
 | [render/](render/) | Render, contact sheets, stills, reference breakdown, beat maps (Node + Playwright + ffmpeg) |
 | [examples/demo/](examples/demo/) | Demo film: script and source |
 | [examples/gps/](examples/gps/) | Four Clocks: a 90 s explainer built on the runtime, with its script and sources |
 | [examples/pixel/](examples/pixel/) | Sixteen Colors: a 64 s pixel film that uses the whole pixel toolkit, with its script |
 | [examples/lyapunov/](examples/lyapunov/) | Lyapunov: a 60 s voiced vertical short for Reels and Shorts (in Russian) built from one `spec.json`, with its script, facts and sources; `v1/` is the silent hand-drawn first version |
+| [examples/paper/](examples/paper/) | The turning field, an eight-second pop-up loop in three palettes and three formats |
 | [scripts/pack-skill.sh](scripts/pack-skill.sh) | Builds `motion-kit.zip` for ChatGPT and Claude.ai. Releases build it automatically: just push a `vX.Y.Z` tag |
 | [sources.md](sources.md) | Sources and further reading |
 

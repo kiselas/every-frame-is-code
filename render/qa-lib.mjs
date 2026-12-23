@@ -1,9 +1,9 @@
-// The pure part of render/qa.mjs: analysis of a vertical social video against the rules of chapters 19-21.
+// The pure part of render/qa.mjs: analysis of a vertical social video against the rules of chapters 19, 34 and 35.
 // No browser, no ffmpeg, no file system: every function takes plain data and returns plain data, so each is unit-tested
 // (runtime/test/qa.test.mjs). qa.mjs collects the data (a sweep of window.__draw, frames from ffmpeg, loudness) and calls these.
 //
 // A check is { id, rule, severity, status, summary, details[] }
-//   severity  what a violation costs: 'fail' | 'warn' | 'info'      (the contract in 23-short-factory.md)
+//   severity  what a violation costs: 'fail' | 'warn' | 'info'      (the contract in 37-short-factory.md)
 //   status    the outcome: 'PASS' | 'WARN' | 'FAIL' | 'INFO' | 'SKIP'   (SKIP: the input for it was not given, e.g. no --video)
 //
 // Data shapes
@@ -16,7 +16,7 @@ export const LIMITS = {
   // frame 0 must move: mean |gray difference| between frame 0 and the frame 0.3 s later. A static title card with film grain scores
   // about 0.1 on the 108 px-wide analysis frames, a stamp growing out of the screen about 8; 1.0 is clearly above the grain.
   frame0Lag: 0.3, frame0Min: 1.0,
-  hookBy: 2.0,                      // a say / subtitle box must be on screen by this time (chapter 20, rule 1)
+  hookBy: 2.0,                      // a say / subtitle box must be on screen by this time (chapter 34, rule 1)
   // dead stretch: "moved" is the share (%) of pixels that differ by at least `motionPix` gray levels from the frame `motionLag` earlier; below
   // `motionMin` the picture is "still". Why not the mean absolute difference: it is dominated by the film grain (0.15-0.28 on a static scene) and
   // blind to thin moving lines (a map drifting under a held statement scored 0.07). The share of changed pixels ignores the grain
@@ -24,9 +24,9 @@ export const LIMITS = {
   // The half-second lag lets a drift of a pixel or two per second accumulate above the threshold.
   motionLag: 0.5, motionPix: 6, motionMin: 0.1,
   deadMax: 2.0,                     // a still stretch longer than this is a dead stretch
-  tailExempt: 1.5,                  // the last seconds hold the end state on purpose (chapter 21: hold at least 1.5 s)
+  tailExempt: 1.5,                  // the last seconds hold the end state on purpose (chapter 35: hold at least 1.5 s)
   // frozen: identical frames (mean difference under frozenEps). Film grain makes real footage never exactly identical, but a film without grain
-  // holds the end state of a picture bit for bit, and chapter 21 asks for that hold (1.5 s, better 2): so only a run beyond the allowed hold is a freeze.
+  // holds the end state of a picture bit for bit, and chapter 35 asks for that hold (1.5 s, better 2): so only a run beyond the allowed hold is a freeze.
   frozenEps: 0.03, frozenMin: 2.0,
   // black: mean luminance (0-255) below blackLum, outside a transition (blackMargin seconds of slack around its window). The last blackTail seconds
   // are exempt: a fade to black on the final frames is how a film ends, black before that is a gap.
@@ -111,7 +111,7 @@ export function checkDead(series, film, opts = {}) {
 }
 
 export function checkFrozen(series, film, opts = {}) {
-  const id = 'frozen', rule = `no run of identical frames longer than ${LIMITS.frozenMin} s (the end-state hold of chapter 21 is allowed)`, sev = 'warn';
+  const id = 'frozen', rule = `no run of identical frames longer than ${LIMITS.frozenMin} s (the end-state hold of chapter 35 is allowed)`, sev = 'warn';
   if (!series) return skip(id, rule, sev, 'no --video');
   const L = { ...LIMITS, ...opts }, end = series.duration - L.tailExempt;
   const runs = findStill(series.diff, series.fps, L.frozenEps, 1).map(r => ({ t0: r.t0, t1: Math.min(r.t1, end) })).filter(r => r.t1 - r.t0 >= L.frozenMin - 1e-6);
@@ -248,7 +248,7 @@ export function checkHook(samples, film, opts = {}) {
   const b = first && first.boxes.find(b => TEXT_KINDS.includes(b.kind) && b.text);
   return mk(id, rule, sev, ok ? 'PASS' : 'FAIL',
     first ? `first ${b.kind} "${clip(String(b.text).replace(/[*]/g, ''))}" at ${fmtT(t)}` : 'no statement or subtitle in the whole film',
-    ok ? [] : ['the viewer decides within two seconds: the question must be in words by then (chapter 20, rule 1)'], { firstAt: t });
+    ok ? [] : ['the viewer decides within two seconds: the question must be in words by then (chapter 34, rule 1)'], { firstAt: t });
 }
 
 // ------------------------------------------------------------------ text
@@ -413,7 +413,7 @@ export function checkPoster(files) {
     files.length ? 'INFO' : 'SKIP', files.length ? `${files.length} frame(s) in poster/` : 'skipped: no poster frames', files.map(f => `${f.name}  (t = ${fmtT(f.t)}${f.note ? ', ' + f.note : ''})`));
 }
 
-// ------------------------------------------------------------------ checklist of chapters 19-21
+// ------------------------------------------------------------------ checklist of chapters 19, 34 and 35
 
 // `checks`: ids whose result decides the line; `human`: why a machine cannot tick it. A line with both is ticked only when the checks pass
 // and still says what is left for a human.
@@ -429,7 +429,7 @@ export const CHECKLIST = [
     { text: '`--loudnorm`, true peak under -1 dBTP', checks: ['loudness'] },
     { text: 'The contact sheet reviewed', human: 'look at sheet.png: text over the platform UI, two things stamped on top of each other' },
   ] },
-  { chapter: '20 Silent social video (20-silent-social.md)', items: [
+  { chapter: '34 Silent social video (34-silent-social.md)', items: [
     { text: 'The sound is off for the first review and the film still makes complete sense', human: 'watch it once muted' },
     { text: 'Frame 0 moves; the question is on screen by 2 s', checks: ['frame0', 'hook'] },
     { text: 'Word count at most 2.5 times the seconds; no statement over 8 words; none shorter than 2 s on screen', checks: ['budget', 'statement'] },
@@ -441,7 +441,7 @@ export const CHECKLIST = [
     { text: 'The ending returns to the first frame and resolves in the last 2 s', human: 'compare the first and the last frame' },
     { text: 'The genre is named in SCRIPT.md, and its requirement card was checked against the shot table', human: 'not in the page' },
   ] },
-  { chapter: '21 Infographics (21-infographics.md)', items: [
+  { chapter: '35 Infographics (35-infographics.md)', items: [
     { text: 'Every shot has a claim type, or is marked typographic', checks: ['spec'], tick: c => c.data && c.data.allClaims, human: 'pass --spec to check it' },
     { text: 'Every picture passes the label test', human: 'the label test' },
     { text: 'Encodings are position, length or counts; no pies, donuts, areas, 3D', human: 'look at the pictures' },
@@ -511,7 +511,7 @@ export function buildReport({ film, input, files = {}, checks, strict = false, n
       L.push('');
     }
   }
-  L.push('## Checklist of chapters 19-21', '');
+  L.push('## Checklist of chapters 19, 34 and 35', '');
   for (const ch of checklist) {
     L.push(`### ${ch.chapter}`, '');
     for (const it of ch.items) L.push(`- ${MARK[it.state]} ${TAG[it.state]}${it.text}${it.note ? ` — ${it.note}` : ''}`);

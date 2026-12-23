@@ -1,4 +1,4 @@
-// Start a new short from a genre template: a spec.json with the structure of the genre's requirement card (20-silent-social.md) and a voice.txt skeleton.
+// Start a new short from a genre template: a spec.json with the structure of the genre's requirement card (34-silent-social.md) and a voice.txt skeleton.
 // Usage: node new.mjs <id> --genre <genre> [--lang ru] [--dir videos]     creates <dir>/<id>/spec.json and voice.txt (never overwrites)
 //        node new.mjs --genres                                           lists the genres with their promise and length
 // Languages: ru (ru-RU-DmitryNeural) and en (en-US-GuyNeural) with Oswald + IBM Plex Mono; for any other language set voice.voice and the fonts yourself.

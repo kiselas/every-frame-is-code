@@ -3,7 +3,7 @@
 A spoken, subtitled vertical film is the same job every time: a topic, a script, a voice, a handful of pictures, a pass through the same checks, the same files for the post. This chapter is the line that does the repeatable 90% by machine, from **one data file per video**. The human (or the agent) writes the part that cannot be automated: the facts, the script, the choice of a picture for each claim. Everything after that is a command.
 
 ```
-topic -> research -> spec.json + voice.txt          (the creative part: 23 §Spec, 20 genres, 21 pictures)
+topic -> research -> spec.json + voice.txt          (the creative part: 37 §Spec, 34 genres, 35 pictures)
                          |
    node render/new.mjs <id> --genre one-life      scaffold from a genre template
    node render/make.mjs spec.json --draft         lint -> voice (cached) -> film page -> draft render -> QA report
@@ -47,7 +47,7 @@ A JSON file (`spec.json`) next to `voice.txt`. Everything not listed as required
   // or a finished track instead of the generated chiptune score: "music": { "file": "music/take.wav", "under": 17, "duck": 9 }
   //   the file is cut to the film, faded, set "under" LU below the voice and ducked "duck" dB while someone speaks (render/music-fit.mjs)
   // or a track written for this film: "music": { "ace": { "caption": "...no vocals", "bpm": 76, "keyscale": "D minor", "seed": 1, "duration": 66 }, "under": 17, "duck": 9 }
-  //   make.mjs asks ACE-Step (22-electronic-music.md) once and keeps the take in out/music/; the same prompt and seed give the same audio. The prompts that were tried for a documentary: render/ace-underscore.json
+  //   make.mjs asks ACE-Step (36-electronic-music.md) once and keeps the take in out/music/; the same prompt and seed give the same audio. The prompts that were tried for a documentary: render/ace-underscore.json
   "sfx": { "stamp": { "file": "sfx/stamp.mp3", "under": 12 } },   // optional: a recording instead of the synthesized effect of this kind; its peak sits 12 dB under the voice's loudest, and its "hit" lands on the event's time (render/sfx-fit.mjs)
   "hud": { "kind": "rail", "key": "year", "span": [1911, 1973], "marks": [1911, 1952, 1955, 1959, 1973] },   // kind: rail | counter | none
   "shots": [ /* Shot */ ],
@@ -65,7 +65,7 @@ A JSON file (`spec.json`) next to `voice.txt`. Everything not listed as required
   "dur": 2.0, "beats": 4, "hold": 0, "tail": 1.2,    // a shot without phrases takes dur or beats; hold adds seconds; tail is for the last shot
   "chapter": "I · ЯРЛЫК",                            // shown in the HUD, inherited by the next shots
   "theme": "paper",                                  // inherited
-  "claim": "identity",                               // required: magnitude | comparison | change | part | ranking | mechanism | structure | location | identity | typographic   (21-infographics.md)
+  "claim": "identity",                               // required: magnitude | comparison | change | part | ranking | mechanism | structure | location | identity | typographic   (35-infographics.md)
   "energy": 0.3,                                     // 0..1, the music's density here (18-music-generation.md)
   "say": { "text": "1954.|*ЛЖЕНАУКА*", "start": { "$word": "лжеучёным", "off": -1.0 }, "payoff": { "$word": "лжеучёным" }, "caption": "Краткий философский словарь, 1954", "out": { "$shot": "end", "off": -0.3 } },
   "picture": { "block": "card", /* params of the block, see Blocks */ },      // or an array: layers, drawn in order
@@ -98,7 +98,7 @@ Presets in `runtime/short.js`: `paper` (cream, ink, stamp red, card and a green 
 
 ## Blocks: pictures that pass the label test
 
-`runtime/blocks.js` is a library of picture components. Each draws one *claim type* from [21-infographics.md](21-infographics.md) with the conventions built in: the yardstick appears first and muted, only the datum is in the accent color, labels touch their marks, the chrome is still and the datum moves, the end state holds, units are on screen. A block is a function of local time (stateless, like everything else here).
+`runtime/blocks.js` is a library of picture components. Each draws one *claim type* from [35-infographics.md](35-infographics.md) with the conventions built in: the yardstick appears first and muted, only the datum is in the accent color, labels touch their marks, the chrome is still and the datum moves, the end state holds, units are on screen. A block is a function of local time (stateless, like everything else here).
 
 ```js
 Blocks.draw(ctx, s, f, pic, area)        // pic: the resolved picture object ({ block, ...params }), area: { x, y, w, h } (default f.band)
@@ -149,7 +149,7 @@ Sub-pictures (in `split`) are `{ block: …, … }` objects again, so `split` of
 node render/qa.mjs out/lyapunov/film.html --video out/lyapunov/lyapunov.mp4 --out out/lyapunov/qa      # exit 0 pass, 1 fail, 2 tool error
 ```
 
-Draws the page frame by frame (`window.__draw(t)`, then `window.__film.boxes`) and analyses the video; writes `report.md`, `report.json`, `sheet.png` (contact sheet), `poster/` (three frames from fixed fractions plus the cover candidate). Every check is a rule from chapters 19-21 with a severity:
+Draws the page frame by frame (`window.__draw(t)`, then `window.__film.boxes`) and analyses the video; writes `report.md`, `report.json`, `sheet.png` (contact sheet), `poster/` (three frames from fixed fractions plus the cover candidate). Every check is a rule from chapters 19, 34 and 35 with a severity:
 
 | Check | Rule | Severity |
 |---|---|---|
@@ -166,7 +166,7 @@ Draws the page frame by frame (`window.__draw(t)`, then `window.__film.boxes`) a
 | black / frozen | a frame with mean luminance < 4 (outside a transition) or 20 identical frames in a row | warn |
 | poster test | saves frames; a human or the agent looks at them (not graded) | info |
 
-`--strict` turns warnings into failures. The report ends with the checklist of chapters 19-21 with each line ticked, failed or "needs a human" (the label test, the yardstick, the facts).
+`--strict` turns warnings into failures. The report ends with the checklist of chapters 19, 34 and 35 with each line ticked, failed or "needs a human" (the label test, the yardstick, the facts).
 
 A `loop` spec is one shot (`dur` = the period, no voice, no `say`); the picture must be periodic in `t` (use `t mod period`), and the seam is checked by rendering two periods and looking at the join.
 
@@ -189,7 +189,7 @@ node render/new.mjs lyapunov --genre one-life --lang ru        # creates videos/
 node render/new.mjs --genres                                    # lists the templates with their promise and length
 ```
 
-`render/templates/genres/<genre>.json` are spec skeletons with the structure of the genre's card in [20-silent-social.md](20-silent-social.md): the right number of shots, the claim types, placeholder statements marked `TODO`, the blocks that genre needs, the transitions vocabulary, an energy curve, the fact slots. The linter fails on any remaining `TODO`.
+`render/templates/genres/<genre>.json` are spec skeletons with the structure of the genre's card in [34-silent-social.md](34-silent-social.md): the right number of shots, the claim types, placeholder statements marked `TODO`, the blocks that genre needs, the transitions vocabulary, an energy curve, the fact slots. The linter fails on any remaining `TODO`.
 
 ## The loop for one video
 

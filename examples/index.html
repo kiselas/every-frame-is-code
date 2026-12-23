@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Motion Kit · Studies</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#242926;background:#f8f7f2;font:15px/1.5 system-ui,sans-serif}
+main{width:min(94vw,1440px);margin:auto;padding-bottom:24px}
+header,.info{display:flex;align-items:center;gap:22px}header{height:74px;border-bottom:1px solid #d5d5cb}
+.logo{margin-right:auto;display:flex;align-items:center;gap:9px;font-size:21px;letter-spacing:-.05em}
+.logo svg{width:32px;height:32px}a{color:inherit;text-underline-offset:4px}a:hover{color:#b53717}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(220px,21vw,290px);gap:clamp(16px,2.7vw,46px);margin-top:24px}
+iframe{border:1px solid #d5d5cb;border-radius:10px;width:100%;display:block;background:#ece9df;aspect-ratio:16/9}
+iframe[data-tools=true]{aspect-ratio:auto;height:min(calc((94vw - clamp(220px,21vw,290px) - 2.7vw)*.5625 + 65px),76vh)}
+h1{font-size:clamp(27px,3vw,53px);letter-spacing:-.055em;line-height:1.04;margin:0 auto 0 0;font-weight:600}
+h2,#category{font-size:12px;font-weight:600;letter-spacing:.13em;text-transform:uppercase;margin:0 0 15px}
+#category{margin:18px 0 8px;color:#a33920}p{margin:10px 0;font-size:16px;color:#51574e}
+nav{display:grid;gap:10px}nav a{display:flex;align-items:center;gap:12px;border:1px solid transparent;padding:8px;
+border-radius:8px;text-decoration:none;line-height:1.35;font-weight:600}
+nav a:hover{background:#eeeee7}nav a[aria-current=true]{border-color:#b9b8ac;background:#eeeee7}
+img{width:42%;aspect-ratio:16/9;border-radius:4px}small{display:block;color:#65675f;font-size:12px;font-weight:400;margin-top:3px}
+#open{font-weight:550;white-space:nowrap}article{min-width:0}
+@media(max-width:850px){.layout{grid-template-columns:1fr}nav{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+iframe[data-tools=true]{height:calc(52.875vw + 76px)}header{height:60px}.logo{font-size:18px}nav a{padding:5px;font-size:14px;gap:7px}.info{gap:10px}h2{margin-bottom:6px}}
+</style></head>
+<body><main>
+<header><strong class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#cb4a26" d="M1 3h7v26H1zM11 3h7v26h-7zM21 3l11 13-11 13z"/></svg>Motion Kit</strong>
+<a href="../render/review.html">Review a film ↗</a></header>
+<div class="layout"><article>
+<iframe title="Interactive study" allow="fullscreen"></iframe>
+<div id="category"></div>
+<div class="info"><h1></h1><a id="open" target="_blank" rel="noopener">Open film ↗</a></div>
+<p id="guide"></p>
+</article><aside><h2>Seven studies</h2><nav aria-label="Studies"></nav></aside></div>
+</main><script>
+const studies=[
+  ['anatomy','Iris','Anatomy',10,'Drag the lens to rotate it. Scrub to 5 seconds to inspect the diaphragm, then reset to return to the camera path.'],
+  ['moon','Coffee in orbit','Character studio',16.83,'Click ▶ Смотреть to play. Open Студия to cast the two roles. Use Режиссура и звук to change the gestures, camera and voice takes.'],
+  ['dialogue','Cloud storage','Dialogue',11.53,'Press ▶ Слушать for the Russian dialogue. Choose Озвучка to try a different voice take on either character.'],
+  ['diorama','The bamboo clock','Diorama',8,'Watch the water tip the bamboo, then switch finishes. The miniature, pixel, blueprint and halftone views share the same clock.'],
+  ['paint','Poppy','Watercolour',10,'Watch the pigment spread. Pause with Space, step with the arrows and press R to start a new page.'],
+  ['craft','Summit line','Materials',8,'Compare five relief materials. Switch to Pixel for the headlamp and its reflection, or ASCII for a view drawn in type.'],
+  ['paper','The turning field','Papercraft',8,'Follow the marked sail through one revolution. Click the scene for sound. Space pauses and the comma and period keys step through the fold.']
+];
+const nav=document.querySelector('nav'),player=document.querySelector('iframe');
+for(const [id,title,category,duration] of studies){
+  const link=document.createElement('a');
+  link.href='#'+id;
+  link.innerHTML='<img alt="" src="'+id+'/preview.jpg"><span>'+title+'<small>'+category+' · '+duration+' s</small></span>';
+  nav.append(link);
+}
+function show(){
+  const [id,title,category,seconds,guide]=studies.find(s=>s[0]===location.hash.slice(1))||studies[0];
+  for(const a of nav.children)a.setAttribute('aria-current',String(a.hash==='#'+id));
+  document.querySelector('h1').textContent=title;
+  document.querySelector('#category').textContent=category+' / '+seconds+' s';
+  document.querySelector('#guide').textContent=guide;
+  player.dataset.tools=['anatomy','dialogue','moon','diorama'].includes(id);
+  player.title=title;
+  const file=id+'/film.html';
+  player.src=file+'?nohint';
+  document.getElementById('open').href=file;
+}
+window.addEventListener('hashchange',show);show();
+</script></body></html>

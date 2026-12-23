@@ -1,6 +1,6 @@
 # План: озвучка в ките и вторая версия ролика про Ляпунова
 
-> **Status (2026-10-01): done, and widened.** The plan's tools were built as a general line for voiced shorts instead of one-off scripts: `render/voice.mjs` (§3.1), subtitles/ducking/word anchors in `runtime/film.js` (§3.3; ducking from word times replaced the sidechain of §3.2), and the film itself became data: `examples/lyapunov/spec.json` built by `render/make.mjs` from `runtime/short.js` and `runtime/blocks.js`. See [23-short-factory.md](../23-short-factory.md). Deviations from this plan: 9 shots, the Ershov line limited to what the source supports, a `tree` of five instead of an invented count, and the §4.4 pictures realized as blocks (`split`, `rail`, `flow`, `tree`, `card`, `counter`).
+> **Status (2026-10-01): done, and widened.** The plan's tools were built as a general line for voiced shorts instead of one-off scripts: `render/voice.mjs` (§3.1), subtitles/ducking/word anchors in `runtime/film.js` (§3.3; ducking from word times replaced the sidechain of §3.2), and the film itself became data: `examples/lyapunov/spec.json` built by `render/make.mjs` from `runtime/short.js` and `runtime/blocks.js`. See [37-short-factory.md](../37-short-factory.md). Deviations from this plan: 9 shots, the Ershov line limited to what the source supports, a `tree` of five instead of an invented count, and the §4.4 pictures realized as blocks (`split`, `rail`, `flow`, `tree`, `card`, `counter`).
 
 
 Рабочий документ для исполнителя (сессия Claude Sonnet 5.5). Самодостаточен: контекст, решения, шаги, критерии приёмки, ловушки. Папка `plans/` в архив скилла не попадает (`scripts/pack-skill.sh` берёт только перечисленные файлы).
@@ -14,7 +14,7 @@
 **Что сделано 2026-10-01 и не закоммичено** (`git status`):
 - `runtime/film.js`: портретный режим при `H > W` (отступы `[.07, .1, .22]`, размеры текста от ширины, `f.portrait`, `f.u`, `f.margin.yb`), автоподгонка слишком широких реплик и подписей с `console.warn`, переходы `push`/`whip` с `axis: 'y'`, загрузка шрифтов под реальный текст (`fontText`; иначе кириллица из Google Fonts не грузится).
 - `render/textcheck.mjs` (прогон фильма, сбор предупреждений), `render/contact-sheet.sh` (портретный режим), правки `runtime/test/browser.check.mjs`.
-- Главы `19-vertical.md` (кадр), `20-silent-social.md` (немой зритель, бюджет слов, 11 жанров), `21-infographics.md` (тест подписей, кодирование, мерила, разбор ролика v1).
+- Главы `19-vertical.md` (кадр), `34-silent-social.md` (немой зритель, бюджет слов, 11 жанров), `35-infographics.md` (тест подписей, кодирование, мерила, разбор ролика v1).
 - `examples/lyapunov/`: `film.html` (v1, 50 с, 11 кадров), `SCRIPT.md`, `preview.jpg`; `lyapunov.mp4` в `.gitignore`.
 - Правки README, SKILL.md, `00-agent-brief.md` (правила 31–34), `14-long-form.md`, `12-render-qa.md`, `runtime/README.md`, `render/README.md`, `sources.md`, `scripts/pack-skill.sh`, `.github/workflows/pages.yml`.
 
@@ -22,7 +22,7 @@
 
 **Оценка v1 пользователем:** «смотреть непонятно и неинтересно». Голоса Edge TTS в пробе понравились («обалденные»). Решение: делать v2 с озвучкой.
 
-**Диагноз v1** (подробно в `21-infographics.md`, раздел «A worked critique», и ниже в §4):
+**Диагноз v1** (подробно в `35-infographics.md`, раздел «A worked critique», и ниже в §4):
 - Непонятно: перечислены институциональные факты (курс, метод, семинар, статья, совет) без причинных связей и без объяснения самого метода; картинки — «подписи в костюме» (5 из 11 проваливают тест подписей).
 - Неинтересно: нет ставки для зрителя, нет связи с его миром, нет конфликта с риском; хук понятен только тем, кто уже знает слово «кибернетика».
 
@@ -33,7 +33,7 @@
 Принимается, когда:
 1. Ролик понятен **без звука** (субтитры + картинки) и **со звуком** (голос ведёт историю). Пользователь смотрит оба режима.
 2. Хук связывает тему с миром зрителя в первые 2 с; причинная цепочка «числа вручную → схема → программа собирает сама → слово под запретом → борьба результатами → школа» слышна и видна.
-3. Каждая картинка проходит тест подписей (`21-infographics.md`); у каждого числа есть мерило в кадре и источник в подписи.
+3. Каждая картинка проходит тест подписей (`35-infographics.md`); у каждого числа есть мерило в кадре и источник в подписи.
 4. `node render/textcheck.mjs examples/lyapunov/film.html` без находок; `node render/music-report.mjs` без ошибок и предупреждений; `--loudnorm`: около −14 LUFS, true peak ≤ −1.5 dBTP; музыка под голосом приглушена на 10–15 дБ.
 5. Все факты на экране и в голосе есть в таблице источников `SCRIPT.md`; спорные формулировки убраны (см. §4.3).
 6. Инструменты (`render/voice.mjs`, приглушение в `render.mjs`, субтитры в `film.js`) задокументированы и покрыты проверками; тесты зелёные; `gps` и `pixel` не изменились (сравнить кадры `render/still.mjs` до и после).
@@ -122,13 +122,13 @@ voice: {
 
 Тест в `browser.check.mjs`: фильм с 6 словами, кадры до/в середине/после фразы — текст есть/нет, подсветка меняется, предупреждений нет. Проверить, что без `voice` всё побайтно как раньше (`gps` стиллы).
 
-`runtime/README.md`: раздел Voice. `20-silent-social.md`: новый раздел «With a voice» (см. §6).
+`runtime/README.md`: раздел Voice. `34-silent-social.md`: новый раздел «With a voice» (см. §6).
 
 ## 4. Ролик v2
 
 ### 4.1 Тезис, жанр, ставка
 
-- **Жанр:** одна жизнь с рамкой «миф и факт» (`20-silent-social.md`), но с хуком через мир зрителя и с механизмом внутри (как в «как это работает»).
+- **Жанр:** одна жизнь с рамкой «миф и факт» (`34-silent-social.md`), но с хуком через мир зрителя и с механизмом внутри (как в «как это работает»).
 - **Тезис:** программу сначала рисуют схемой, а потом пишут кодом; в СССР этому учил человек, которого в 1954-м называли лжеучёным, и он же вернул слову «кибернетика» право быть наукой.
 - **Ставка для зрителя:** так работает каждая программа, которую он запускает. Ирония: страна, объявившая кибернетику лженаукой, в тот же год читала первый курс программирования.
 - **Сквозная линия:** год в HUD (1952 → 1973) и мотив штампа (ложится → зачёркнут → исчез).
@@ -175,7 +175,7 @@ voice: {
 
 ### 4.4 Таблица кадров
 
-Длины в долях при 120 BPM (1 доля = 0.5 с) — первичная оценка; финально ставить по `voice.phrases.json` так, чтобы границы кадров попадали в паузы. `in` — переход. Экранная реплика — не более 5 слов. Картинка — по `21-infographics.md`, с типом утверждения.
+Длины в долях при 120 BPM (1 доля = 0.5 с) — первичная оценка; финально ставить по `voice.phrases.json` так, чтобы границы кадров попадали в паузы. `in` — переход. Экранная реплика — не более 5 слов. Картинка — по `35-infographics.md`, с типом утверждения.
 
 | # | id | Голос (фразы) | Экранная реплика | Тип | Картинка (что доказывает) | Год в HUD | In |
 |---|---|---|---|---|---|---|---|
@@ -213,7 +213,7 @@ voice: {
 
 ## 5. Порядок работы
 
-1. Прочитать: `00-agent-brief.md`, `19-vertical.md`, `20-silent-social.md`, `21-infographics.md`, `09-audio-sync.md` (разделы Voice-over, Mix), `08-kinetic-typography.md` (Captions for voice-over), `runtime/README.md`, `render/README.md`, `examples/lyapunov/SCRIPT.md` и `film.html` v1.
+1. Прочитать: `00-agent-brief.md`, `19-vertical.md`, `34-silent-social.md`, `35-infographics.md`, `09-audio-sync.md` (разделы Voice-over, Mix), `08-kinetic-typography.md` (Captions for voice-over), `runtime/README.md`, `render/README.md`, `examples/lyapunov/SCRIPT.md` и `film.html` v1.
 2. **Коммит текущего состояния** (§7, коммиты 1–3), чтобы v2 отличался от v1 диффом.
 3. §3.1 `voice.mjs` → сгенерировать голос по тексту §4.2 → отдать пользователю mp3 послушать и утвердить текст **до** рисования (правки текста дешёвы до таймингов, дороги после).
 4. §3.2 приглушение в `render.mjs`, §3.3 субтитры в `film.js` + тест. Проверить `gps`/`pixel` побайтно.
@@ -226,7 +226,7 @@ voice: {
 
 ## 6. Документация
 
-- `20-silent-social.md`: раздел **With a voice**: когда голос нужен (причинные связи, биография, «как это работает»), темп речи 1.6–1.9 слов/с по-русски, бюджет 80–100 слов на 50 с, субтитры обязательны (большинство смотрит без звука), экранный текст сжимается до тезиса, картинка не меняется по требованиям; порядок «текст → голос → тайминги → кадры».
+- `34-silent-social.md`: раздел **With a voice**: когда голос нужен (причинные связи, биография, «как это работает»), темп речи 1.6–1.9 слов/с по-русски, бюджет 80–100 слов на 50 с, субтитры обязательны (большинство смотрит без звука), экранный текст сжимается до тезиса, картинка не меняется по требованиям; порядок «текст → голос → тайминги → кадры».
 - `09-audio-sync.md`: Voice-over — заменить «any TTS» на конкретику: `render/voice.mjs`, Edge TTS (бесплатно, тайминги), OpenRouter (платно, без таймингов → whisper), приглушение через `--voice` в рендере.
 - `render/README.md`: `voice.mjs`, `--voice-gain`, `--voice-offset`, приглушение.
 - `runtime/README.md`: поле `voice`, `f.voice.time`.
@@ -243,7 +243,7 @@ voice: {
 
 1. `runtime: portrait films (H > W): safe margins, text sizes, fit warnings, vertical push/whip, fonts loaded for the text they draw` — `runtime/film.js`, `runtime/test/browser.check.mjs`, `runtime/README.md`.
 2. `render: textcheck sweep, portrait contact sheets` — `render/textcheck.mjs`, `render/contact-sheet.sh`, `render/README.md`.
-3. `Vertical and silent social video: chapters 19-21, the Lyapunov film (v1), wiring` — `19-vertical.md`, `20-silent-social.md`, `21-infographics.md`, `examples/lyapunov/*`, README, SKILL, brief, 12, 14, sources, pack-skill, pages.yml, `.gitignore`, `plans/`.
+3. `Vertical and silent social video: chapters 19-21, the Lyapunov film (v1), wiring` — `19-vertical.md`, `34-silent-social.md`, `35-infographics.md`, `examples/lyapunov/*`, README, SKILL, brief, 12, 14, sources, pack-skill, pages.yml, `.gitignore`, `plans/`.
 4. `render: voice.mjs (Edge TTS / OpenRouter), music ducked under --voice`.
 5. `runtime: captions from word timings (Film.create voice)`.
 6. `Lyapunov v2: a spoken script, pictures that pass the label test` + docs §6.

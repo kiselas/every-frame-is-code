@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The turning field · motion-kit</title>
+</head>
+<body>
+<canvas data-capture="raw" aria-label="A paper windmill opens by a canal, turns once and folds flat."></canvas>
+<script src="../../runtime/film.js"></script>
+<script src="../../runtime/paper.js"></script>
+<script>
+'use strict';
+const params = new URLSearchParams(location.search);
+const portrait = params.get('frame') === 'portrait';
+const square = params.get('frame') === 'square';
+const W = portrait || square ? 1080 : 1920, H = portrait ? 1920 : 1080;
+const palettes = {
+  may:     ['#bed383','#8cb867','#427953','#194f47','#68b9b0','#348c95','#e84e34','#ffb823','#fff1ce','#3d3034','#df9770'],
+  harvest: ['#ebbf70','#d99c57','#ac592e','#503b38','#749e99','#487888','#a52e32','#f48b22','#ffefc0','#41273b','#d37b48'],
+  frost:   ['#d3e6e9','#aec8d7','#508592','#28475f','#85b6d4','#5688ae','#bd4255','#faac47','#fff7e2','#392f4b','#b68e87'],
+};
+const print = Object.hasOwn(palettes, params.get('print')) ? params.get('print') : 'may';
+const [grass, field, leaf, pine, water, deep, red, gold, cream, ink, clay] = palettes[print];
+const kit = Paper.create({ seed: 11, stock: cream, shadow: ink, edge: ink });
+const rnd = Film.util.mulberry32(72);
+const cues = [
+  { open: .16, duration: 1.10, close: 6.96 },
+  { open: .55, duration: .85, close: 6.65 },
+  { open: 1, duration: .7, close: 6.32 },
+  { open: 1.45, duration: .64, close: 6 },
+];
+const turn = { start: 2, end: 6, notes: ['D4', 'A4', 'B4', 'E5'] };
+
+function shape(g, color, path) {
+  g.fillStyle = color;
+  g.fill(new Path2D(path));
+}
+function box(g, color, x, y, w, h) {
+  g.fillStyle = color;
+  g.fillRect(x, y, w, h);
+}
+function oval(g, color, x, y, rx, ry = rx) {
+  g.fillStyle = color;
+  g.beginPath();
+  g.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+  g.fill();
+}
+function line(g, color, width, path) {
+  g.lineWidth = width;
+  g.strokeStyle = color;
+  g.stroke(new Path2D(path));
+}
+function windowPane(g, x, y, w, h) {
+  box(g, ink, x - 2, y - 2, w + 4, h + 4);
+  box(g, deep, x, y, w, h);
+  box(g, cream, x + w / 2 - 1, y, 2, h);
+  box(g, cream, x, y + h * .43, w, 2);
+  box(g, ink, x - 5, y + h + 1, w + 10, 5);
+  box(g, cream, x - 6, y + h, w + 10, 3);
+}
+function railing(g, width, height, count) {
+  for (let i = 0; i <= count; i++) {
+    const x = (width - 4) * i / count;
+    box(g, ink, x, 0, 5, height);
+    box(g, cream, x, 1, 3, height - 2);
+  }
+  box(g, ink, 0, 0, width, 6);
+  box(g, cream, -1, -2, width, 5);
+  box(g, ink, -2, height, width + 5, 9);
+  box(g, clay, -3, height, width + 4, 4);
+}
+
+// The cap, shadow side and balcony are separate shapes on one continuous die.
+const towerPath = new Path2D('M19 410 L67 96 H202 L249 410Z');
+const mill = kit.cut(268, 410, g => {
+  g.fillStyle = ink;
+  g.fill(towerPath);
+  shape(g, cream, 'M24 409 L70 97 H199 L243 409Z');
+  shape(g, clay, 'M168 97 H199 L243 409 H194Z');
+  shape(g, '#85403135', 'M143 98 H168 L194 409 H153Z');
+  shape(g, '#69292c66', 'M65 135 L70 102 H200 L206 150Z');
+  for (let i = 0; i < 53; i++) {
+    const y = 140 + rnd() * 252;
+    box(g, '#803c2e36', 75 - (y-140)*.13 + rnd()*(104+(y-140)*.27), y, 6+rnd()*11, 5);
+  }
+  box(g, red, 27, 375, 214, 34);
+  box(g, ink, 21, 398, 226, 11);
+  for (const x of [70, 167]) windowPane(g, x, 313, 24, 31);
+  shape(g, ink, 'M97 410 V356 A24 24 0 0 1 145 356 V410Z');
+  shape(g, pine, 'M102 408 V358 A19 19 0 0 1 140 358 V408Z');
+  for (let x = 106; x < 140; x += 7) box(g, leaf, x, 358, 2, 48);
+  oval(g, gold, 131, 373, 3);
+  windowPane(g, 106, 170, 31, 44);
+  for (const x of [75, 181]) windowPane(g, x, 222, 19, 30);
+  shape(g, '#55243a55', 'M44 277 H219 L226 319 L47 291Z');
+  for (const x of [9, 69, 158, 218]) line(g, ink, 8, 'M'+x+' 272 l'+(x < 100 ? 40 : -40)+' 41');
+  g.save();
+  g.translate(5, 243);
+  railing(g, 258, 26, 18);
+  g.restore();
+  box(g, ink, 130, 1, 6, 40);
+  shape(g, red, 'M132 2 L185 7 L170 15 L184 23 L132 19Z');
+  shape(g, ink, 'M41 114 Q53 46 132 29 Q215 40 226 114Z');
+  shape(g, red, 'M46 109 Q65 45 132 32 Q192 46 209 110Z');
+  shape(g, '#85253a', 'M133 34 Q204 51 215 110 H167 Q165 55 133 34');
+  for (let y = 62; y < 109; y += 14) line(g, '#6d253989', 3, 'M73 '+y+' h110');
+  box(g, ink, 38, 108, 191, 16);
+  box(g, gold, 40, 108, 186, 5);
+});
+
+// Half-open lattice, weighted tips and a brass pin. Each blade is the same cut.
+const sails = kit.cut(430, 430, g => {
+  g.translate(215, 215);
+  for (let i = 0; i < 4; i++) {
+    g.rotate(Math.PI / 2);
+    box(g, ink, -6, -208, 13, 210);
+    box(g, clay, -5, -207, 5, 202);
+    box(g, ink, 37, -205, 5, 151);
+    box(g, ink, 17, -205, 3, 153);
+    for (let y = -205; y <= -55; y += 15) box(g, ink, 0, y, 43, 4);
+    shape(g, cream, 'M-4 -204 H38 L26 -69 H-4Z');
+    shape(g, red, 'M-4 -204 H38 L37 -182 H-4Z');
+    box(g, gold, -4, -180, 39, 5);
+    for (let y = -162; y < -70; y += 15) box(g, '#a462414a', -4, y, 24, 2);
+    shape(g, '#a7644044', 'M-3 -68 L36 -181 L25 -68Z');
+    box(g, ink, -8, -208, 51, 5);
+    if (i === 0) {
+      oval(g, red, 14, -148, 14);
+      shape(g, cream, 'M14 -158 L18 -151 L24 -148 L18 -145 L14 -138 L10 -145 L4 -148 L10 -151Z');
+    }
+  }
+  oval(g, ink, 0, 0, 29);
+  oval(g, red, -1, -2, 23);
+  oval(g, gold, -1, -2, 15);
+  oval(g, cream, -4, -5, 9);
+  oval(g, ink, 0, 0, 5);
+}, { pivot: [215, 215], thickness: 3 });
+
+function cottage(roof, wall, blur) {
+  return kit.cut(180, 146, g => {
+    box(g, ink, 125, 14, 17, 49);
+    box(g, wall, 126, 16, 10, 42);
+    box(g, ink, 122, 12, 23, 8);
+    box(g, clay, 15, 69, 150, 77);
+    shape(g, wall, 'M13 146 V67 L55 10 L101 68 V146Z');
+    shape(g, roof, 'M3 73 L51 5 H132 L178 73 H90 L53 21 L13 76Z');
+    for (let i = 0; i < 5; i++) line(g, '#54203855', 3, 'M'+(60+8*i)+' '+(13+i*12)+' h72');
+    line(g, ink, 6, 'M4 75 L52 11 L96 74 H177');
+    box(g, pine, 39, 95, 29, 51);
+    oval(g, gold, 62, 121, 2);
+    windowPane(g, 46, 52, 14, 19);
+    for (const x of [112, 142]) windowPane(g, x, 92, 14, 21);
+    box(g, ink, 12, 140, 156, 6);
+  }, { blur, foot: 155 });
+}
+
+function poplar(a, b, blur) {
+  return kit.cut(94, 206, g => {
+    box(g, ink, 42, 139, 10, 67);
+    shape(g, a, 'M45 178 C-27 158 8 12 43 2 C85 -2 124 157 45 178Z');
+    shape(g, b, 'M45 178 L43 2 C85 -2 124 157 45 178Z');
+    line(g, ink, 4, 'M47 186 L44 61 M45 112 L25 88 M46 142 L71 108');
+    for (let i = 0; i < 23; ++i) {
+      const x = 19 + rnd()*51, y = 43 + rnd()*100;
+      line(g, i % 2 ? '#f5faac77' : '#1f36284d', 3, 'M'+x+' '+y+' l'+(x < 45 ? -4 : 4)+' -9');
+    }
+  }, { blur, foot: 37 });
+}
+
+function tulips(color, blur) {
+  return kit.cut(164, 87, g => {
+    for (let i = 0; i < 7; i++) {
+      g.save();
+      g.translate(14 + i*22, 87);
+      g.rotate((rnd()-.5)*.24);
+      const h = 35 + rnd()*27;
+      line(g, pine, 3, 'M0 0 V-'+h);
+      shape(g, i % 2 ? leaf : pine, 'M0 0 Q-16 -6 -15 -36 Q-6 -30 0 -7 Q3 -32 17 -38 Q15 -10 3 0Z');
+      g.translate(0, -h);
+      shape(g, color, 'M0 7 Q-13 6 -12 -15 L-5 -10 L0 -19 L5 -10 L12 -14 Q11 6 0 7Z');
+      shape(g, '#9d20334f', 'M0 7 L5 -10 L12 -14 Q11 6 0 7Z');
+      line(g, '#ffffdb99', 2, 'M-8 -9 L-6 -2');
+      g.restore();
+    }
+  }, { blur, softness: 4 });
+}
+
+// A single printed sheet. The canal and the planting plan share the same centre line.
+const canal = z => 280 - 560 / (1 + Math.exp(-(z - 226) / 78)) + 85*Math.cos((z+120)/141);
+const page = document.createElement('canvas');
+page.width = 1960;
+page.height = 2280;
+function printMeadow(g) {
+  g.translate(980, 1350);
+  box(g, grass, -980, -1350, 1960, 2280);
+  for (let i = 0; i < 250; i++) {
+    oval(g, i % 2 ? field+'67' : cream+'32', rnd()*1900-950, rnd()*2280-1350, 24+rnd()*164, 10+rnd()*60);
+  }
+  for (let i = 0; i < 5800; i++) {
+    const x = rnd()*1900-950, y = rnd()*2280-1350;
+    box(g, i % 3 ? pine+'39' : cream+'99', x, y, 4+rnd()*10, 3);
+    if (i % 5 === 0) oval(g, cream, x, y, 3);
+  }
+  const lane = 'M-950 -240 C-200 -440 -410 135 -26 43 Q74 15 280 -66 T960 -280 M-14 3 V47';
+  line(g, clay+'88', 78, lane);
+  line(g, cream, 68, lane);
+  g.setLineDash([14, 14]);
+  line(g, clay+'85', 3, lane);
+  g.setLineDash([]);
+  let river = '';
+  for (let z = -1360; z <= 950; z += 5) river += (river ? ' L' : 'M') + canal(z)+' '+z;
+  for (const [color, width] of [[leaf,174],[cream,157],[deep,141],[water,120]]) line(g, color, width, river);
+  for (let i = 0; i < 460; i++) {
+    const z = rnd()*2280-1350;
+    box(g, i%3 ? cream+'aa' : deep+'88', canal(z)-49+rnd()*80, z, 7+rnd()*24, rnd()*4+1);
+  }
+  kit.texture(g);
+}
+printMeadow(page.getContext('2d'));
+
+const bridge = kit.cut(218, 66, g => {
+  g.translate(6, 4);
+  railing(g, 206, 29, 13);
+  shape(g, ink, 'M0 31 H206 V62 H177 Q104 17 29 62 H0Z');
+  box(g, red, 0, 30, 206, 10);
+  box(g, gold, 0, 30, 206, 3);
+});
+const houses = [cottage(red, cream, 0), cottage(pine, cream, 0), cottage(red, cream, 2.8)];
+const trees = [poplar(leaf, pine, 0), poplar(field, leaf, 0), poplar(gold, clay, 0),
+  poplar(leaf, pine, 3.2), poplar(field, leaf, 3.2), poplar(leaf, pine, 5)];
+const blooms = [0, 4].map(blur => [red, gold, cream].map(c => tulips(c, blur)));
+const scene = kit.scene({ sheet: { image: page, x: -980, z: -1350 } });
+const { place } = scene;
+for (const z of [-900, -710, -540, -395]) {
+  for (let x = -840; x <= 840; x += 73) {
+    if (Math.abs(x-canal(z)) < 100 || (Math.abs(x) < 225 && z > -710)) continue;
+    place(trees[3 + (rnd() < .5 ? 1 : 0)], x + rnd()*52, z+rnd()*80, { scale: .52+rnd()*.73 });
+  }
+}
+for (const [x,z,s] of [[-507,-240,1.35],[-391,-215,.98],[-275,-315,.86],[495,-262,1.12],[642,-240,1.3]]) {
+  place(houses[z < -290 ? 2 : x < -420 || x > 560 ? 0 : 1], x, z, { scale: s, fold: cues[1], delay: rnd()*.22 });
+}
+for (const [x,z,s,i] of [[-611,-115,1.32,0],[-512,-97,.91,1],[-300,-143,1,0],[-237,-154,.76,2],
+  [194,-191,.83,1],[259,-169,1.1,0],[518,-153,.9,2],[574,-142,1.2,0],[695,-61,1.4,1],
+  [-645,145,1.55,0],[-550,173,1,2],[-459,175,1.36,0],[524,186,1.23,1],[611,194,1.6,0]]) {
+  place(trees[i], x, z, { scale: s });
+}
+place(bridge, canal(-55), -55);
+const receiver = new Path2D();
+receiver.addPath(towerPath, new DOMMatrix().translate(-134, -410));
+place(mill, 0, 0, { fold: cues[0], pins: [{ card: sails, x: -1, y: -301, receiver, angle: rotation }] });
+for (const [row,z] of [74, 160, 257, 347, 447, 565, 702].entries()) {
+  const scale = 1 + row*.106;
+  const step = 147*scale;
+  for (let x = -810 + (row%2)*71; x < 930; x += step) {
+    const depth = z + Math.sin(x/170)*22;
+    if (Math.abs(x-canal(depth)) < 70+step*.48 || (row === 0 && Math.abs(x) < 200)) continue;
+    const color = (row + (x < 0 ? 1 : 0))%3;
+    place(blooms[Number(z > 346)][color], x, depth, { scale, fold: cues[row < 2 ? 2 : 3], delay: rnd()*.16 });
+  }
+}
+place(trees[5], -649, 541, { scale: 1.94 });
+place(trees[5], 664, 558, { scale: 2.1 });
+
+function rotation(t) {
+  const u = Math.max(0, Math.min(1, (t-turn.start)/(turn.end-turn.start)));
+  // Ease the first and last quarter, keeping the pin on the beat at every 90°.
+  const ramp = v => v*v*(2-v);
+  const turns = u < .25 ? ramp(u*4)/4 : u > .75 ? 1-ramp((1-u)*4)/4 : u;
+  return .74 + Math.PI * 2 * (turns % 1);
+}
+
+function draw(g, { t }) {
+  const arc = Math.sin(Math.PI * t / 8) ** 2;
+  const yaw = -.16 + .22 * arc;
+  const zoom = (portrait ? W/650 : H/735) * (1 + .044*arc);
+  g.translate(W*(portrait || square ? .5 : .48), H*(portrait ? .62 : .71));
+  g.scale(zoom, zoom);
+  scene.draw(g, t, { yaw });
+}
+
+function score(ac, bus, f, at) {
+  for (const {open, duration, close} of cues) {
+    Paper.rustle(ac, at(open), bus.out, { duration: duration*.36, seed: open*1000 });
+    Paper.rustle(ac, at(close + duration*.46), bus.out, { duration: duration*.32, gain: .1, seed: close*1000 });
+  }
+  turn.notes.forEach((note, i) => {
+    const t = at(turn.start + i * (turn.end-turn.start) / turn.notes.length);
+    if (t >= 0) Film.audio.pluck(ac, t, bus.out, { note, g: .09, d: 1.3 });
+  });
+}
+Film.create({ W, H, tempo: 120, gain: 3.6, themes: { field: { grain: 0, vignette: .27 } },
+  shots: [{ id: 'mill', bars: 4, bg: false, draw }], score });
+</script>
+</body>
+</html>

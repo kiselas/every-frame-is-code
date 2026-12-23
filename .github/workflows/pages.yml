@@ -5,7 +5,7 @@ name: pages
 on:
   push:
     branches: [main]
-    paths: ['examples/demo/**', 'examples/gps/**', 'examples/pixel/**', 'examples/lyapunov/**', 'runtime/**', '.github/workflows/pages.yml']
+    paths: ['examples/**', 'render/review.html', 'render/voice-studio.py', '33-voice-studio.md', 'runtime/**', '.github/workflows/pages.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -93,6 +93,25 @@ jobs:
           mkdir -p _site/music-lab
           node runtime/inline.mjs examples/pixel/music-lab.html _site/music-lab/index.html
           grep -q 'inlined: ../../runtime/compose.js' _site/music-lab/index.html
+          mkdir -p _site/paper
+          node runtime/inline.mjs examples/paper/film.html _site/paper/index.html
+          grep -q 'inlined: ../../runtime/paper.js' _site/paper/index.html
+          mkdir -p _site/examples _site/render _site/runtime
+          cp examples/index.html _site/examples/
+          cp render/review.html _site/render/
+          cp render/voice-studio.py _site/render/
+          cp runtime/studio.js _site/runtime/
+          for study in anatomy diorama paint craft paper dialogue moon; do
+            mkdir -p "_site/examples/$study"
+            cp "examples/$study/preview.jpg" "_site/examples/$study/"
+            node runtime/inline.mjs "examples/$study/film.html" "_site/examples/$study/film.html"
+          done
+          # Keep the relative links in both sets of film credits intact.
+          mkdir -p _site/runtime/vendor/three-0.160.1
+          cp runtime/vendor/three-0.160.1/LICENSE _site/runtime/vendor/three-0.160.1/
+          cp 33-voice-studio.md _site/
+          cp examples/dialogue/CREDITS.md _site/examples/dialogue/
+          cp examples/moon/{CREDITS.md,AUDITION.md,script.json,qwen.json,voice-design.json} _site/examples/moon/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
       - id: deployment

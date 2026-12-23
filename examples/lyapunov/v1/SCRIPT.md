@@ -1,6 +1,6 @@
 # Lyapunov, version 1 (silent): script
 
-The first version of the film, kept as the "before" of the critique in [21-infographics.md](../../../21-infographics.md) and as a silent page for publishing. The current version is [../SCRIPT.md](../SCRIPT.md). A 50-second vertical film (Reels, Shorts, TikTok) about the Soviet mathematician Alexey Lyapunov, made for his birthday, 8 October. It is the worked example for [19-vertical.md](../../../19-vertical.md). Source: [film.html](film.html). Render: `node render/render.mjs examples/lyapunov/v1/film.html examples/lyapunov/v1/lyapunov.mp4 --loudnorm`. The text on screen is in Russian; this file is in English, with the on-screen lines quoted.
+The first version of the film, kept as the "before" of the critique in [35-infographics.md](../../../35-infographics.md) and as a silent page for publishing. The current version is [../SCRIPT.md](../SCRIPT.md). A 50-second vertical film (Reels, Shorts, TikTok) about the Soviet mathematician Alexey Lyapunov, made for his birthday, 8 October. It is the worked example for [19-vertical.md](../../../19-vertical.md). Source: [film.html](film.html). Render: `node render/render.mjs examples/lyapunov/v1/film.html examples/lyapunov/v1/lyapunov.mp4 --loudnorm`. The text on screen is in Russian; this file is in English, with the on-screen lines quoted.
 
 ## Specs
 
@@ -67,9 +67,9 @@ Deliberately left out:
 
 ## Genre and known weaknesses
 
-Genre: **one life** ([20-silent-social.md](../../../20-silent-social.md)), framed as myth vs fact (the label, then the label corrected). Word count: 13 statements (60 words) and 11 captions (47 words), 107 words over 50 s, inside the 2.5 words/s budget; the longest statement is 7 words.
+Genre: **one life** ([34-silent-social.md](../../../34-silent-social.md)), framed as myth vs fact (the label, then the label corrected). Word count: 13 statements (60 words) and 11 captions (47 words), 107 words over 50 s, inside the 2.5 words/s budget; the longest statement is 7 words.
 
-Version 1 passes the silent-contract checks (hook by 1.5 s, one idea per frame, a callback ending) but its pictures are the weak layer: five of eleven fail the label test (a list of facts, six professions in boxes, a gear with a label, five names on a line, a count without a yardstick). The shot-by-shot critique and the fixes are in [21-infographics.md](../../../21-infographics.md), "A worked critique".
+Version 1 passes the silent-contract checks (hook by 1.5 s, one idea per frame, a callback ending) but its pictures are the weak layer: five of eleven fail the label test (a list of facts, six professions in boxes, a gear with a label, five names on a line, a count without a yardstick). The shot-by-shot critique and the fixes are in [35-infographics.md](../../../35-infographics.md), "A worked critique".
 
 ## Checks run
 

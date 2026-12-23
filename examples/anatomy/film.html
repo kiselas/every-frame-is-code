@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Iris · Anatomy of a prime lens</title>
+<style>
+  html, body { margin: 0; background: #e8e4da !important; color: #24292c }
+  canvas { touch-action: none }
+  body.live { display: grid; height: 100dvh; grid-template-rows: 1fr auto }
+  body.live canvas { position: static !important; width: min(100vw, var(--width)) !important; cursor: grab }
+  body.live canvas:active { cursor: grabbing }
+  #controls { font: 14px Arial, sans-serif; display: flex; align-items: center; justify-content: center;
+    gap: 20px; padding: 14px 12px; background: #f7f6f1; border-top: 1px solid #d6d3c9 }
+  #controls[hidden] { display: none }
+  label { display: flex; align-items: center; gap: 8px; min-width: 0 }
+  input { margin: 0; accent-color: #b63211; width: min(21vw, 260px); min-width: 45px }
+  button { border: 0; font: bold 13px Arial, sans-serif; min-height: 34px; min-width: 62px;
+    background: #253137; color: #fff; cursor: pointer; border-radius: 4px }
+  #reset { color: #333; background: #e8e4da }
+  @media (max-width: 580px) {
+    #controls { gap: 8px; font-size: 13px }
+    label { flex-direction: column; gap: 2px }
+    input { width: 20vw }
+  }
+</style>
+</head>
+<body>
+<canvas aria-label="A manual camera lens separates along its optical axis. Its eight blades open and close."></canvas>
+<div id="controls" hidden>
+  <button id="toggle">Pause</button>
+  <label>Time <input id="seek" type="range" min="0" max="9.967" step=".001" value="0"></label>
+  <label>View <input id="turn" type="range" min="0" max="180" step=".1" value="37"></label>
+  <button id="reset">Reset</button>
+</div>
+<script src="../../runtime/film.js"></script>
+<script src="../../runtime/anatomy.js"></script>
+<script src="lens.js"></script>
+<script>
+'use strict';
+const params = new URLSearchParams(location.search);
+const portrait = params.get('frame') === 'portrait';
+const W = portrait || params.get('frame') === 'square' ? 1080 : 1920;
+const H = portrait ? 1920 : 1080;
+const { cos, sin, PI } = Math, TAU = 2*PI;
+const { sections, cues } = Lens;
+const position = Anatomy.stack(sections, 'iris1');
+const canvas = document.querySelector('canvas');
+const controls = document.getElementById('controls');
+const slider = document.getElementById('seek');
+const turn = document.getElementById('turn');
+const toggle = document.getElementById('toggle');
+const render = params.has('render');
+let manualYaw = null;
+
+function gradient(g, colors) {
+  for (const [at, color] of colors) g.addColorStop(at, color);
+  return g;
+}
+function circle(g, r, color, width, x = 0, y = 0) {
+  g.beginPath();
+  g.arc(x, y, r, 0, TAU);
+  if (width) { g.lineWidth = width; g.strokeStyle = color; g.stroke(); }
+  else { g.fillStyle = color; g.fill(); }
+}
+const finishes = {
+  black: [[0,'#1b2024'],[.04,'#454a4c'],[.19,'#777e80'],[.26,'#595f62'],[.41,'#282e33'],
+    [.67,'#151921'],[.8,'#0c1015'],[.94,'#23292d'],[1,'#0e1114']],
+  silver: [[0,'#686d6b'],[.08,'#f2eee3'],[.2,'#b1b8b6'],[.28,'#fffdf3'],[.34,'#e5e3d8'],
+    [.55,'#939a9b'],[.64,'#565e63'],[.8,'#24292c'],[.96,'#e9ebdf'],[1,'#575d62']],
+  orange: [[0,'#c74322'],[.17,'#ffb06e'],[.29,'#ff7432'],[.53,'#e74416'],[.76,'#9b2516'],[1,'#f15922']],
+};
+
+function decoration(g, { outer:r, detail, finish }, { span, squash, side }, stop) {
+  if (!['ribs','stops'].includes(detail)) return;
+  const grooves = detail === 'ribs';
+  const n = grooves ? 144 : 96, step = TAU/n;
+  for (let i=0; i<n; i++) {
+    const theta = i*step + (grooves ? 0 : stop*.65);
+    if (cos(theta) > 0) continue;
+    const y = r*sin(theta), x = r*cos(theta)*squash;
+    const pitch = -r*cos(theta)*step;
+    if (grooves) {
+      g.fillStyle = finish === 'orange' ? '#72200e72' : '#03070bc4';
+      g.fillRect(x-span*.46,y,span*.92,pitch*.45);
+      g.fillStyle = '#fff5dc62';
+      g.fillRect(x-span*.45,y-pitch*.13,span*.90,pitch*.13);
+    } else {
+      g.fillStyle = i%6 ? '#eee8d799' : '#ffd28c';
+      g.fillRect(x-span*.43, y, span*(i%6 ? .14 : .27), i%6 ? .65 : 1.4);
+      if (i%6 === 0 && span > 9) {
+        g.save();
+        g.translate(x+span*.15, y);
+        g.scale(side * span/27, -cos(theta));
+        g.rotate(-PI/2);
+        g.font = 'bold 10px Arial';
+        g.textAlign = 'center';
+        g.textBaseline = 'middle';
+        g.fillStyle = '#fff9e9';
+        g.fillText(['2','2.8','4','5.6','8','11','16','22'][(i/6)%8],0,0);
+        g.restore();
+      }
+    }
+  }
+}
+
+function inscription(g, text, angle, step, radius, size, color) {
+  g.save();
+  g.rotate(angle-step*(text.length-1)/2);
+  g.font = 'bold ' + size + 'px Arial';
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.fillStyle = color;
+  for (const letter of text) {
+    g.fillText(letter,0,-radius);
+    g.rotate(step);
+  }
+  g.restore();
+}
+
+function screws(g, r, n) {
+  g.save();
+  for (let i=0; i<n; i++) {
+    g.rotate(TAU/n);
+    circle(g, 4.7, '#050912', 0, r);
+    circle(g, 3.6, '#bac0bd', 0, r);
+    g.save();
+    g.translate(r,0);
+    g.rotate(i*2.17);
+    g.fillStyle = '#222831';
+    g.fillRect(-3,-.7,6,1.4);
+    g.restore();
+  }
+  g.restore();
+}
+
+function diaphragm(g, stop) {
+  const { pin, radius, step, angle, halfEdge, tip } = Lens.iris(stop);
+  g.save();
+  g.rotate(-angle);
+  for (let i=0; i<8; i++) {
+    g.beginPath();
+    g.moveTo(radius,-halfEdge);
+    g.lineTo(radius,tip);
+    g.arc(0,0,pin,angle,angle+step);
+    g.lineTo(radius,halfEdge);
+    g.closePath();
+    g.fillStyle = gradient(g.createLinearGradient(radius,0,0,tip),
+      [[0,'#626b72'],[.22,'#363e47'],[1,'#16191e']]);
+    g.fill();
+    g.strokeStyle = '#11161b';
+    g.lineWidth = .85;
+    g.stroke();
+    g.rotate(step);
+  }
+  g.restore();
+}
+
+function optics(g, r, rear, pose) {
+  // The glass is a tinted transparent surface. Its highlights slide with
+  // the view while the metal retainer and its engraving stay fixed.
+  circle(g, r, gradient(g.createRadialGradient(0,0,2,0,0,r), [
+    [0, rear ? '#071422' : '#08415410'],[.52, rear ? '#143856' : '#08365028'],
+    [.78,'#1084906b'],[.91,'#194360bf'],[1,'#051524'],
+  ]));
+  g.save();
+  g.beginPath(); g.arc(0,0,r-2,0,TAU); g.clip();
+  g.rotate(-.43 + .26*pose.yaw);
+  g.beginPath();
+  g.ellipse(-r*.14,-r*.63,r*.72,r*.18,0,0,TAU);
+  g.fillStyle = gradient(g.createLinearGradient(0,-r*.84,0,-r*.44),
+    [[0,'#efffffbc'],[.5,'#85e2ef65'],[1,'#bbfff400']]);
+  g.fill();
+  circle(g, r*.77, '#57d4da77', 1.8);
+  for (const [scale,color] of [[.85,'#a2e8e1ae'],[.89,'#ffbf8888'],[.94,'#e9f9e77f']]) {
+    g.strokeStyle = color;
+    g.lineWidth = 1.5;
+    g.beginPath(); g.arc(0,0,r*scale,.42,1.88); g.stroke();
+  }
+  circle(g, r*.063, '#dcfffea9', 0, -r*.51, -r*.29);
+  circle(g, r*.029, '#fff3decb', 0, -r*.36, -r*.3);
+  g.restore();
+}
+
+function paintSection(g, part, view, pose) {
+  const { outer:r, inner:bore, finish, detail, group } = part;
+  const glass = detail === 'glass', blades = detail === 'blades';
+  const metal = gradient(g.createLinearGradient(0,-r,0,r), finishes[finish]);
+  const end = gradient(g.createLinearGradient(-r,-r,r,r), finishes[finish]);
+  Anatomy.cylinder(g, part, view, {
+    wall: metal, face: glass || blades ? 'transparent' : end,
+    bore: gradient(g.createLinearGradient(0,-r,0,r), [[0,'#090d10'],[.67,'#232a30'],[1,'#4e5455']]),
+    onWall: (ctx,p,v) => decoration(ctx,p,v,pose.stop),
+    onFace(ctx) {
+      const hole = glass ? (group === 'rear' ? 68 : 93) : blades ? 82 : bore;
+      if (glass || blades) {
+        circle(ctx, (r+hole)/2, end, r-hole);
+        if (glass) optics(ctx,hole,group === 'rear',pose);
+        if (blades) diaphragm(ctx,pose.stop);
+      }
+      circle(ctx,r-1,'#ffeec05a',.9);
+      circle(ctx,hole+1,'#070d15',1.8);
+      if (r-hole > 9) {
+        circle(ctx,hole+3,'#f8f6dd6b',.7);
+        circle(ctx,r-3,'#080c1599',.7);
+      }
+      if (detail === 'screws') screws(ctx,(r+hole)/2,6);
+      if (detail === 'name' && view.side > 0) {
+        circle(ctx,105,'#191e22',16);
+        inscription(ctx,'I R I S    •    5 0  m m    1 : 2',-.24,.074,105,11,'#fcf5e1');
+        inscription(ctx,'P R I M E     /     0 1 7 6',PI-.24,.066,105,8.5,'#eae6d8');
+        circle(ctx,3.8,'#ff5e20',0,-105,0);
+        circle(ctx,3.8,'#ff5e20',0,105,0);
+      }
+    },
+  });
+}
+// Project the circular extrema analytically. The same rail can turn
+// diagonally along either a wide screen or the length of a portrait frame.
+function framing(parts, pose) {
+  const { yaw } = pose, roll = portrait ? PI/2-pose.roll : pose.roll;
+  const ux = sin(yaw)*cos(roll), uy = sin(yaw)*sin(roll);
+  const left = parts[0], right = parts[parts.length-1];
+  const center = (left.z-left.depth/2 + right.z+right.depth/2)/2;
+  let w=0,h=0;
+  for (const part of parts) {
+    const z = Math.abs(part.z-center)+part.depth/2;
+    w = Math.max(w,z*ux+part.outer*Math.sqrt(1-ux*ux));
+    h = Math.max(h,z*uy+part.outer*Math.sqrt(1-uy*uy));
+  }
+  const scale = Math.min(W*(portrait ? .36 : .445)/w, H*(portrait ? .44 : .365)/h)
+    * (1+.16*pose.macro);
+  return Anatomy.camera({ yaw, roll, scale, x: W*.5-scale*center*ux, y: H*.49-scale*center*uy });
+}
+
+function callout(g, camera, section, dir, number, name) {
+  const [x,y] = camera.project(0,dir*section.outer,section.z);
+  const tx = portrait ? W*(dir>0 ? .11 : .89) : Math.max(127, Math.min(W-130,x));
+  const ty = portrait ? y : H*(dir>0 ? .90 : .09);
+  const edge = portrait ? tx+dir*62 : tx;
+  g.beginPath();
+  g.moveTo(x,y);
+  g.lineTo(edge,portrait ? y : ty-dir*22);
+  g.strokeStyle = '#545859';
+  g.lineWidth = 1.65;
+  g.stroke();
+  circle(g,6,'#cf3915',0,x,y);
+  circle(g,7,'#f8f6ea',2,x,y);
+  g.fillStyle = '#252b2e';
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.font = 'bold 29px Consolas, monospace';
+  g.translate(tx,ty);
+  if (portrait) {
+    g.fillText(number,0,-18);
+    g.fillText(name,0,16);
+  } else g.fillText(number+'  '+name,0,0);
+}
+const paper = document.createElement('canvas');
+paper.width=W;
+paper.height=H;
+const stock = paper.getContext('2d');
+stock.fillStyle = gradient(stock.createLinearGradient(0,0,W*.35,H),
+  [[0,'#faf9f2'],[.5,'#f3f1e8'],[1,'#e3dfd6']]);
+stock.fillRect(0,0,W,H);
+const random = Film.util.mulberry32(413);
+stock.fillStyle = '#41352710';
+for (let i=0;i<87000;i++) stock.fillRect(random()*W,random()*H,1.3,1.3);
+
+function draw(g, { t }) {
+  const pose = Lens.pose(t);
+  if (manualYaw !== null) pose.yaw = manualYaw;
+  const parts = position(pose.spread);
+  const camera = framing(parts,pose);
+  g.drawImage(paper,0,0);
+  g.save();
+  g.translate(W*.49,H*(portrait ? .935 : .88));
+  g.scale(W*(portrait ? .35 : .29+.21*pose.spread),H*.056);
+  circle(g,1,gradient(g.createRadialGradient(0,0,0,0,0,1),
+    [[0,'#20272a35'],[.4,'#28252120'],[1,'#29221800']]));
+  g.restore();
+  camera.draw(g,parts,(ctx, part, view) => paintSection(ctx,part,view,pose));
+  if (pose.labels>0 && pose.yaw>.67 && pose.yaw<2.46) {
+    const tags = [['mount2',1,'01','MOUNT'],['iris1',-1,'02','IRIS'],['front1',-1,'03','GLASS']];
+    for (const [id,dir,number,name] of tags) {
+      g.save();
+      g.globalAlpha = pose.labels;
+      callout(g,camera,parts.find(p => p.id===id),dir,number,name);
+      g.restore();
+    }
+  }
+  if (!render && film.preview) {
+    slider.value = t;
+    turn.value = pose.yaw*180/PI;
+    toggle.textContent = film.preview.playing ? 'Pause' : 'Play';
+  }
+}
+
+function score(ac,bus,f,at) {
+  for (const time of cues.stops) {
+    const t = at(time);
+    if (t >= 0) {
+      Film.audio.tick(ac,t,bus.out,.09,1750);
+      Film.audio.pluck(ac,t,bus.out,{ note:'A3',g:.15,d:.28 });
+    }
+  }
+  for (const t of [at(cues.leave),at(cues.close)]) {
+    if (t >= 0) Film.audio.whoosh(ac,t,bus.out,{ g:.075,d:1.75 });
+  }
+  const tones = ['A3','E4','G4','A4','B4','D5','E5'];
+  const gaps = sections.filter(part=>part.gap.distance).sort((a,b)=>a.gap.start-b.gap.start);
+  gaps.forEach(({gap},i) => {
+    const opening = cues.leave + gap.start*(cues.open-cues.leave);
+    const closing = cues.seat - gap.start*(cues.seat-cues.close);
+    for (const t of [at(opening),at(closing)]) {
+      if (t >= 0) Film.audio.pluck(ac,t,bus.out,{note:tones[i],g:.12,d:.61});
+    }
+  });
+  if (at(cues.seat)>=0) Film.audio.tick(ac,at(cues.seat),bus.out,.15,860);
+}
+
+const film = Film.create({ W,H,tempo:120,gain:2.1,score,
+  shots:[{id:'iris',bars:5,bg:false,draw}], post() {} });
+if (!render) {
+  document.body.classList.add('live');
+  document.body.style.setProperty('--width','calc((100dvh - 72px)*'+(W/H)+')');
+  controls.hidden=false;
+  toggle.onclick=()=>film.preview.playing ? film.preview.pause() : film.preview.play();
+  slider.oninput=()=>{
+    film.preview.pause();
+    film.preview.seek(slider.valueAsNumber);
+  };
+  function orbit(degrees) {
+    manualYaw = Math.max(0,Math.min(180,degrees))*PI/180;
+    film.preview.pause();
+    film.preview.refresh();
+  }
+  turn.oninput=()=>orbit(turn.valueAsNumber);
+  let drag;
+  canvas.onpointerdown=e=>{
+    if (!e.isPrimary || e.button !== 0) return;
+    canvas.setPointerCapture(e.pointerId);
+    drag={ x:e.clientX, degrees:turn.valueAsNumber };
+  };
+  canvas.onpointermove=e=>{
+    if (drag && canvas.hasPointerCapture(e.pointerId)) {
+      const dx = e.clientX-drag.x;
+      if (Math.abs(dx)>2 || drag.moved) {
+        drag.moved=true;
+        orbit(drag.degrees+dx*180/canvas.clientWidth);
+      }
+    }
+  };
+  canvas.onlostpointercapture=()=>{ drag=null; };
+  document.getElementById('reset').onclick=()=>{
+    manualYaw=null;
+    film.preview.seek(0);
+    film.preview.play();
+  };
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.fonts.ready.then(()=>requestAnimationFrame(()=>{
+      film.preview.pause();
+      if (!params.has('t')) film.preview.seek(4.5);
+    }));
+  }
+}
+</script>
+</body>
+</html>

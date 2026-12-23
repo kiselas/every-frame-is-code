@@ -1,5 +1,5 @@
 """Background music with ACE-Step 1.5 (MIT), on a small GPU (6 GB): DiT only, INT8, CPU offload, no language model.
-Part of the motion kit, see 22-electronic-music.md. Instrumental only; one WAV per seed, 48 kHz.
+Part of the motion kit, see 36-electronic-music.md. Instrumental only; one WAV per seed, 48 kHz.
 
 ACE-Step lives outside the kit (about 12 GB with the models): ACESTEP_DIR, default local/ACE-Step-1.5.
     git clone --depth 1 https://github.com/ACE-Step/ACE-Step-1.5.git local/ACE-Step-1.5 && uv sync --project local/ACE-Step-1.5

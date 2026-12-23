@@ -1,4 +1,4 @@
-// Short.create(spec, voice): builds a whole film from a spec (23-short-factory.md) and the voice-over's timings.
+// Short.create(spec, voice): builds a whole film from a spec (37-short-factory.md) and the voice-over's timings.
 // Classic script. Needs film.js and timing.js; blocks.js for pictures; chip.js and compose.js for music.
 (function (global) {
 const { Film, Timing } = global;

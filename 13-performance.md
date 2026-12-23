@@ -2,9 +2,11 @@
 
 A frame-by-frame render is only as fast as its slowest step. In practice that step is almost never your JavaScript: it is pixel capture, encoding, and a handful of canvas operations that are slow for non-obvious reasons. Measure first, then fix what the numbers point at.
 
-All numbers below were measured on the demo film (`examples/demo/demo.html`, 1920×1080, 60 fps) in headless Chrome on a laptop: Intel Core i7-13700H (20 threads) with integrated Intel UHD graphics. Absolute values will differ on your machine; the ratios are what matter.
+The original demo measurements below used `examples/demo/demo.html` at 1920×1080, 60 fps in headless Chrome on a laptop with an Intel Core i7-13700H (20 threads) and integrated Intel UHD graphics. The [windmill benchmark](examples/paper/AUDIT.md#full-mp4-export) records its own hardware and settings.
 
 ## Measure first
+
+For quick layout checks use `node render/still.mjs film.html stills/ --sheet`. This builds one labelled image from the canvas in the browser. Pass individual times after the flag for a closer look. See the [paper scene audit](examples/paper/AUDIT.md) for a comparison of preview, full-size stills and video export.
 
 ```bash
 node render/render.mjs film.html part.mp4 --from 10 --to 16 --profile
@@ -18,6 +20,8 @@ How to read it: the "draw call" is only the JS side of `window.__draw(t)`, usual
 
 ## The render pipeline
 
+For a fully opaque sRGB canvas that fills the viewport, [direct canvas capture](render/README.md#direct-canvas-capture) skips PNG compression, base64 transport and PNG decoding. Opt in with `<canvas data-capture="raw">`. Compare against `--format png` on your scene. At 1080p a raw frame is about 8 MiB per worker, so compare wall time and memory before increasing concurrency. CSS, alpha compositing and overlays require screenshots.
+
 What `render/render.mjs` does and why, with the effect of each step on the demo:
 
 | Step | Measurement |
@@ -30,7 +34,7 @@ What `render/render.mjs` does and why, with the effect of each step on the demo:
 Things that turned out not to matter, or to hurt:
 
 - **More workers is not always faster.** All browsers share one GPU. On the test laptop a 10 s fragment took 37.8 s with 2 workers, 24.6 s with 4, 23.4 s with 6, 25.6 s with 8 and 30.6 s with 12. The default is a quarter of the CPU cores, capped at 6; check `--workers` on your hardware once.
-- **PNG vs JPEG capture.** In a single process JPEG is 3.5× faster per frame (58 vs 203 ms on fire and engraving scenes), because a 1080p PNG with film grain is 2–3 MB to compress. With parallel workers the gap closes (24 s vs 26 s), because encoding spreads over the CPU cores while the GPU stays the bottleneck. So PNG, which is lossless, stays the default, and JPEG is for drafts. Either way the output is H.264 with 4:2:0 chroma: the two paths differ by 46 dB PSNR, which is invisible.
+- **PNG vs JPEG screenshots.** In a single process JPEG was 3.5× faster per frame (58 vs 203 ms on fire and engraving scenes), because a 1080p PNG with film grain takes 2–3 MB to compress. With parallel workers the gap closed (24 s vs 26 s). PNG remains the default screenshot format. JPEG adds a lossy step and is reserved for drafts.
 - **x264 preset.** `slow` vs `medium` made no measurable difference in render time. Keep `slow` for the final cut.
 - **Chrome GPU flags** (`--enable-gpu-rasterization`, `--ignore-gpu-blocklist`) made capture slightly slower on this machine, so the renderer does not set them.
 

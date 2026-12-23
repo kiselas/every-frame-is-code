@@ -2,6 +2,7 @@
 // Usage: node runtime/test/browser.check.mjs        (needs Chrome and `npm install` in render/; CHROME_PATH if Chrome is not in the default place)
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { pageURL } from '../../render/page-url.mjs';
 const here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../..');
 const { chromium } = await import(pathToFileURL(path.join(root, 'render/node_modules/playwright-core/index.mjs')).href);
 const launch = process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' };
@@ -166,6 +167,72 @@ const res = await page.evaluate(async () => {
   out.voice.duck = +(out.voice.musicSpeech / out.voice.musicGap).toFixed(2); out.voice.sfxRatio = +(out.voice.sfxSpeech / out.voice.sfxGap).toFixed(2);
   return out;
 });
+// The same pop-up page should seek and loop without retaining a previous pose.
+const paper = path.join(root, 'examples/paper/film.html');
+for (const [query, w, h] of [['', 1920, 1080], ['?print=frost&frame=portrait', 1080, 1920], ['?print=harvest&frame=square', 1080, 1080]]) {
+  await page.goto(pageURL(paper + query));
+  await page.waitForFunction(() => window.__ready === true);
+  const ok = await page.evaluate(([w, h]) => {
+    const cv = document.querySelector('canvas'), ctx = cv.getContext('2d');
+    const frame = t => { window.__draw(t); return cv.toDataURL(); };
+    const closed = frame(0), open = frame(3);
+    if (cv.width !== w || cv.height !== h || closed === open || frame(5) === open ||
+        frame(3) !== open || frame(window.__meta.DURATION) !== closed) return false;
+    for (let i = 0; i <= 8; ++i) {
+      window.__draw(i / 2);
+      for (const x of [0, w - 1]) for (const y of [0, h - 1]) {
+        const [r, g, b, a] = ctx.getImageData(x, y, 1, 1).data;
+        if (a !== 255 || r + g + b < 35) return false;
+      }
+    }
+    return true;
+  }, [w, h]);
+  if (!ok) errors.push('paper framing, seeking or loop at ' + w + 'x' + h);
+}
+
+// A cast or pin can remain visible when the parent hinge is outside the viewport.
+const culling = await page.evaluate(() => {
+  const c = document.createElement('canvas');
+  c.width = 160; c.height = 120;
+  const g = c.getContext('2d');
+  const kit = Paper.create(), stage = kit.scene();
+  const card = kit.cut(20, 84, g => g.fillRect(0, 0, 20, 84));
+  stage.place(card, 500, 60);
+  stage.place(card, -100, 100, { pins: [{ card, x: 180, y: 0, angle: t => t }] });
+  stage.place(card, -39, 50, { fold: { open: .1, close: 2 } });
+  let calls = 0;
+  const draw = g.drawImage.bind(g);
+  g.drawImage = (...args) => { calls++; draw(...args); };
+  function render(t, cull) {
+    g.clearRect(0, 0, c.width, c.height);
+    calls = 0;
+    stage.draw(g, t, { yaw: -.12, cull });
+    return { calls, frame: c.toDataURL() };
+  }
+  return [1, .2, 2.45, 0].every(t => {
+    const ref = render(t, false), fast = render(t, true);
+    return fast.calls < ref.calls && fast.frame === ref.frame;
+  });
+});
+if (!culling) errors.push('paper: visibility or draw count');
+
+await page.goto(pathToFileURL(paper).href + '?paused&t=3&nohint');
+await page.waitForFunction(() => window.__film?.t === 3);
+const idle = await page.evaluate(async () => {
+  const g = document.querySelector('canvas').getContext('2d');
+  const draw = g.drawImage.bind(g);
+  let calls = 0;
+  g.drawImage = (...args) => { calls++; draw(...args); };
+  for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame);
+  return calls === 0;
+});
+if (!idle) errors.push('preview redraws while paused');
+await page.keyboard.press('Period');
+await page.waitForFunction(() => window.__film.frame === 91);
+await page.keyboard.press('Comma');
+await page.waitForFunction(() => window.__film.frame === 90);
+await page.keyboard.press('Space');
+await page.waitForFunction(() => window.__film.t > 3.1);
 await browser.close();
 
 const fails = [];

@@ -1,5 +1,5 @@
 // One command from a spec to a finished short: lint, voice (cached per sentence), the film page, the render (skipped when nothing changed),
-// the automatic review, the post files. The format of the spec and the whole line: 23-short-factory.md.
+// the automatic review, the post files. The format of the spec and the whole line: 37-short-factory.md.
 //
 // Usage: node make.mjs <spec.json> [more specs ...] [options]
 //   --draft           half-size fast render (draft.mp4), no post files
@@ -96,7 +96,7 @@ async function make(specFile) {
       take = path.join(mdir, `${id}-${ace.bpm}bpm-s${ace.seed || 1}.wav`);
       if (!exists(take)) {
         const root = process.env.ACESTEP_DIR || path.join(here, '..', 'local', 'ACE-Step-1.5');
-        if (!exists(root)) { console.error(`music.ace: ACE-Step is not installed at ${root} (see 22-electronic-music.md), or give music.file`); return 2; }
+        if (!exists(root)) { console.error(`music.ace: ACE-Step is not installed at ${root} (see 36-electronic-music.md), or give music.file`); return 2; }
         fs.mkdirSync(mdir, { recursive: true });
         const jobs = path.join(mdir, id + '.jobs.json');
         fs.writeFileSync(jobs, JSON.stringify([{ name: id, caption: ace.caption, bpm: ace.bpm, keyscale: ace.keyscale || '', duration: askSeconds, seeds: [ace.seed || 1] }]));

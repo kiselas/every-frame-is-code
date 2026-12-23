@@ -1,0 +1,23 @@
+name: Something is broken
+description: A render fails, a film looks wrong, or the skill misbehaves
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: Include the full error text. For a visual problem, add a still or a clip.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to reproduce
+      description: The command you ran, or the prompt you gave the agent.
+    validations:
+      required: true
+  - type: textarea
+    id: env
+    attributes:
+      label: Your setup
+      description: Operating system, Motion Kit version, agent, and Node.js, Chrome and FFmpeg versions if rendering is involved.

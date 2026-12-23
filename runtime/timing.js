@@ -1,5 +1,5 @@
 // Timing of a spoken short: the spec's shots, laid on the voice-over's phrases and words. Pure functions, no DOM: used by runtime/short.js in the
-// browser and by render/make.mjs, lint-spec.mjs, qa.mjs and post.mjs in Node. Format of the spec and of the anchors: 23-short-factory.md.
+// browser and by render/make.mjs, lint-spec.mjs, qa.mjs and post.mjs in Node. Format of the spec and of the anchors: 37-short-factory.md.
 //
 //   const T = Timing.resolve(spec, voice)      voice: { words: [...], phrases: [...] } from render/voice.mjs, or null for a silent film
 //   T.duration                                  seconds

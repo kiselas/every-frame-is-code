@@ -1,7 +1,7 @@
-// Blocks: picture components for vertical explainer shorts (1080x1920). Each block draws one claim type from 21-infographics.md with the
+// Blocks: picture components for vertical explainer shorts (1080x1920). Each block draws one claim type from 35-infographics.md with the
 // conventions built in: the yardstick appears first and muted, only the datum wears the accent color, labels touch their marks, the chrome is
 // still and only the datum moves, the end state holds, units are on screen. A block is a pure function of local time: draw(ctx, s, f, p, area).
-// Contract, parameters and the box contract: 23-short-factory.md (section "Blocks"). The file loads in plain Node (UMD): Blocks.list() works
+// Contract, parameters and the box contract: 37-short-factory.md (section "Blocks"). The file loads in plain Node (UMD): Blocks.list() works
 // without a DOM; Film and the canvas are touched only inside draw().
 //
 //   Blocks.draw(ctx, s, f, pic, area)               pic: { block, ...params } (or an array of them), area: { x, y, w, h } (default pic.area, then f.band)

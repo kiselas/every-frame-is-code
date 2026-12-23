@@ -824,14 +824,15 @@ function create(cfg) {
   }).catch(e => { console.error(e); window.__ready = true; });
 
   // --- live preview: Space play/pause, <- -> previous/next shot, Shift+arrows ±1 s, Home restart,
-  // D debug overlay, L loop the current shot, click or S for sound. URL: ?shot=id, ?t=12.5, &loop, &debug
+  // Comma/Period step a frame, D debug overlay, L loop, click or S for sound.
+  // URL: ?shot=id, ?t=12.5, &paused, &loop, &debug
   function preview() {
     const startShot = params.get('shot');
     // film time = offset + (clock - c0) while playing; the clock is the audio context once sound is on,
     // so picture and sound can't drift apart. A suspended context stops its clock, pausing both.
     let offset = startShot ? f.shot(startShot).start : parseFloat(params.get('t') || '0');
     let loop = params.has('loop') ? indexAt(offset + 1e-3) : -1;
-    let playing = true, ac = null;
+    let playing = !params.has('paused'), ac = null, rescore = false;
     const clock = () => ac ? ac.currentTime : performance.now() / 1000;
     let c0 = clock();
     const now = () => playing ? Math.max(0, offset + clock() - c0) : offset;
@@ -849,6 +850,7 @@ function create(cfg) {
     }
     function startAudio() {
       if (!cfg.score && !(vc && vc.src)) return;
+      rescore = false;
       if (ac) ac.close();
       ac = new AudioContext();
       const from = offset, acStart = ac.currentTime + .08, bus = buildBus(ac), at = tg => tg < from - .01 ? -1 : acStart + (tg - from);
@@ -858,12 +860,36 @@ function create(cfg) {
       c0 = acStart;
       if (!playing) ac.suspend();
     }
-    const seek = t => { offset = clamp(t, 0, DURATION - 1e-3); c0 = clock(); if (ac) startAudio(); };
+    const seek = t => {
+      offset = clamp(t, 0, DURATION - 1e-3);
+      c0 = clock();
+      if (ac && playing) startAudio();
+      else if (ac) rescore = true; // Rebuild once on resume, even after many frame steps.
+    };
     function toggle() {
       if (playing) { offset = now(); playing = false; if (ac) ac.suspend(); }
-      else { playing = true; if (ac) ac.resume().then(() => { c0 = clock(); }); c0 = clock(); }
+      else {
+        playing = true;
+        if (rescore) startAudio();
+        else { if (ac) ac.resume(); c0 = clock(); }
+      }
     }
+    // Let custom controls share the preview clock, including paused audio seeks.
+    f.preview = {
+      get playing() { return playing; },
+      seek(t) {
+        if (!Number.isFinite(t)) throw new TypeError('Expected seconds');
+        seek(t);
+        requestTick();
+      },
+      pause() { if (playing) { toggle(); requestTick(); } },
+      play() { if (!playing) { toggle(); requestTick(); } },
+      refresh: requestTick,
+    };
+    const control = e => e.defaultPrevented ||
+      e.target?.closest?.('input, button, select, textarea, a, [contenteditable]');
     addEventListener('keydown', e => {
+      if (control(e)) return;
       const t = now(), cur = indexAt(t);
       if (e.code === 'Space') { e.preventDefault(); toggle(); }
       else if (e.code === 'ArrowRight') seek(e.shiftKey ? t + 1 : shots[Math.min(shots.length - 1, cur + 1)].start);
@@ -872,8 +898,20 @@ function create(cfg) {
       else if (e.code === 'KeyD') f.debug = !f.debug;
       else if (e.code === 'KeyL') loop = loop >= 0 ? -1 : cur;
       else if (e.code === 'KeyS') { offset = t; startAudio(); }
+      else if (e.code === 'Comma' || e.code === 'Period') {
+        e.preventDefault();
+        if (playing) toggle();
+        const index = Math.round(t * FPS) + (e.code === 'Period' ? 1 : -1);
+        seek(Math.min(index, Math.ceil(DURATION * FPS) - 1) / FPS);
+      }
+      else return;
+      requestTick();
     });
-    addEventListener('click', () => { if (!ac) { offset = now(); startAudio(); } hide(); });
+    addEventListener('click', e => {
+      if (control(e)) return;
+      if (!ac) { offset = now(); startAudio(); }
+      hide();
+    });
     // a hint for the first seconds; it never exists in render mode
     let hint = null;
     if (!params.has('nohint')) {
@@ -884,14 +922,19 @@ function create(cfg) {
       setTimeout(hide, 7000);
     }
     function hide() { if (hint) { hint.style.opacity = '0'; hint = null; } }
+    let pending = false;
+    function requestTick() {
+      if (!pending) { pending = true; requestAnimationFrame(tick); }
+    }
     function tick() {
+      pending = false;
       let t = now();
       if (loop >= 0 && t >= shots[loop].end) { seek(shots[loop].start); t = offset; }
       if (t >= DURATION) { seek(0); t = 0; }
       frame(t);
-      requestAnimationFrame(tick);
+      if (playing) requestTick();
     }
-    requestAnimationFrame(tick);
+    requestTick();
   }
   return f;
 }
