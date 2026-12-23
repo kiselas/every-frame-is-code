@@ -1,5 +1,5 @@
 // The pure parts of the short factory's tools (37-short-factory.md): the spec linter, the caption cues (SRT/VTT), the cover time, the post text.
-// Used by lint-spec.mjs, post.mjs, new.mjs, make.mjs and the tests. Nothing here touches the filesystem, except loadBlocksMeta (it loads runtime/blocks.js).
+// Used by lint-spec.mjs, post.mjs, new.mjs, make.mjs and the tests. Nothing here touches the filesystem, except loadBlocksMeta and blockFiles (they load runtime/blocks.js and runtime/blocks-*.js).
 //
 //   lintSpec(spec, { voice, blocks, voiceText, packs }) -> { errors, warnings, info }     entries { rule, shot?, message, fix }
 //       packs: { id: pack } of styles/ (39-style-packs.md), to check "style": { "pack": id }
@@ -7,6 +7,8 @@
 //     blocks     Blocks.list() metadata [{ name, claim, params: { name: { type, required } } }], or null (the block checks are skipped, with an info)
 //     voiceText  the text of voice.txt, optional: TODO in it is an error, and its paragraph count stands in for the phrase count when there is no voice
 import { createRequire } from 'node:module';
+import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { ENGINES } from './voice-engines.mjs';
 
 const require = createRequire(import.meta.url);
@@ -70,8 +72,27 @@ export function statementsOf(shot) {
 export const captionsOf = shot => [...arr(shot.say).filter(isObj).map(s => s.caption), shot.caption].filter(c => typeof c === 'string' && c.trim());
 
 // ---------------------------------------------------------------- the blocks library
-/** Blocks.list() of runtime/blocks.js, or null when the library cannot be loaded (it may not exist yet). */
+/** The recipe blocks of the kit: every runtime/blocks-<name>.js. Such a file registers its blocks into runtime/blocks.js when it is loaded, in
+ *  Node (without a DOM) and in a page. A line `// needs: anatomy.js, diorama.js` near its top names the runtime files a page has to load before it.
+ *  -> [{ file, needs, blocks }], the blocks being the names the file added. A file that does not load is an error, not a missing block. */
+let recipeFiles = null;
+export function blockFiles() {
+  if (recipeFiles) return recipeFiles;
+  const dir = fileURLToPath(new URL('../runtime/', import.meta.url)), out = [];
+  let B; try { B = require('../runtime/blocks.js'); } catch { return (recipeFiles = out); }
+  for (const file of fs.readdirSync(dir).filter(f => /^blocks-[a-z0-9-]+\.js$/.test(f)).sort()) {
+    const needs = (fs.readFileSync(dir + file, 'utf8').slice(0, 3000).match(/^\/\/\s*needs:\s*(.+)$/m) || [, ''])[1].split(',').map(s => s.trim()).filter(Boolean);
+    for (const n of needs) if (!fs.existsSync(dir + n)) throw new Error(`runtime/${file} needs runtime/${n}, which does not exist`);
+    const before = new Set(B.names());
+    try { require('../runtime/' + file); } catch (e) { throw new Error(`runtime/${file} does not load in Node: ${e.message}`); }
+    out.push({ file, needs, blocks: B.names().filter(n => !before.has(n)) });
+  }
+  return (recipeFiles = out);
+}
+
+/** Blocks.list() of runtime/blocks.js and of the recipe blocks, or null when the library cannot be loaded (it may not exist yet). */
 export function loadBlocksMeta() {
+  blockFiles();
   try {
     const B = require('../runtime/blocks.js');
     const lib = B && typeof B.list === 'function' ? B : B && B.Blocks;

@@ -10,7 +10,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  GENRES, altText, buildCues, buildPostMd, coverTime, formatJson, formatTime, groupsOf, lintSpec, loadBlocksMeta, scaffoldSpec, sourcesOf, toSrt, toVtt,
+  GENRES, altText, blockFiles, buildCues, buildPostMd, coverTime, formatJson, formatTime, groupsOf, lintSpec, loadBlocksMeta, scaffoldSpec, sourcesOf, toSrt, toVtt,
 } from '../../render/spec-lib.mjs';
 
 const Timing = createRequire(import.meta.url)('../timing.js');
@@ -390,4 +390,13 @@ test('lint-spec.mjs: exit 0 and a clean report for the fixture, --json prints th
     assert.match(bad.stdout, /fix: /);
     assert.equal(runNode('lint-spec.mjs', [path.join(dir, 'nope.json')]).status, 2);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('every recipe file (runtime/blocks-<name>.js) loads in Node and adds blocks the linter knows', () => {
+  const known = new Set(loadBlocksMeta().map(b => b.name));
+  for (const r of blockFiles()) {
+    assert.ok(r.blocks.length, `runtime/${r.file} registers no block`);
+    for (const n of r.blocks) assert.ok(known.has(n), `${n} of runtime/${r.file} is not in the blocks metadata`);
+    for (const n of r.needs) assert.ok(fs.existsSync(path.join(here, '..', n)), `runtime/${r.file} needs ${n}`);
+  }
 });

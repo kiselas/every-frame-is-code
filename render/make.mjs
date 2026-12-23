@@ -187,7 +187,11 @@ async function make(specFile) {
   // the page gets what draws the film: the post text and the facts are for the files around it, and keeping them out of the page means editing them never re-renders
   const { post: _post, facts: _facts, ...drawn } = spec;
   const pageSpec = heard ? { ...drawn, voice: { ...spec.voice, src: previewSrc } } : voice ? { ...drawn, voice: { ...spec.voice, subtitles: { ...spec.voice.subtitles, duck: false } } } : drawn;
-  const scripts = ['film.js', 'chip.js', 'compose.js', 'timing.js', 'blocks.js', 'styles.js', 'short.js'].filter(f => exists(path.join(runtime, f)));
+  // the recipe blocks this film draws with (runtime/blocks-<name>.js), each after the runtime files it needs
+  const { blockFiles, collectBlocks } = await import(pathToFileURL(path.join(here, 'spec-lib.mjs')).href);
+  const drawnBlocks = new Set(collectBlocks((spec.shots || []).map(s => s && s.picture)).map(b => b.block));
+  const recipes = [...new Set(blockFiles().filter(r => r.blocks.some(n => drawnBlocks.has(n))).flatMap(r => [...r.needs, r.file]))];
+  const scripts = [...new Set(['film.js', 'chip.js', 'compose.js', 'timing.js', 'blocks.js', ...recipes, 'styles.js', 'short.js'])].filter(f => exists(path.join(runtime, f)));
   const html = `<!doctype html>
 <html lang="${spec.lang || 'en'}"><head><meta charset="utf-8">
 <title>${spec.title.replace(/</g, '&lt;')}</title>
