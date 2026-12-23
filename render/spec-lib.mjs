@@ -6,6 +6,7 @@
 //     blocks     Blocks.list() metadata [{ name, claim, params: { name: { type, required } } }], or null (the block checks are skipped, with an info)
 //     voiceText  the text of voice.txt, optional: TODO in it is an error, and its paragraph count stands in for the phrase count when there is no voice
 import { createRequire } from 'node:module';
+import { ENGINES } from './voice-engines.mjs';
 
 const require = createRequire(import.meta.url);
 const Timing = require('../runtime/timing.js');
@@ -126,6 +127,10 @@ export function lintSpec(spec, { voice = null, blocks = null, voiceText = null }
   const shots = spec.shots;
   const voiced = !!spec.voice;
   const name = (s, i) => (s && typeof s.id === 'string' && s.id) || `#${i}`;
+
+  // ---- the voice engine
+  if (voiced && spec.voice.engine !== undefined && !Object.hasOwn(ENGINES, spec.voice.engine)) err('voice', null, `unknown voice engine "${spec.voice.engine}"`, `one of ${Object.keys(ENGINES).join(', ')} (node render/voice.mjs --engines)`);
+  if (voiced && spec.voice.engine === 'recording' && !spec.voice.recording) err('voice', null, 'the voice is a recording but voice.recording names no file', '"voice": { "recording": "voice.wav" }');
 
   // ---- facts
   const facts = Array.isArray(spec.facts) ? spec.facts : [];

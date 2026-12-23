@@ -2,6 +2,8 @@
 
 Turn a UTF-8 scene script into individual mono, 24 kHz, signed 16-bit PCM WAV files. [The command](render/voice-studio.py) runs offline on local recordings or local model files. Keep recordings, models, the Python environment and generated takes outside the repository.
 
+This chapter is about dialogue between characters. For one narrator, with a choice of free, paid, local and recorded voices, see [38-voice-over.md](38-voice-over.md).
+
 ## Russian character dialogue
 
 Read the [listening notes and six performance cues](examples/moon/AUDITION.md) for a comparison of the same exchange. Prefer a short audition using the intended language, emotional arc and pace before locking a voice.

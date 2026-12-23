@@ -17,8 +17,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { ENGINES, loadEnv, pickEngine } from './voice-engines.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '..'), runtime = path.join(root, 'runtime');
+loadEnv();                                                       // VOICE_ENGINE and the keys of the voices
 const require = createRequire(import.meta.url);
 const Timing = require('../runtime/timing.js');
 
@@ -26,9 +28,9 @@ const args = process.argv.slice(2);
 const flag = n => { const i = args.indexOf(n); if (i < 0) return false; args.splice(i, 1); return true; };
 const opt = (n, d) => { const i = args.indexOf(n); if (i < 0) return d; const v = args[i + 1]; args.splice(i, 2); return v; };
 const draft = flag('--draft'), noRender = flag('--no-render'), noQa = flag('--no-qa'), noPost = flag('--no-post'), noLint = flag('--no-lint');
-const force = flag('--force'), inline = flag('--inline'), strict = flag('--strict'), shot = opt('--shot', null), outOpt = opt('--out', null);
+const force = flag('--force'), inline = flag('--inline'), strict = flag('--strict'), shot = opt('--shot', null), outOpt = opt('--out', null), engineOpt = opt('--engine', '');
 const specs = args.filter(a => !a.startsWith('--'));
-if (!specs.length) { console.error('usage: node make.mjs <spec.json> [more specs] [--draft] [--shot id] [--out dir] [--no-render] [--no-qa] [--no-post] [--force] [--inline] [--strict]'); process.exit(2); }
+if (!specs.length) { console.error('usage: node make.mjs <spec.json> [more specs] [--draft] [--shot id] [--out dir] [--engine NAME] [--no-render] [--no-qa] [--no-post] [--force] [--inline] [--strict]'); process.exit(2); }
 
 const step = (name, t0) => console.log(`  ${name.padEnd(8)} ${((Date.now() - t0) / 1000).toFixed(1)} s`);
 const sh = (cmd, a, o = {}) => new Promise((res, rej) => {
@@ -55,17 +57,24 @@ async function make(specFile) {
   const stateFile = path.join(out, '.make.json'), state = exists(stateFile) ? JSON.parse(fs.readFileSync(stateFile, 'utf8')) : {};
 
   // ---- voice: render/voice.mjs (a cache per sentence inside), files voice.wav / .words.json / .phrases.json in the output folder
-  let voice = null, t0 = Date.now();
+  let voice = null, speaks = false, t0 = Date.now();
   if (spec.voice) {
+    const asked = spec.voice.recording ? 'recording' : spec.voice.engine;
+    let engine; try { engine = pickEngine(engineOpt || asked); } catch (e) { console.error(e.message); return 2; }
+    // --engine tries another voice without editing the spec: what belongs to the spec's own engine (its voice, model, style, rate) does not go with it
+    if (engineOpt && engineOpt !== asked) { const { voice: _v, model: _m, style: _s, profile: _p, rate: _r, align: _a, recording: _c, ...rest } = spec.voice; spec.voice = { ...rest, engine }; }
+    speaks = !ENGINES[engine].silent;
     const v = spec.voice, textFile = path.resolve(dir, v.file || 'voice.txt'), base = path.join(out, 'voice');
     if (!exists(textFile)) { console.error(`the voice text ${textFile} does not exist`); return 2; }
     const a = [path.join(here, 'voice.mjs'), textFile, base];
-    for (const [flagName, val] of [['--engine', v.engine], ['--voice', v.voice], ['--model', v.model], ['--rate', v.rate], ['--gap', v.gap], ['--sentence-gap', v.sentenceGap], ['--profile', v.profile], ['--style', v.style], ['--align', v.align], ['--lang', v.lang], ['--max-cost', v.maxCost], ['--fit', v.fit], ['--max-tempo', v.maxTempo], ['--max-pause', v.maxPause], ['--min-gap', v.minGap], ['--min-sentence-gap', v.minSentenceGap]]) if (val !== undefined) a.push(flagName, String(val));
+    for (const [flagName, val] of [['--engine', engine], ['--recording', v.recording && path.resolve(dir, v.recording)], ['--max-chars', v.maxChars], ['--voice', v.voice], ['--model', v.model], ['--rate', v.rate], ['--gap', v.gap], ['--sentence-gap', v.sentenceGap], ['--profile', v.profile], ['--style', v.style], ['--align', v.align], ['--lang', v.lang], ['--max-cost', v.maxCost], ['--fit', v.fit], ['--max-tempo', v.maxTempo], ['--max-pause', v.maxPause], ['--min-gap', v.minGap], ['--min-sentence-gap', v.minSentenceGap]]) if (val !== undefined) a.push(flagName, String(val));
     const code = await sh(process.execPath, a);
     if (code) { console.error('voice.mjs failed'); return 2; }
     voice = { words: JSON.parse(fs.readFileSync(base + '.words.json', 'utf8')), phrases: JSON.parse(fs.readFileSync(base + '.phrases.json', 'utf8')) };
     step('voice', t0);
   }
+
+  const heard = speaks ? voice : null;                            // a voice that sounds: engine "none" gives subtitles over silence, and nothing has to make room for it
 
   // ---- timing and lint
   t0 = Date.now();
@@ -109,11 +118,11 @@ async function make(specFile) {
     const { fitMusic } = await import(pathToFileURL(path.join(here, 'music-fit.mjs')).href);
     const mu = spec.music;
     musicWav = path.join(out, 'music.wav');
-    const mkey = sha(take, ...(voice ? [path.join(out, 'voice.words.json')] : [])) + '|' + JSON.stringify([T.duration.toFixed(3), mu.under, mu.duck, mu.start, mu.fadeIn, mu.fadeOut, mu.gainDb]);
+    const mkey = sha(take, ...(heard ? [path.join(out, 'voice.words.json')] : [])) + '|' + JSON.stringify([T.duration.toFixed(3), mu.under, mu.duck, mu.start, mu.fadeIn, mu.fadeOut, mu.gainDb]);
     if (!force && exists(musicWav) && state[musicWav] === mkey) console.log('  music    unchanged');
     else {
       try {
-        const r = fitMusic({ take, out: musicWav, duration: T.duration, words: voice ? voice.words : null, voice: voice ? path.join(out, 'voice.wav') : null, ...Object.fromEntries(['under', 'duck', 'attack', 'release', 'merge', 'pad', 'start', 'fadeIn', 'fadeOut', 'gainDb'].filter(k => mu[k] !== undefined).map(k => [k, mu[k]])) });
+        const r = fitMusic({ take, out: musicWav, duration: T.duration, words: heard ? heard.words : null, voice: heard ? path.join(out, 'voice.wav') : null, ...Object.fromEntries(['under', 'duck', 'attack', 'release', 'merge', 'pad', 'start', 'fadeIn', 'fadeOut', 'gainDb'].filter(k => mu[k] !== undefined).map(k => [k, mu[k]])) });
         console.log(`  music    ${r.take}: take ${r.takeLufs} LUFS${r.voiceLufs !== undefined ? `, voice ${r.voiceLufs} LUFS` : ''} -> gain ${r.gainDb} dB, ${r.duckSpans ?? 0} duck span(s)`);
       } catch (e) { console.error(`music: ${e.message}`); return 2; }
       state[musicWav] = mkey; fs.writeFileSync(stateFile, JSON.stringify(state, null, 1));
@@ -137,11 +146,11 @@ async function make(specFile) {
     if (events.length) {
       sfxWav = path.join(out, 'sfx.wav');
       const files = events.map(e => e.file);
-      const skey = sha(...new Set(files), ...(voice ? [path.join(out, 'voice.wav')] : [])) + '|' + JSON.stringify([T.duration.toFixed(3), events.map(e => [+e.t.toFixed(3), e.under, e.gainDb, e.hit])]);
+      const skey = sha(...new Set(files), ...(heard ? [path.join(out, 'voice.wav')] : [])) + '|' + JSON.stringify([T.duration.toFixed(3), events.map(e => [+e.t.toFixed(3), e.under, e.gainDb, e.hit])]);
       if (!force && exists(sfxWav) && state[sfxWav] === skey) console.log('  sfx      unchanged');
       else {
         try {
-          const r = buildSfx({ events, duration: T.duration, voice: voice ? path.join(out, 'voice.wav') : null, out: sfxWav });
+          const r = buildSfx({ events, duration: T.duration, voice: heard ? path.join(out, 'voice.wav') : null, out: sfxWav });
           console.log(`  sfx      ${r.events} event(s) from ${r.files.map(f => `${path.basename(f.file)} (peak ${f.peak} dB, lands at ${f.hit} s)`).join(', ')}; voice peak ${r.voicePeak} dB`);
         } catch (e) { console.error(`sfx: ${e.message}`); return 2; }
         state[sfxWav] = skey; fs.writeFileSync(stateFile, JSON.stringify(state, null, 1));
@@ -154,14 +163,14 @@ async function make(specFile) {
   t0 = Date.now();
   const customBlocks = path.join(dir, 'blocks.js'), page = path.join(out, 'film.html'), r2 = p => rel(out, path.join(runtime, p));
   let previewSrc;
-  if (voice) {
+  if (heard) {
     const mp3 = path.join(out, 'voice.preview.mp3');
     if (!exists(mp3) || fs.statSync(mp3).mtimeMs < fs.statSync(path.join(out, 'voice.wav')).mtimeMs) await sh('ffmpeg', ['-y', '-v', 'error', '-i', path.join(out, 'voice.wav'), '-b:a', '64k', mp3]);
     previewSrc = 'data:audio/mpeg;base64,' + fs.readFileSync(mp3).toString('base64');
   }
   // the page gets what draws the film: the post text and the facts are for the files around it, and keeping them out of the page means editing them never re-renders
   const { post: _post, facts: _facts, ...drawn } = spec;
-  const pageSpec = voice ? { ...drawn, voice: { ...spec.voice, src: previewSrc } } : drawn;
+  const pageSpec = heard ? { ...drawn, voice: { ...spec.voice, src: previewSrc } } : voice ? { ...drawn, voice: { ...spec.voice, subtitles: { ...spec.voice.subtitles, duck: false } } } : drawn;
   const scripts = ['film.js', 'chip.js', 'compose.js', 'timing.js', 'blocks.js', 'short.js'].filter(f => exists(path.join(runtime, f)));
   const html = `<!doctype html>
 <html lang="${spec.lang || 'en'}"><head><meta charset="utf-8">
@@ -187,12 +196,12 @@ Short.create(SPEC, VOICE);
   // ---- render (skipped when the page, the voice and the runtime are unchanged)
   t0 = Date.now();
   const mp4 = path.join(out, draft ? 'draft.mp4' : `${spec.id}.mp4`);
-  const inputs = [page, path.join(out, 'voice.wav'), ...(musicWav ? [musicWav] : []), ...(sfxWav ? [sfxWav] : []), ...scripts.map(f => path.join(runtime, f)), path.join(here, 'render.mjs'), customBlocks];
+  const inputs = [page, ...(heard ? [path.join(out, 'voice.wav')] : []), ...(musicWav ? [musicWav] : []), ...(sfxWav ? [sfxWav] : []), ...scripts.map(f => path.join(runtime, f)), path.join(here, 'render.mjs'), customBlocks];
   const key = sha(...inputs) + `|${draft}|${shot || ''}`;
   if (!force && exists(mp4) && state[mp4] === key) console.log(`  render   unchanged, ${path.basename(mp4)} is up to date`);
   else {
     const a = [path.join(here, 'render.mjs'), page, mp4];
-    if (voice) a.push('--voice', path.join(out, 'voice.wav'));
+    if (heard) a.push('--voice', path.join(out, 'voice.wav'));
     if (musicWav) a.push('--music', musicWav);
     if (sfxWav) a.push('--sfx', sfxWav);
     a.push('--loudnorm'); if (draft) a.push('--draft'); if (shot) a.push('--shot', shot);

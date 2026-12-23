@@ -68,6 +68,15 @@ try {
     '-vcodec','libvpx-vp9','-f','webm','-'], {windowsHide:true});
   await page.setInputFiles('#film',{name:'test.webm',mimeType:'video/webm',buffer});
   await page.waitForFunction(() => document.querySelector('video').readyState >= 2);
+  // the piped WebM has no duration in its header: for a moment the page sees Infinity, and seeking must work then too
+  assert.equal(await page.evaluate(() => {
+    const v = document.querySelector('video');
+    Object.defineProperty(v, 'duration', { value: Infinity, configurable: true });
+    seek(.5);
+    const t = v.currentTime;
+    delete v.duration; seek(0);
+    return t;
+  }), .5);
   await page.setInputFiles('#map',{name:'cue.json',mimeType:'application/json',
     buffer:Buffer.from(JSON.stringify({offset:.25,beats:[0,.5,1,1.5],downbeats:[0]}))});
   await page.selectOption('#alignment','full');

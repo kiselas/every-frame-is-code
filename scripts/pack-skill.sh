@@ -35,7 +35,8 @@ git archive --format=zip --prefix=motion-kit/ -o "$OUT" HEAD \
   examples/gps/film.html examples/gps/SCRIPT.md examples/pixel/film.html examples/pixel/SCRIPT.md \
   runtime/timing.js runtime/blocks.js runtime/short.js runtime/compose.js runtime/music-lint.js \
   render/music-report.mjs render/grid-check.mjs render/ace-gen.py render/ace-batch-check.mjs \
-  render/ace-genres.json render/textcheck.mjs render/voice.mjs render/voice-audition.mjs render/voices.json \
+  render/ace-genres.json render/textcheck.mjs render/voice.mjs render/voice-engines.mjs render/voice-align.mjs render/align.py \
+  render/test/voice.check.mjs 38-voice-over.md render/voice-audition.mjs render/voices.json \
   render/voice.py render/make.mjs render/qa.mjs render/qa-lib.mjs render/lint-spec.mjs render/spec-lib.mjs \
   render/post.mjs render/new.mjs render/templates/genres examples/lyapunov/spec.json \
   examples/lyapunov/voice.txt examples/lyapunov/SCRIPT.md examples/pixel/music-lab.html \

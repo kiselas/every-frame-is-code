@@ -45,6 +45,7 @@ jobs:
           - render/test/capture.check.mjs
           - render/test/concat.check.mjs
           - render/test/broken-page.check.mjs
+          - render/test/voice.check.mjs
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

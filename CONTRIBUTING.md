@@ -27,6 +27,7 @@ node render/test/moon.check.mjs
 node render/test/capture.check.mjs          # frame capture
 node render/test/concat.check.mjs           # joining the rendered chunks
 node render/test/broken-page.check.mjs      # an error in a page is reported
+node render/test/voice.check.mjs            # the voice-over tool, offline
 python render/test/voice-studio.test.py     # Voice Studio, needs numpy and praat-parselmouth
 ```
 
