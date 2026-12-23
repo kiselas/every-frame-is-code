@@ -1,0 +1,122 @@
+{
+  "id": "voxel",
+  "title": "The pump nobody hears",
+  "lang": "en",
+  "genre": "process",
+  "thesis": "A water tower is filled by a pump at night; by day only the height of the water pushes it to every tap.",
+  "hook": "What pushes the water to your tap?",
+  "format": { "W": 1080, "H": 1920, "FPS": 30 },
+  "tempo": 120,
+  "voice": null,
+  "style": { "pack": "toybox", "themes": ["paper", "blueprint"], "statementSize": 94 },
+  "music": { "seed": 7, "key": "C major", "style": "chill", "gain": 0.5 },
+  "hud": { "kind": "counter", "key": "step" },
+  "worlds": {
+    "town": {
+      "parts": [
+        { "id": "ground", "make": "island", "size": [22, 19], "depth": 4, "seed": 3 },
+        { "id": "pond", "make": "layers", "at": [1, -1, 13], "legend": { "w": "water", "s": "sand" }, "layers": [[".ssss.", "swwwws", "swwwws", ".swws.", "..ss.."]] },
+        { "id": "path", "make": "box", "at": [14, -1, 7], "size": [2, 1, 6], "of": "sand" },
+        { "id": "tower", "make": "box", "at": [[3, 0, 2], [7, 0, 2], [3, 0, 6], [7, 0, 6]], "size": [1, 6, 1], "of": "wood" },
+        { "id": "tower", "make": "box", "at": [3, 6, 2], "size": [5, 1, 5], "of": "plank" },
+        { "id": "tank", "make": "shell", "at": [3, 7, 2], "size": [5, 4, 5], "of": "glass", "floor": false },
+        { "id": "water", "make": "box", "at": [4, 7, 3], "size": [3, 4, 3], "of": "water" },
+        { "id": "cap", "make": "pyramid", "at": [2, 11, 1], "size": [7, 3, 7], "of": "roof" },
+        { "id": "riser", "make": "box", "at": [5, 0, 12], "size": [1, 1, 1], "of": "glass" },
+        { "id": "riser", "make": "box", "at": [5, 0, 7], "size": [1, 1, 5], "of": "glass" },
+        { "id": "riser", "make": "box", "at": [5, 1, 7], "size": [1, 7, 1], "of": "glass" },
+        { "id": "pump", "make": "box", "at": [4, 0, 11], "size": [3, 2, 2], "of": "metal" },
+        { "id": "lamp", "make": "box", "at": [5, 2, 11], "size": [1, 1, 1], "of": "accent" },
+        { "id": "main", "make": "box", "at": [8, 7, 4], "size": [1, 1, 1], "of": "glass" },
+        { "id": "main", "make": "box", "at": [8, 0, 4], "size": [1, 7, 1], "of": "glass" },
+        { "id": "main", "make": "box", "at": [8, 0, 5], "size": [1, 1, 11], "of": "glass" },
+        { "id": "main", "make": "box", "at": [9, 0, 15], "size": [1, 1, 1], "of": "glass" },
+        { "id": "houses", "make": "house", "at": [12, 0, 2], "size": [7, 4, 5], "windows": "light" },
+        { "id": "houses", "make": "house", "at": [16, 0, 9], "size": [5, 4, 4], "windows": "light", "roof": "slate", "of": "brick" },
+        { "id": "basin", "make": "shell", "at": [10, 0, 13], "size": [5, 1, 5], "of": "stone", "floor": false },
+        { "id": "jet", "make": "box", "at": [11, 0, 14], "size": [3, 1, 3], "of": "water" },
+        { "id": "jet", "make": "box", "at": [12, 1, 15], "size": [1, 4, 1], "of": "water" },
+        { "id": "trees", "make": "tree", "at": [1, 0, 9], "h": 5 },
+        { "id": "trees", "make": "box", "at": [[8, 0, 17], [16, 0, 15], [17, 0, 15], [15, 0, 17], [20, 0, 14], [11, 0, 8], [13, 0, 8]], "size": [1, 1, 1], "of": ["blossom", "leaves"] },
+        { "id": "trees", "make": "tree", "at": [[10, 0, 1], [20, 0, 1]], "h": 6, "shape": "pine" },
+        { "id": "cloud", "make": "layers", "at": [13, 13, 1], "legend": { "c": "cloud" }, "layers": [["cccccc", "cccccc", ".cccc."], [".ccc..", "..cc..", "......"]] }
+      ]
+    }
+  },
+  "shots": [
+    {
+      "id": "hook", "beats": 7, "claim": "identity", "energy": 0.35, "set": { "step": "4 STEPS" },
+      "say": { "text": "WHAT PUSHES|*YOUR WATER?*", "start": 0.1, "payoff": { "$beat": 2 } },
+      "picture": { "block": "voxel", "world": "town", "yaw": 28, "drift": 2, "moves": [
+        { "do": "build", "part": ["houses", "trees"], "at": 0, "dur": 1.6, "order": "sweep" },
+        { "do": "build", "part": "jet", "at": { "$beat": 3 }, "dur": 0.8, "how": "rise" },
+        { "do": "look", "yaw": 46, "at": 0, "dur": 3 },
+        { "do": "ride", "part": "cloud", "by": [5, 0, 0], "at": -1, "dur": 14 }
+      ] },
+      "sfx": [{ "at": { "$beat": 3 }, "kind": "whoosh" }]
+    },
+    {
+      "id": "lift", "beats": 8, "claim": "structure", "energy": 0.5, "in": "cut", "set": { "step": "1 / 4" },
+      "say": { "text": "BUILD A TANK|*UP HIGH.*", "start": 0.1, "payoff": { "$beat": 3 } },
+      "picture": { "block": "voxel", "world": "town", "yaw": 34, "hide": ["water", "jet", "riser", "pump", "lamp", "main"], "moves": [
+        { "do": "build", "part": "tower", "at": 0, "dur": 1.2 },
+        { "do": "build", "part": "tank", "at": 1, "dur": 0.8, "how": "rise" },
+        { "do": "build", "part": "cap", "at": { "$beat": 3 }, "dur": 0.7 },
+        { "do": "name", "part": "tank", "label": "TANK", "at": { "$beat": 5 } },
+        { "do": "ride", "part": "cloud", "by": [5, 0, 0], "at": -5, "dur": 14 }
+      ] },
+      "sfx": [{ "at": { "$beat": 4 }, "kind": "stamp" }]
+    },
+    {
+      "id": "fill", "beats": 8, "claim": "mechanism", "energy": 0.5, "in": "dip", "theme": "blueprint", "set": { "step": "2 / 4" },
+      "say": { "text": "PUMP IT FULL|*AT NIGHT*", "start": 0.2, "payoff": { "$beat": 2 } },
+      "picture": { "block": "voxel", "world": "town", "yaw": 24, "zoom": 1.2, "on": "tower", "hide": ["jet", "cloud"], "moves": [
+        { "do": "name", "part": ["pump", "lamp"], "label": "PUMP", "at": 0.3, "out": { "$beat": 3 } },
+        { "do": "paint", "part": "riser", "of": "water", "at": { "$beat": 2 }, "dur": 1 },
+        { "do": "build", "part": "water", "how": "rise", "at": { "$beat": 4 }, "dur": 1.8 }
+      ] }
+    },
+    {
+      "id": "fall", "beats": 8, "claim": "mechanism", "energy": 0.7, "in": "dip", "theme": "paper", "set": { "step": "3 / 4" }, "facts": ["f1"],
+      "say": { "text": "SWITCH IT OFF.|*LET IT PRESS.*", "start": 0.2, "payoff": { "$beat": 3 }, "caption": "30 m of height gives about 3 bar" },
+      "picture": { "block": "voxel", "world": "town", "yaw": 52, "hide": ["jet"], "moves": [
+        { "do": "paint", "part": "lamp", "of": "dark", "at": { "$beat": 1 }, "dur": 0.1 },
+        { "do": "paint", "part": "main", "of": "water", "at": { "$beat": 3 }, "dur": 1.6 },
+        { "do": "ride", "part": "cloud", "by": [5, 0, 0], "at": -3, "dur": 14 }
+      ] },
+      "sfx": [{ "at": { "$beat": 3 }, "kind": "whoosh", "dur": 1.2 }]
+    },
+    {
+      "id": "open", "beats": 7, "claim": "change", "energy": 0.95, "in": "punch", "set": { "step": "4 / 4" },
+      "say": { "text": "OPEN A TAP.|*IT RUNS.*", "start": 0.1, "payoff": { "$beat": 2 } },
+      "picture": { "block": "voxel", "world": "town", "yaw": 48, "zoom": 1.7, "on": "basin", "moves": [
+        { "do": "paint", "part": "lamp", "of": "dark", "at": -2, "dur": 1 },
+        { "do": "paint", "part": "main", "of": "water", "at": -2, "dur": 1 },
+        { "do": "build", "part": "jet", "how": "rise", "at": { "$beat": 2 }, "dur": 0.9 },
+        { "do": "ride", "part": "cloud", "by": [5, 0, 0], "at": -9, "dur": 14 }
+      ] },
+      "sfx": [{ "at": { "$beat": 2 }, "kind": "impact" }]
+    },
+    {
+      "id": "end", "beats": 8, "tail": 1, "claim": "identity", "energy": 0.6, "in": "cut", "set": { "step": "4 / 4" },
+      "say": { "text": "HEIGHT IS|*THE PUMP.*", "start": 0.2, "payoff": { "$beat": 3 } },
+      "picture": { "block": "voxel", "world": "town", "yaw": 48, "moves": [
+        { "do": "paint", "part": "lamp", "of": "dark", "at": -2, "dur": 1 },
+        { "do": "paint", "part": "main", "of": "water", "at": -2, "dur": 1 },
+        { "do": "look", "yaw": 30, "at": 0, "dur": 4 },
+        { "do": "name", "part": ["water", "tank"], "label": "TANK", "at": { "$beat": 3 } },
+        { "do": "ride", "part": "cloud", "by": [5, 0, 0], "at": -9, "dur": 14 }
+      ] },
+      "sfx": [{ "at": { "$beat": 3 }, "kind": "stamp" }]
+    }
+  ],
+  "facts": [
+    { "id": "f1", "text": "Every 102 mm of elevation gives 1 kPa of pressure, so 30 m gives roughly 300 kPa, which is 3 bar. The level in a tower falls during the day's peak use and a pump refills it at night.", "source": "https://en.wikipedia.org/wiki/Water_tower" }
+  ],
+  "post": {
+    "title": "The pump nobody hears",
+    "description": "A water tower is filled at night. By day the height of the water does the work.",
+    "tags": ["voxel", "howthingswork", "motiondesign"],
+    "cover": { "shot": "end", "at": 3 }
+  }
+}

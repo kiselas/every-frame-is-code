@@ -1,0 +1,16 @@
+{
+  "id": "toybox",
+  "title": "Toy box",
+  "use": "Worlds built of cubes: a pale morning sky, a rounded heavy face and one hot orange by day, a deep blue evening for the other side.",
+  "avoid": "Serious news and finance: it reads as play.",
+  "scripts": ["latin", "cyrillic"],
+  "fonts": { "display": "Unbounded", "mono": "JetBrains Mono", "scale": 0.7 },
+  "themes": {
+    "main": { "bg": "#cfe6ee", "ink": "#1b2a41", "muted": "#4f6478", "accent": "#c8371b", "card": "#fbf7ec", "ok": "#1c7048", "hud": "#1b2a41", "texture": "none", "grain": 0.02, "vignette": 0.06 },
+    "alt": { "bg": "#1c2748", "ink": "#f6f0df", "muted": "#9fafd6", "accent": "#ffb13d", "card": "#26335c", "ok": "#7fe0a8", "hud": "#f6f0df", "texture": "none", "grain": 0.03, "vignette": 0.2 }
+  },
+  "sound": {
+    "music": "playful plucked synths and marimba, light percussion, a round bass, 120 bpm",
+    "voice": "explainer"
+  }
+}

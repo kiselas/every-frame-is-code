@@ -1,0 +1,65 @@
+{
+  "id": "new-video",
+  "title": "TODO: working title",
+  "lang": "en",
+  "genre": "process",
+  "note": [
+    "PROCESS told in a world of cubes (42-voxel.md). Copy this file to videos/<id>/spec.json and set the id: the genre is process, so new.mjs gives the plain variant.",
+    "One world for the whole film, under worlds: give an id to every part that a shot builds, hides, paints or names. The parts here are a start: replace them with your subject.",
+    "Every step is one visible change in the world, and it lands on the payoff word. Name a part only when the viewer cannot tell what it is.",
+    "Replace every TODO, then: node render/lint-spec.mjs spec.json."
+  ],
+  "thesis": "TODO: one concrete sentence",
+  "hook": "TODO: the question the first 2 seconds ask",
+  "format": { "W": 1080, "H": 1920, "FPS": 30 },
+  "tempo": 120,
+  "voice": null,
+  "style": { "themes": ["paper", "blueprint"], "display": "Oswald", "mono": "IBM Plex Mono", "statementSize": 94 },
+  "music": { "seed": 1, "key": "C major", "style": "chill", "gain": 0.55 },
+  "hud": { "kind": "counter", "key": "step" },
+  "worlds": {
+    "main": {
+      "parts": [
+        { "id": "ground", "make": "island", "size": [20, 18] },
+        { "id": "base", "make": "box", "at": [6, 0, 5], "size": [8, 1, 7], "of": "stone" },
+        { "id": "thing", "make": "house", "at": [7, 1, 6], "size": [6, 4, 5] },
+        { "id": "last", "make": "column", "at": [4, 0, 14], "r": 1, "h": 3, "of": "accent" },
+        { "id": "trees", "make": "tree", "at": [[2, 0, 4], [17, 0, 14]] }
+      ]
+    }
+  },
+  "shots": [
+    {
+      "id": "hook", "beats": 7, "claim": "identity", "energy": 0.3, "set": { "step": "3 STEPS" },
+      "say": { "text": "TODO: question|*PAYOFF*", "start": 0.1, "payoff": { "$beat": 2 } },
+      "picture": { "block": "voxel", "world": "main", "yaw": 30, "moves": [{ "do": "build", "part": "trees", "at": 0, "dur": 1.4 }, { "do": "look", "yaw": 46, "at": 0, "dur": 3 }] },
+      "note": "The finished thing, turning. Something is built from the first frame."
+    },
+    {
+      "id": "step-1", "beats": 8, "claim": "structure", "energy": 0.5, "in": "cut", "set": { "step": "1 / 3" },
+      "say": { "text": "TODO: do this|*PAYOFF*", "start": 0.1, "payoff": { "$beat": 3 } },
+      "picture": { "block": "voxel", "world": "main", "yaw": 36, "hide": ["thing", "last"], "moves": [{ "do": "build", "part": "base", "at": 0.2, "dur": 1.3 }, { "do": "name", "part": "base", "label": "TODO: NAME", "at": { "$beat": 4 } }] },
+      "sfx": [{ "at": { "$beat": 3 }, "kind": "stamp" }]
+    },
+    {
+      "id": "step-2", "beats": 8, "claim": "structure", "energy": 0.6, "in": "cut", "set": { "step": "2 / 3" },
+      "say": { "text": "TODO: do this|*PAYOFF*", "start": 0.1, "payoff": { "$beat": 3 } },
+      "picture": { "block": "voxel", "world": "main", "yaw": 42, "hide": ["last"], "moves": [{ "do": "build", "part": "thing", "at": 0.1, "dur": 1.8 }] },
+      "sfx": [{ "at": { "$beat": 4 }, "kind": "stamp" }]
+    },
+    {
+      "id": "step-3", "beats": 8, "claim": "change", "energy": 0.9, "in": "punch", "theme": "blueprint", "set": { "step": "3 / 3" },
+      "say": { "text": "TODO: do this|*PAYOFF*", "start": 0.1, "payoff": { "$beat": 2 } },
+      "picture": { "block": "voxel", "world": "main", "yaw": 40, "zoom": 1.6, "on": "last", "moves": [{ "do": "build", "part": "last", "at": { "$beat": 2 }, "dur": 1 }] },
+      "sfx": [{ "at": { "$beat": 3 }, "kind": "impact" }]
+    },
+    {
+      "id": "end", "beats": 8, "tail": 1, "claim": "identity", "energy": 0.5, "in": "dip", "theme": "paper", "set": { "step": "3 / 3" },
+      "say": { "text": "TODO: the point|*PAYOFF*", "start": 0.2, "payoff": { "$beat": 3 } },
+      "picture": { "block": "voxel", "world": "main", "yaw": 46, "moves": [{ "do": "look", "yaw": 30, "at": 0, "dur": 4 }] },
+      "note": "The opening picture again, whole, held for two seconds."
+    }
+  ],
+  "facts": [],
+  "post": { "title": "TODO", "description": "TODO", "tags": ["voxel"], "cover": { "shot": "end", "at": 3 } }
+}
