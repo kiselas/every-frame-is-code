@@ -20,11 +20,13 @@ Run them from the repository root. GitHub runs the same checks on every pull req
 node scripts/check-links.mjs                # links and images in the docs
 node --test runtime/test/*.test.mjs         # the runtime, no browser needed
 node runtime/test/browser.check.mjs         # the runtime in Chrome
+node runtime/test/blocks.check.mjs          # the picture blocks of the short factory
 node render/test/studies.check.mjs          # the gallery examples
 node render/test/dialogue.check.mjs
 node render/test/moon.check.mjs
 node render/test/capture.check.mjs          # frame capture
 node render/test/concat.check.mjs           # joining the rendered chunks
+node render/test/broken-page.check.mjs      # an error in a page is reported
 python render/test/voice-studio.test.py     # Voice Studio, needs numpy and praat-parselmouth
 ```
 

@@ -1,0 +1,26 @@
+[
+  {
+    "name": "piano",
+    "bpm": 72,
+    "keyscale": "A minor",
+    "duration": 66,
+    "seeds": [1, 2],
+    "caption": "Cinematic documentary underscore, minimalist felt piano with sparse slow notes, soft warm string pad, subtle low heartbeat pulse, no drums, restrained and thoughtful, quiet tension that slowly turns into calm resolve, a gentle swell in the middle and a soft ending, clean modern mix, no vocals"
+  },
+  {
+    "name": "pulse",
+    "bpm": 76,
+    "keyscale": "D minor",
+    "duration": 66,
+    "seeds": [1, 2],
+    "caption": "Minimal electronic documentary score about science and early computers, soft analog sequencer pulse, glassy bell tones, warm sub pad, slowly evolving, curious and intelligent, understated, no drums, builds quietly toward a hopeful close, clean modern mix, no vocals"
+  },
+  {
+    "name": "strings",
+    "bpm": 66,
+    "keyscale": "C minor",
+    "duration": 66,
+    "seeds": [1, 2],
+    "caption": "Slow neoclassical documentary theme, cello and violins in a low register, long sustained notes, sparse harp, dignified and melancholic then quietly triumphant, filmic and warm, no percussion, clean modern mix, no vocals"
+  }
+]

@@ -3,7 +3,7 @@
 // Usage: node still.mjs <page.html> <outdir> [--sheet] [t1 t2 ...]    seconds or shot ids (runtime/film.js)
 //        a shot id takes the frame at 70% of the shot; id@0.3 takes it at 30%
 import { chromium } from 'playwright-core';
-import { pageURL } from './page-url.mjs';
+import { pageURL, pageReady } from './page-url.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -27,8 +27,9 @@ try {
 async function capture(page) {
   page.on('pageerror', e => console.error('[page]', e.message));
   page.on('console', m => { if (m.type() === 'error') console.error('[page]', m.text()); });
+  const ready = pageReady(page);
   await page.goto(pageURL(input));
-  await page.waitForFunction(() => window.__ready === true, null, { timeout: 120000 });
+  await ready();
   const meta = await page.evaluate(() => window.__meta);
   await page.setViewportSize({ width: meta.W, height: meta.H });
   const shots = await page.evaluate(() => window.__shots || []);

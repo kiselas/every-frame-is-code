@@ -10,7 +10,7 @@
 import { chromium } from 'playwright-core';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { pageURL } from './page-url.mjs';
+import { pageURL, pageReady } from './page-url.mjs';
 import { openRawCapture } from './raw-capture.mjs';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -29,7 +29,8 @@ const HELP = `usage: node render.mjs <input.html> [out.mp4] [options]
   --crf N, --preset P     x264 settings (default 18, slow)
   --voice FILE.wav        mix a voice-over into the page audio
   --music FILE            mix a music track (any format ffmpeg reads); can be combined with --voice
-  --loudnorm              normalize the final audio to -14 LUFS
+  --sfx FILE              mix a track of sound effects placed on the film's timeline (render/sfx-fit.mjs makes one)
+  --loudnorm              normalize the final audio to -14 LUFS, with a limiter (-3 dB, room for the AAC overshoot) after it (single-pass loudnorm alone can overshoot)
   --no-audio              skip window.__renderAudio
   --profile               time every frame, print the slowest ones and where the time goes`;
 
@@ -49,6 +50,7 @@ const shotArg = opt('--shot', null);
 const listShots = flag('--shots');
 const voice = opt('--voice', null);
 const music = opt('--music', null);
+const sfxTrack = opt('--sfx', null);
 const scale = parseFloat(opt('--scale', draft ? '0.5' : '1'));
 const fpsArg = opt('--fps', draft ? '30' : null);
 const requested = opt('--format', draft ? 'jpeg' : 'auto');
@@ -79,8 +81,9 @@ async function openPage() {
   const page = await browser.newPage();
   page.on('console', m => { if (m.type() === 'error') console.error('[page]', m.text()); });
   page.on('pageerror', e => console.error('[page]', e.message));
+  const ready = pageReady(page);
   await page.goto(url);
-  await page.waitForFunction(() => window.__ready === true, null, { timeout: 120000 });
+  await ready();
   const meta = await page.evaluate(() => window.__meta);
   await page.setViewportSize({ width: meta.W, height: meta.H });
   const box = await page.evaluate(() => { const r = document.querySelector('canvas').getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height }; });
@@ -137,6 +140,7 @@ if (hasAudio) {
   audioInputs.push(wav); console.log('ok');
 }
 if (music) audioInputs.push(path.resolve(music));
+if (sfxTrack) audioInputs.push(path.resolve(sfxTrack));
 if (voice) audioInputs.push(path.resolve(voice));
 
 const outW = Math.round(W * scale), outH = Math.round(H * scale);
@@ -254,7 +258,7 @@ ffArgs.push('-map', '0:v');
 const af = [];
 if (audioInputs.length > 1) af.push(audioInputs.map((_, i) => `[${i + 1}:a]`).join('') + `amix=inputs=${audioInputs.length}:normalize=0`);
 else if (audioInputs.length === 1) af.push('[1:a]anull');
-if (af.length) { ffArgs.push('-filter_complex', af[0] + (loudnorm ? ',loudnorm=I=-14:TP=-1.5:LRA=11' : '') + '[a]', '-map', '[a]', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000'); }
+if (af.length) { ffArgs.push('-filter_complex', af[0] + (loudnorm ? ',loudnorm=I=-14:TP=-1.5:LRA=11,alimiter=limit=0.72:attack=5:release=60:level=disabled' : '') + '[a]', '-map', '[a]', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000'); }
 ffArgs.push('-c:v', 'copy', '-movflags', '+faststart', path.resolve(out));
 await run('ffmpeg', ffArgs).done;
 fs.rmSync(tmp, { recursive: true, force: true });

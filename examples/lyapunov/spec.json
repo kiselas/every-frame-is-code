@@ -1,0 +1,943 @@
+{
+  "id": "lyapunov",
+  "title": "Ляпунов: лженаука, которая осталась",
+  "lang": "ru",
+  "genre": "one-life",
+  "thesis": "Кибернетику в СССР объявили лженаукой; Алексей Ляпунов ответил не спором, а работой: первый курс программирования, схема вместо кодов, статья, семинар, школа; через 23 года после смерти его назвали основателем советской кибернетики и программирования.",
+  "hook": "В СССР кибернетику объявили лженаукой. Один математик продолжал ею заниматься.",
+  "format": {
+    "W": 1080,
+    "H": 1920,
+    "FPS": 30
+  },
+  "tempo": 120,
+  "voice": {
+    "engine": "openrouter",
+    "profile": "documentary",
+    "file": "voice.txt",
+    "fit": 60
+  },
+  "style": {
+    "themes": [
+      "paper",
+      "blueprint"
+    ],
+    "display": "Oswald",
+    "mono": "IBM Plex Mono",
+    "statementSize": 94
+  },
+  "music": {
+    "ace": {
+      "caption": "Minimal electronic documentary score about science and early computers, soft analog sequencer pulse, glassy bell tones, warm sub pad, slowly evolving, curious and intelligent, understated, no drums, builds quietly toward a hopeful close, clean modern mix, no vocals",
+      "bpm": 76,
+      "keyscale": "D minor",
+      "seed": 1,
+      "duration": 66
+    },
+    "under": 17,
+    "duck": 9,
+    "fadeOut": 2.0
+  },
+  "hud": {
+    "kind": "rail",
+    "key": "year",
+    "span": [
+      1911,
+      1996
+    ],
+    "marks": [
+      1911,
+      1952,
+      1954,
+      1964,
+      1973,
+      1996
+    ]
+  },
+  "shots": [
+    {
+      "id": "hook",
+      "phrases": [
+        0
+      ],
+      "chapter": "",
+      "theme": "paper",
+      "claim": "identity",
+      "energy": 0.25,
+      "hud": false,
+      "facts": [
+        "f_dict"
+      ],
+      "say": {
+        "text": "НАУКА?|*ЛЖЕНАУКА.*",
+        "start": {
+          "$word": "кибернетику"
+        },
+        "payoff": {
+          "$word": "лженаукой"
+        }
+      },
+      "picture": {
+        "block": "card",
+        "layers": [
+          {
+            "kind": "plain",
+            "title": "КИБЕРНЕТИКА",
+            "heading": "НАУКА ОБ УПРАВЛЕНИИ",
+            "lines": 5,
+            "stamps": [
+              {
+                "text": "ЛЖЕНАУКА",
+                "at": {
+                  "$word": "лженаукой"
+                },
+                "tone": "accent",
+                "rot": -0.16,
+                "size": 120
+              }
+            ]
+          }
+        ]
+      },
+      "sfx": [
+        {
+          "at": {
+            "$word": "лженаукой"
+          },
+          "kind": "stamp"
+        }
+      ]
+    },
+    {
+      "id": "who",
+      "phrases": [
+        1
+      ],
+      "theme": "paper",
+      "claim": "identity",
+      "energy": 0.3,
+      "in": "push-up",
+      "hud": false,
+      "facts": [
+        "f_born"
+      ],
+      "say": {
+        "text": "ОН|*ПРОДОЛЖАЛ.*",
+        "start": {
+          "$word": "Ляпунов"
+        },
+        "payoff": {
+          "$word": "продолжал"
+        }
+      },
+      "picture": {
+        "block": "plate",
+        "title": "ЛЯПУНОВ",
+        "sub": "МАТЕМАТИК · АЛЕКСЕЙ АНДРЕЕВИЧ",
+        "years": "1911 — 1973",
+        "dur": 1.2
+      }
+    },
+    {
+      "id": "codes",
+      "phrases": [
+        2
+      ],
+      "chapter": "I · СХЕМА",
+      "theme": "blueprint",
+      "claim": "identity",
+      "energy": 0.4,
+      "in": "dip",
+      "set": {
+        "year": {
+          "to": 1952,
+          "dur": 1.2
+        }
+      },
+      "facts": [
+        "f_course",
+        "f_mesm"
+      ],
+      "say": {
+        "text": "ЦИФРА|*ЗА ЦИФРОЙ.*",
+        "start": {
+          "$word": "коды",
+          "off": -0.3
+        },
+        "payoff": {
+          "$word": "цифрой"
+        },
+        "caption": "ПЕРВЫЙ КУРС ПРОГРАММИРОВАНИЯ · МГУ · 1952"
+      },
+      "picture": {
+        "block": "columns",
+        "cols": 5,
+        "rows": 9,
+        "base": 8,
+        "digits": 5,
+        "scroll": 70,
+        "label": "МАШИННЫЙ КОД",
+        "glitch": {
+          "at": {
+            "$word": "цифрой",
+            "off": 0.5
+          },
+          "col": 2,
+          "row": 4
+        }
+      }
+    },
+    {
+      "id": "scheme",
+      "phrases": [
+        3
+      ],
+      "theme": "blueprint",
+      "claim": "comparison",
+      "energy": 0.65,
+      "in": "push-up",
+      "set": {
+        "year": {
+          "to": 1953,
+          "dur": 1.0
+        }
+      },
+      "facts": [
+        "f_operator"
+      ],
+      "say": {
+        "text": "СХЕМУ — ЧЕЛОВЕК.|КОД — *МАШИНА.*",
+        "start": {
+          "$word": "человек",
+          "off": -0.2
+        },
+        "payoff": {
+          "$word": "машина"
+        },
+        "caption": "ОПЕРАТОРНЫЙ МЕТОД · 1952–1953"
+      },
+      "picture": {
+        "block": "split",
+        "divider": true,
+        "dead": "left",
+        "deadAt": {
+          "$word": "схему"
+        },
+        "left": {
+          "label": "КОД ВРУЧНУЮ",
+          "pic": {
+            "block": "columns",
+            "cols": 3,
+            "rows": 9,
+            "base": 8,
+            "digits": 4,
+            "scroll": 70
+          }
+        },
+        "right": {
+          "label": "СХЕМА",
+          "pic": {
+            "block": "flow",
+            "nodes": [
+              {
+                "id": "S",
+                "kind": "pill",
+                "label": "ЗАДАЧА"
+              },
+              {
+                "id": "A",
+                "kind": "box",
+                "label": "ЧИТАТЬ",
+                "letter": "A"
+              },
+              {
+                "id": "B",
+                "kind": "box",
+                "label": "СЧИТАТЬ",
+                "letter": "B"
+              },
+              {
+                "id": "D",
+                "kind": "diamond",
+                "label": "ГОТОВО?"
+              },
+              {
+                "id": "E",
+                "kind": "pill",
+                "label": "РЕЗУЛЬТАТ"
+              }
+            ],
+            "edges": [
+              [
+                "S",
+                "A"
+              ],
+              [
+                "A",
+                "B"
+              ],
+              [
+                "B",
+                "D"
+              ],
+              [
+                "D",
+                "A",
+                {
+                  "label": "НЕТ"
+                }
+              ],
+              [
+                "D",
+                "E",
+                {
+                  "label": "ДА"
+                }
+              ]
+            ],
+            "token": {
+              "route": [
+                "S",
+                "A",
+                "B",
+                "D",
+                "A",
+                "B",
+                "D",
+                "E"
+              ],
+              "at": {
+                "$word": "машина"
+              },
+              "dur": 3.2
+            },
+            "counters": [
+              {
+                "label": "ВРУЧНУЮ",
+                "from": 0,
+                "to": 0
+              },
+              {
+                "label": "СТРОК КОДА",
+                "from": 0,
+                "to": 24,
+                "at": {
+                  "$word": "переводит"
+                },
+                "dur": 2.2
+              }
+            ]
+          }
+        }
+      },
+      "sfx": [
+        {
+          "at": {
+            "$word": "переводит"
+          },
+          "kind": "print",
+          "count": 24,
+          "every": 0.09
+        }
+      ]
+    },
+    {
+      "id": "label",
+      "phrases": [
+        4
+      ],
+      "chapter": "II · ЯРЛЫК",
+      "theme": "paper",
+      "claim": "identity",
+      "energy": 0.3,
+      "in": "punch",
+      "set": {
+        "year": {
+          "to": 1954,
+          "dur": 0.8
+        }
+      },
+      "facts": [
+        "f_dict"
+      ],
+      "say": {
+        "text": "1954.|*ЛЖЕНАУКА.*",
+        "start": {
+          "$word": "словарь",
+          "off": -0.4
+        },
+        "payoff": {
+          "$word": "лженаукой"
+        },
+        "caption": "КРАТКИЙ ФИЛОСОФСКИЙ СЛОВАРЬ · 1954"
+      },
+      "picture": {
+        "block": "card",
+        "layers": [
+          {
+            "kind": "dictionary",
+            "title": "КИБЕРНЕТИКА",
+            "lines": 8,
+            "stamps": [
+              {
+                "text": "ЛЖЕНАУКА",
+                "at": {
+                  "$word": "лженаукой"
+                },
+                "tone": "accent",
+                "rot": -0.14,
+                "size": 124,
+                "pos": [
+                  0.03,
+                  0.16
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "sfx": [
+        {
+          "at": {
+            "$word": "лженаукой"
+          },
+          "kind": "stamp",
+          "gain": 0.8
+        }
+      ]
+    },
+    {
+      "id": "fight",
+      "phrases": [
+        5
+      ],
+      "theme": "paper",
+      "claim": "change",
+      "energy": 0.6,
+      "in": "cut",
+      "set": {
+        "year": {
+          "to": 1955,
+          "dur": 5.0
+        }
+      },
+      "facts": [
+        "f_lectures",
+        "f_wiener",
+        "f_article55",
+        "f_seminar"
+      ],
+      "say": {
+        "text": "ОТВЕЧАЕТ|*РАБОТОЙ.*",
+        "start": {
+          "$word": "читает"
+        },
+        "payoff": {
+          "$word": "семинар"
+        },
+        "caption": "ЛЕКЦИИ 1954 · СТАТЬЯ 1955 · ВИНЕР 1958"
+      },
+      "picture": {
+        "block": "rail",
+        "span": [
+          1953,
+          1965
+        ],
+        "marks": [
+          {
+            "t": 1954,
+            "label": "ЛЕКЦИИ",
+            "at": {
+              "$word": "лекции"
+            }
+          },
+          {
+            "t": 1958,
+            "label": "ВИНЕР",
+            "at": {
+              "$word": "Винера"
+            }
+          },
+          {
+            "t": 1955,
+            "label": "СТАТЬЯ",
+            "at": {
+              "$word": "статью"
+            }
+          }
+        ],
+        "spans": [
+          {
+            "a": 1954,
+            "b": 1964,
+            "label": "СЕМИНАР",
+            "style": "solid",
+            "accent": true,
+            "at": {
+              "$word": "семинар"
+            },
+            "dur": 1.4
+          }
+        ]
+      },
+      "sfx": [
+        {
+          "at": {
+            "$word": "лекции"
+          },
+          "kind": "tick"
+        },
+        {
+          "at": {
+            "$word": "Винера"
+          },
+          "kind": "tick"
+        },
+        {
+          "at": {
+            "$word": "статью"
+          },
+          "kind": "tick"
+        },
+        {
+          "at": {
+            "$word": "семинар"
+          },
+          "kind": "ping"
+        }
+      ]
+    },
+    {
+      "id": "hall",
+      "phrases": [
+        6
+      ],
+      "chapter": "III · ЗАЛ",
+      "theme": "paper",
+      "claim": "part",
+      "energy": 0.8,
+      "in": "dip",
+      "set": {
+        "year": 1955
+      },
+      "facts": [
+        "f_session"
+      ],
+      "say": {
+        "text": "ДВА РЯДА —|*ЕГО УЧЕНИКИ.*",
+        "start": {
+          "$word": "Первые"
+        },
+        "payoff": {
+          "$word": "ученики"
+        },
+        "caption": "ПЕРВОЕ ЗАСЕДАНИЕ СЕМИНАРА · МГУ"
+      },
+      "picture": {
+        "block": "units",
+        "n": 70,
+        "perRow": 10,
+        "icon": "person",
+        "counts": false,
+        "dur": 2.6,
+        "groups": [
+          {
+            "n": 20,
+            "label": "УЧЕНИКИ-ОФИЦЕРЫ",
+            "tone": "accent",
+            "at": {
+              "$word": "ряда"
+            }
+          },
+          {
+            "n": 50,
+            "label": "ЖДУТ РАЗГРОМА",
+            "tone": "muted",
+            "at": {
+              "$word": "Зал",
+              "off": 0.15
+            }
+          }
+        ]
+      },
+      "sfx": [
+        {
+          "at": {
+            "$word": "ряда"
+          },
+          "kind": "impact",
+          "gain": 0.6
+        }
+      ]
+    },
+    {
+      "id": "school",
+      "phrases": [
+        7
+      ],
+      "theme": "paper",
+      "claim": "structure",
+      "energy": 0.6,
+      "in": "push-up",
+      "set": {
+        "year": {
+          "to": 1964,
+          "dur": 3.0
+        }
+      },
+      "facts": [
+        "f_seminar",
+        "f_four"
+      ],
+      "say": {
+        "text": "ДЕСЯТЬ ЛЕТ —|*ШКОЛА.*",
+        "start": {
+          "$word": "работает"
+        },
+        "payoff": {
+          "$word": "Четверо"
+        },
+        "caption": "ЯБЛОНСКИЙ · ЛУПАНОВ · ЕРШОВ · БУСЛЕНКО"
+      },
+      "picture": [
+        {
+          "block": "counter",
+          "value": 10,
+          "from": 0,
+          "unit": "ЛЕТ СЕМИНАРА",
+          "format": "int",
+          "at": {
+            "$word": "работает"
+          },
+          "dur": 1.4,
+          "tone": "accent",
+          "area": {
+            "frac": [
+              0,
+              0,
+              1,
+              0.42
+            ]
+          }
+        },
+        {
+          "block": "tree",
+          "root": "ЛЯПУНОВ",
+          "levels": [
+            4
+          ],
+          "countLabel": "ЧЛЕНА-КОРР. АН",
+          "grow": "up",
+          "at": {
+            "$word": "Четверо"
+          },
+          "dur": 2.4,
+          "names": [
+            {
+              "label": "ЯБЛОНСКИЙ",
+              "level": 1,
+              "i": 0
+            },
+            {
+              "label": "ЛУПАНОВ",
+              "level": 1,
+              "i": 1
+            },
+            {
+              "label": "ЕРШОВ",
+              "level": 1,
+              "i": 2,
+              "accent": true
+            },
+            {
+              "label": "БУСЛЕНКО",
+              "level": 1,
+              "i": 3
+            }
+          ],
+          "area": {
+            "frac": [
+              0,
+              0.46,
+              1,
+              0.54
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "medal",
+      "phrases": [
+        8
+      ],
+      "chapter": "IV · ПРИЗНАНИЕ",
+      "theme": "paper",
+      "claim": "identity",
+      "energy": 0.35,
+      "in": "dip",
+      "set": {
+        "year": {
+          "to": 1996,
+          "dur": 2.4
+        }
+      },
+      "facts": [
+        "f_pioneer",
+        "f_born"
+      ],
+      "say": {
+        "text": "1996.|*ОСНОВАТЕЛЬ.*",
+        "start": {
+          "$word": "называет",
+          "off": -0.4
+        },
+        "payoff": {
+          "$word": "основателей"
+        },
+        "caption": "COMPUTER PIONEER AWARD · IEEE · 1996"
+      },
+      "picture": {
+        "block": "card",
+        "layers": [
+          {
+            "kind": "plain",
+            "title": "COMPUTER PIONEER",
+            "heading": "IEEE COMPUTER SOCIETY · 1996",
+            "meta": "ALEXEY A. LYAPUNOV · 1911–1973",
+            "lines": 3,
+            "stamps": [
+              {
+                "text": "ОСНОВАТЕЛЬ",
+                "at": {
+                  "$word": "основателей"
+                },
+                "tone": "ok",
+                "rot": -0.08,
+                "size": 112
+              }
+            ]
+          }
+        ]
+      },
+      "sfx": [
+        {
+          "at": {
+            "$word": "основателей"
+          },
+          "kind": "stamp",
+          "gain": 0.7
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "phrases": [
+        9
+      ],
+      "theme": "paper",
+      "claim": "identity",
+      "energy": 0.15,
+      "in": "cut",
+      "tail": 2.0,
+      "say": {
+        "text": "ЯРЛЫК ИСЧЕЗ.|*ШКОЛА* ОСТАЛАСЬ.",
+        "start": {
+          "$word": "Ярлык"
+        },
+        "payoff": {
+          "$word": "школа"
+        }
+      },
+      "picture": [
+        {
+          "block": "card",
+          "area": {
+            "frac": [
+              0,
+              0,
+              1,
+              0.5
+            ]
+          },
+          "layers": [
+            {
+              "kind": "dictionary",
+              "title": "КИБЕРНЕТИКА",
+              "lines": 0,
+              "stamps": [
+                {
+                  "text": "ЛЖЕНАУКА",
+                  "at": -1,
+                  "tone": "accent",
+                  "rot": -0.14,
+                  "size": 120,
+                  "out": {
+                    "at": {
+                      "$word": "исчез"
+                    },
+                    "dur": 1.1
+                  }
+                },
+                {
+                  "text": "НАУКА",
+                  "at": {
+                    "$word": "Созданная"
+                  },
+                  "tone": "ok",
+                  "rot": 0.05,
+                  "size": 150
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "block": "tree",
+          "root": "ЛЯПУНОВ",
+          "levels": [
+            4
+          ],
+          "grow": "up",
+          "at": {
+            "$word": "школа",
+            "off": -0.3
+          },
+          "dur": 1.8,
+          "names": [
+            {
+              "label": "ЯБЛОНСКИЙ",
+              "level": 1,
+              "i": 0
+            },
+            {
+              "label": "ЛУПАНОВ",
+              "level": 1,
+              "i": 1
+            },
+            {
+              "label": "ЕРШОВ",
+              "level": 1,
+              "i": 2
+            },
+            {
+              "label": "БУСЛЕНКО",
+              "level": 1,
+              "i": 3
+            }
+          ],
+          "area": {
+            "frac": [
+              0,
+              0.54,
+              1,
+              0.46
+            ]
+          }
+        }
+      ],
+      "sfx": [
+        {
+          "at": {
+            "$word": "исчез"
+          },
+          "kind": "whoosh"
+        },
+        {
+          "at": {
+            "$word": "Созданная"
+          },
+          "kind": "stamp",
+          "gain": 0.6
+        }
+      ]
+    }
+  ],
+  "facts": [
+    {
+      "id": "f_born",
+      "text": "Родился 25 сентября (8 октября) 1911 года в Москве, умер 23 июня 1973 года.",
+      "source": "https://ru.wikipedia.org/wiki/Ляпунов,_Алексей_Андреевич"
+    },
+    {
+      "id": "f_dict",
+      "text": "«Краткий философский словарь», издание 1954 года (статья В. Колбановского), определил кибернетику как буржуазную реакционную лженауку.",
+      "source": "https://computer-museum.ru/articles/aleksey-andreevich-lyapunov-ocherk-zhizni-i-tvorchestva-okruzhenie-i-lichnost/270/"
+    },
+    {
+      "id": "f_course",
+      "text": "1952–1953: первый в стране спецкурс по программированию («Принципы программирования») на мехмате МГУ.",
+      "source": "https://www.computer-museum.ru/galglory/lypunov2.htm"
+    },
+    {
+      "id": "f_mesm",
+      "text": "В конце 1952 года Ляпунов познакомился с МЭСМ; программы для первых ЭВМ писались в машинных кодах.",
+      "source": "https://www.computer-museum.ru/galglory/lypunov2.htm"
+    },
+    {
+      "id": "f_operator",
+      "text": "Операторный метод: программа записывается схемой из операторов; переход от операторной схемы к машинному коду автоматизирует «программирующая программа».",
+      "source": "https://ru.wikipedia.org/wiki/Ляпунов,_Алексей_Андреевич"
+    },
+    {
+      "id": "f_lectures",
+      "text": "С июня 1954 по 1955 год Ляпунов читал лекции о кибернетике перед математиками, инженерами, биологами, философами и вёл переговоры с издательствами о переводах Винера.",
+      "source": "https://computer-museum.ru/articles/aleksey-andreevich-lyapunov-ocherk-zhizni-i-tvorchestva-okruzhenie-i-lichnost/270/"
+    },
+    {
+      "id": "f_wiener",
+      "text": "Первое русское издание книги Винера «Кибернетика, или Управление и связь в животном и машине»: М., «Советское радио», 1958.",
+      "source": "https://ru.wikipedia.org/wiki/Кибернетика,_или_Управление_и_связь_в_животном_и_машине"
+    },
+    {
+      "id": "f_article55",
+      "text": "С. Л. Соболев, А. И. Китов, А. А. Ляпунов, «Основные черты кибернетики», «Вопросы философии» №4, 1955: первая положительная статья о кибернетике в СССР.",
+      "source": "https://kitov.rea.ru/pervaa-pozitivnaa-stata-o-kibernetike"
+    },
+    {
+      "id": "f_seminar",
+      "text": "Семинар «Автоматы и мышление» на мехмате МГУ работал с 1954 по 1964 год.",
+      "source": "https://ru.wikipedia.org/wiki/Ляпунов,_Алексей_Андреевич"
+    },
+    {
+      "id": "f_session",
+      "text": "На первом заседании семинара аудитория была полна, ждали выступлений против кибернетики; первые два ряда заняли военные — ученики Ляпунова по Артиллерийской академии; противники открыто не выступили.",
+      "source": "https://computer-museum.ru/articles/aleksey-andreevich-lyapunov-ocherk-zhizni-i-tvorchestva-okruzhenie-i-lichnost/270/"
+    },
+    {
+      "id": "f_four",
+      "text": "Четверо учеников Ляпунова стали членами-корреспондентами АН СССР: С. В. Яблонский, О. Б. Лупанов, А. П. Ершов, Н. П. Бусленко.",
+      "source": "https://computer-museum.ru/articles/aleksey-andreevich-lyapunov-ocherk-zhizni-i-tvorchestva-okruzhenie-i-lichnost/276/"
+    },
+    {
+      "id": "f_pioneer",
+      "text": "1996: медаль Computer Pioneer Award Компьютерного общества IEEE (посмертно) с формулировкой «founder of Soviet cybernetics and programming».",
+      "source": "https://www.computer.org/profiles/alexey-lyapunov"
+    }
+  ],
+  "post": {
+    "title": "Кибернетику объявили лженаукой. Он продолжал",
+    "description": "Алексей Ляпунов прочёл первый в СССР курс программирования, предложил рисовать программу схемой и десять лет вёл семинар, когда слово «кибернетика» было клеймом. В 1996-м его назвали основателем советской кибернетики и программирования. 8 октября ему исполнилось бы 115.",
+    "tags": [
+      "программирование",
+      "история",
+      "кибернетика",
+      "ляпунов",
+      "наука",
+      "ссср"
+    ],
+    "cover": {
+      "shot": "label",
+      "at": {
+        "$word": "лженаукой",
+        "off": 0.6
+      }
+    }
+  },
+  "sfx": {
+    "stamp": {
+      "file": "sfx/stamp.mp3",
+      "under": 12
+    }
+  }
+}

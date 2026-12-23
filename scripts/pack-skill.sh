@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Builds motion-kit.zip for uploading the skill to ChatGPT or Claude.ai:
 # a motion-kit/ folder with SKILL.md, the reference docs, the runtime, the render scripts and the
-# long-form example (the demo film and its stills stay out).
+# long-form examples (the demo film and its stills stay out).
 # Usage: bash scripts/pack-skill.sh [out.zip]
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -32,5 +32,15 @@ git archive --format=zip --prefix=motion-kit/ -o "$OUT" HEAD \
   render/still.mjs render/page-url.mjs render/raw-capture.mjs render/test/capture.check.mjs \
   render/analyze.mjs render/beatmap.mjs render/audio-analysis.mjs \
   examples/paper/film.html examples/paper/SCRIPT.md examples/paper/AUDIT.md runtime/test/paper.test.mjs \
-  examples/gps/film.html examples/gps/SCRIPT.md examples/pixel/film.html examples/pixel/SCRIPT.md
+  examples/gps/film.html examples/gps/SCRIPT.md examples/pixel/film.html examples/pixel/SCRIPT.md \
+  runtime/timing.js runtime/blocks.js runtime/short.js runtime/compose.js runtime/music-lint.js \
+  render/music-report.mjs render/grid-check.mjs render/ace-gen.py render/ace-batch-check.mjs \
+  render/ace-genres.json render/textcheck.mjs render/voice.mjs render/voice-audition.mjs render/voices.json \
+  render/voice.py render/make.mjs render/qa.mjs render/qa-lib.mjs render/lint-spec.mjs render/spec-lib.mjs \
+  render/post.mjs render/new.mjs render/templates/genres examples/lyapunov/spec.json \
+  examples/lyapunov/voice.txt examples/lyapunov/SCRIPT.md examples/pixel/music-lab.html \
+  examples/house/track.js render/music-fit.mjs render/sfx-fit.mjs render/ace-underscore.json CONTRIBUTING.md \
+  render/test/concat.check.mjs render/test/broken-page.check.mjs runtime/test/browser.check.mjs runtime/test/pixel-fx.test.mjs \
+  examples/pixel/stills/fx-sheet.jpg examples/lyapunov/preview.jpg examples/lyapunov/v1/film.html examples/lyapunov/v1/SCRIPT.md \
+  .env.example
 echo "skill archive: $OUT"
