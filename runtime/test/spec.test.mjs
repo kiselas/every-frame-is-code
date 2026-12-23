@@ -314,7 +314,9 @@ for (const g of GENRES) {
     const t = readJson(path.join(GENRE_DIR, g.name + '.json'));
     let n = 0;
     (function walk(o) {
-      if (Timing.isAnchor(o)) { n++; assert.ok(typeof o.$word === 'string' && Object.keys(o).length === 1, `bad anchor ${JSON.stringify(o)}`); return; }
+      // a voiced film hangs on words; a silent one has none, so its anchors are beats or the edges of the shot
+      const ok = o => Object.keys(o).length === 1 && (t.voice ? typeof o.$word === 'string' : '$beat' in o || '$shot' in o);
+      if (Timing.isAnchor(o)) { n++; assert.ok(ok(o), `bad anchor ${JSON.stringify(o)}`); return; }
       if (Array.isArray(o)) o.forEach(walk); else if (o && typeof o === 'object') Object.values(o).forEach(walk);
     })(t.shots);
     if (g.name !== 'loop' && g.name !== 'statement') assert.ok(n >= t.shots.length, 'every statement has start/payoff anchors');
