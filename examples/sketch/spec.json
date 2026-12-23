@@ -1,0 +1,59 @@
+{
+  "id": "sketch",
+  "title": "The smart lock",
+  "lang": "en",
+  "genre": "sketch",
+  "thesis": "A smart lock treats everything its owner says as a password, and finds it weak.",
+  "hook": "Will his own smart lock let him in?",
+  "format": { "W": 1080, "H": 1920, "FPS": 30 },
+  "tempo": 120,
+  "voice": null,
+  "style": { "pack": "riso", "themes": ["paper", "blueprint"], "statementSize": 94 },
+  "music": { "seed": 7, "key": "F major", "style": "chill", "gain": 0.4 },
+  "hud": { "kind": "none" },
+  "shots": [
+    {
+      "id": "setup", "beats": 7, "claim": "identity", "energy": 0.3,
+      "say": { "text": "HE BOUGHT A|*SMART LOCK.*", "start": 0.1, "payoff": { "$beat": 1.5 } },
+      "picture": { "block": "sketch", "cast": { "owner": "kai", "lock": "uno" }, "set": "door", "frame": "two", "lines": [
+        { "who": "lock", "text": "Password?", "at": { "$beat": 3 }, "act": "ask", "react": "listen" }
+      ] },
+      "sfx": [{ "at": { "$beat": 3 }, "kind": "ping" }]
+    },
+    {
+      "id": "escalation", "beats": 9, "claim": "change", "energy": 0.4, "in": "cut",
+      "picture": { "block": "sketch", "cast": { "owner": "kai", "lock": "uno" }, "set": "door", "lines": [
+        { "who": "owner", "text": "It's me. I live here.", "act": "talk", "react": "think" },
+        { "who": "lock", "text": "Too short.", "act": "no", "react": "shock" }
+      ] }
+    },
+    {
+      "id": "turn", "beats": 13, "claim": "change", "energy": 0.55, "in": "cut",
+      "picture": { "block": "sketch", "cast": { "owner": "kai", "lock": "uno" }, "set": "door", "lines": [
+        { "who": "owner", "text": "I have lived here for nine years!", "act": "angry", "react": "deadpan" },
+        { "who": "lock", "text": "Add one special character.", "act": "offer", "react": "think" }
+      ] }
+    },
+    {
+      "id": "punchline", "beats": 13, "claim": "change", "energy": 0.2, "in": "cut",
+      "picture": { "block": "sketch", "cast": { "owner": "kai", "lock": "uno" }, "set": "door", "lines": [
+        { "who": "owner", "text": "My mum says I am one.", "punch": true, "act": "proud", "react": "freeze" },
+        { "who": "lock", "text": "Welcome home.", "act": "nod", "react": "cheer", "cue": "on" }
+      ] },
+      "sfx": [{ "at": { "$beat": 7.5 }, "kind": "ping" }]
+    },
+    {
+      "id": "button", "beats": 9, "claim": "change", "energy": 0.9, "in": "cut",
+      "picture": { "block": "sketch", "cast": { "owner": "kai", "lock": "uno" }, "set": "door", "on": true, "frame": "two", "lines": [
+        { "who": "lock", "text": "Your password has expired.", "at": { "$beat": 2 }, "act": "deadpan", "react": "viewer", "cue": "off" }
+      ] },
+      "sfx": [{ "at": { "$beat": 2.5 }, "kind": "impact" }]
+    }
+  ],
+  "post": {
+    "title": "The smart lock",
+    "description": "He bought a smart lock. It has standards.",
+    "tags": ["comedy", "animation", "creativecoding"],
+    "cover": { "shot": "setup", "at": 2.8 }
+  }
+}

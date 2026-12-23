@@ -35,6 +35,7 @@ export const GENRES = [
   { name: 'teaser', promise: 'There is a longer thing', length: [10, 20], words: [15, 30], shots: [4, 6] },
   { name: 'teardown', promise: 'See what is inside X', length: [20, 45], words: [16, 60], shots: [3, 6] },
   { name: 'loop', promise: 'Watch this turn', length: [5, 15], words: [0, 6], shots: [1, 3] },
+  { name: 'sketch', promise: 'Two characters, one joke', length: [15, 30], words: [4, 65], shots: [4, 6] },
 ];
 export const genreByName = name => GENRES.find(g => g.name === name);
 
@@ -445,6 +446,12 @@ export function lintSpec(spec, { voice = null, blocks = null, voiceText = null, 
         if (voiced) err('genre-card', null, 'loop: the film has a voice (a loop is silent)', '"voice": null');
         all.forEach((s, i) => { if (statementsOf(s).length) err('genre-card', where(i), 'loop: the shot has text (a loop has no say, or a single line that stays)', 'remove "say"'); });
         break;
+      case 'sketch': {                                                         // the rules live next to the block: runtime/blocks-sketch.js, 43-sketch.md
+        blockFiles();
+        const shown = shots.map((s, i) => ({ id: name(s, i), says: isObj(s) ? statementsOf(s).reduce((k, st) => k + wordsOf(st.text).length, 0) : 0, pictures: isObj(s) ? blocksOf(s).filter(b => b.block === 'sketch').map(b => { try { return T ? T.resolveDeep(i, b) : b; } catch { return b; } }) : [] }));
+        for (const r of require('../runtime/blocks-sketch.js').review(shown, T && T.shots.map(x => x.dur))) (r.level === 'error' ? err : warn)(r.rule, r.shot, r.message, r.fix);
+        break;
+      }
       default: break;
     }
     // the ending calls back to the first frame (rule 9)
