@@ -1,0 +1,26 @@
+{
+  "bare": {
+    "title": "No kit",
+    "note": "The renderer, the contact sheet and the still tool, and the page contract in the task. No chapters, no runtime.",
+    "kit": false
+  },
+  "kit": {
+    "title": "motion-kit",
+    "note": "The skill exactly as scripts/pack-skill.sh ships it, and one line that tells the agent to use it.",
+    "kit": true
+  },
+  "kit-no-style": {
+    "title": "motion-kit without style and easing",
+    "note": "An ablation: is the model's own taste as good as chapters 03 and 04 by now? Run it with --arms bare,kit,kit-no-style.",
+    "kit": true,
+    "exclude": ["03-visual-style.md", "04-motion-easing.md"],
+    "default": false
+  },
+  "kit-tools-only": {
+    "title": "motion-kit tools without the chapters",
+    "note": "An ablation: the runtime and the render tools with their own READMEs, and none of the numbered chapters except the agent brief.",
+    "kit": true,
+    "exclude": ["[0-9][0-9]-*.md", "!00-agent-brief.md"],
+    "default": false
+  }
+}

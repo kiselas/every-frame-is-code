@@ -1,0 +1,23 @@
+{
+  "id": "blackboard",
+  "title": "Chalk on a blackboard",
+  "use": "Lessons, maths, how-it-works, anything explained step by step by a person: handwriting, chalk yellow for the answer, and a ruled notebook page for the worked example.",
+  "avoid": "Long statements: handwriting tires the eye after six words.",
+  "scripts": [
+    "latin",
+    "cyrillic"
+  ],
+  "fonts": {
+    "display": "Caveat",
+    "mono": "Fira Code",
+    "scale": 1.05
+  },
+  "themes": {
+    "main": { "bg": "#22382f", "ink": "#f3f0e6", "muted": "#a3b8ab", "accent": "#ffd866", "card": "#22382f", "ok": "#9be3a8", "hud": "#f3f0e6", "texture": "paper", "grain": 0.09, "vignette": 0.4 },
+    "alt": { "bg": "#f1eee4", "ink": "#1d2b3a", "muted": "#6d7480", "accent": "#c2332b", "card": "#faf8f1", "ok": "#1f7a4d", "hud": "#1d2b3a", "texture": "ruled", "grain": 0.05, "vignette": 0.15 }
+  },
+  "sound": {
+    "music": "solo felt piano, slow, room tone, no drums",
+    "voice": "explainer"
+  }
+}

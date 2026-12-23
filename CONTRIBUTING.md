@@ -19,6 +19,7 @@ Run them from the repository root. GitHub runs the same checks on every pull req
 ```bash
 node scripts/check-links.mjs                # links and images in the docs
 node --test runtime/test/*.test.mjs         # the runtime, no browser needed
+node --test bench/test/*.test.mjs           # the benchmark harness, no agent needed
 node runtime/test/browser.check.mjs         # the runtime in Chrome
 node runtime/test/blocks.check.mjs          # the picture blocks of the short factory
 node render/test/studies.check.mjs          # the gallery examples
@@ -40,6 +41,10 @@ If Chrome is not in the default place, set `CHROME_PATH`.
 - No pixel readbacks in the frame loop. See [13-performance.md](13-performance.md).
 
 The full list is in [00-agent-brief.md](00-agent-brief.md).
+
+## Adding a style pack
+
+A look for the short factory is one JSON file in `styles/`. [39-style-packs.md](39-style-packs.md) has the format and the rules. Run `node render/styles.mjs lint <id> --fonts`, build any short in your pack with `node render/styles.mjs matrix out/film.html --styles <id>`, and attach a still to the pull request.
 
 ## Adding a style or an example
 

@@ -6,6 +6,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { lintSpec, loadBlocksMeta } from './spec-lib.mjs';
+import { loadPacks } from './styles.mjs';
+import { createRequire } from 'node:module';
+const Styles = createRequire(import.meta.url)('../runtime/styles.js');
 
 const args = process.argv.slice(2);
 const flag = n => { const i = args.indexOf(n); if (i < 0) return false; args.splice(i, 1); return true; };
@@ -32,7 +35,10 @@ if (spec && spec.voice) {
   if (fs.existsSync(f)) voiceText = fs.readFileSync(f, 'utf8');
 }
 
-const result = lintSpec(spec, { voice, blocks: loadBlocksMeta(), voiceText });
+// a spec that names a style pack is checked as it will be drawn: in the pack's fonts and sizes
+const packs = loadPacks(path.join(specDir, 'styles'));
+if (spec && spec.style && spec.style.pack && packs[spec.style.pack]) spec = Styles.apply(spec, packs[spec.style.pack]);
+const result = lintSpec(spec, { voice, blocks: loadBlocksMeta(), voiceText, packs });
 if (asJson) console.log(JSON.stringify(result, null, 2));
 else {
   const line = (sev, f) => {

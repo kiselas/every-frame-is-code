@@ -1,0 +1,23 @@
+{
+  "id": "observatory",
+  "title": "Observatory",
+  "use": "Space, physics, big numbers, night scenes: a starfield with a warm yellow, and a dawn sheet for the turn of the story.",
+  "avoid": "Using it as the default: dark blue is what every model draws when nobody chose.",
+  "scripts": [
+    "latin",
+    "cyrillic"
+  ],
+  "fonts": {
+    "display": "Jost",
+    "mono": "JetBrains Mono",
+    "scale": 0.83
+  },
+  "themes": {
+    "main": { "bg": "#0c1230", "ink": "#eef0ff", "muted": "#8a94c4", "accent": "#ffc857", "card": "#0c1230", "ok": "#8fe3c0", "hud": "#eef0ff", "texture": "stars", "grain": 0.05, "vignette": 0.45 },
+    "alt": { "bg": "#f4e6d6", "ink": "#1c1b3a", "muted": "#77708a", "accent": "#d9481c", "card": "#fbf2e6", "ok": "#1d6b4b", "hud": "#1c1b3a", "texture": "paper", "grain": 0.06, "vignette": 0.25 }
+  },
+  "sound": {
+    "music": "slow ambient pads, distant piano, wide reverb, no drums",
+    "voice": "documentary"
+  }
+}

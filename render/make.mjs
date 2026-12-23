@@ -5,6 +5,7 @@
 //   --draft           half-size fast render (draft.mp4), no post files
 //   --shot ID[..ID2]  render only one shot or a range (a part, with the voice cut to match is NOT done: use it to look at pictures)
 //   --out DIR         output folder (default: <spec dir>/out)
+//   --style ID        build the film in a style pack from styles/ (39-style-packs.md) without editing the spec; the spec's own is "style": { "pack": ID }
 //   --no-render       stop after the page (and the voice): to open film.html in a browser
 //   --no-qa, --no-post, --no-lint   skip a step
 //   --force           render again even if nothing changed; lint errors do not stop the run
@@ -23,12 +24,13 @@ const here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(h
 loadEnv();                                                       // VOICE_ENGINE and the keys of the voices
 const require = createRequire(import.meta.url);
 const Timing = require('../runtime/timing.js');
+const Styles = require('../runtime/styles.js');
 
 const args = process.argv.slice(2);
 const flag = n => { const i = args.indexOf(n); if (i < 0) return false; args.splice(i, 1); return true; };
 const opt = (n, d) => { const i = args.indexOf(n); if (i < 0) return d; const v = args[i + 1]; args.splice(i, 2); return v; };
 const draft = flag('--draft'), noRender = flag('--no-render'), noQa = flag('--no-qa'), noPost = flag('--no-post'), noLint = flag('--no-lint');
-const force = flag('--force'), inline = flag('--inline'), strict = flag('--strict'), shot = opt('--shot', null), outOpt = opt('--out', null), engineOpt = opt('--engine', '');
+const force = flag('--force'), inline = flag('--inline'), strict = flag('--strict'), shot = opt('--shot', null), outOpt = opt('--out', null), engineOpt = opt('--engine', ''), styleOpt = opt('--style', null);
 const specs = args.filter(a => !a.startsWith('--'));
 if (!specs.length) { console.error('usage: node make.mjs <spec.json> [more specs] [--draft] [--shot id] [--out dir] [--engine NAME] [--no-render] [--no-qa] [--no-post] [--force] [--inline] [--strict]'); process.exit(2); }
 
@@ -42,16 +44,30 @@ const rel = (from, to) => path.relative(from, to).replace(/\\/g, '/');
 const exists = f => fs.existsSync(f);
 
 // the Google Fonts stylesheet for the families of the spec (weights that every family used here has: display 700, mono 500 and 600)
-const fontsHref = style => {
-  if (style.fontsUrl) return style.fontsUrl;
-  const fam = (n, w) => `family=${encodeURIComponent(n).replace(/%20/g, '+')}:wght@${w}`;
-  return `https://fonts.googleapis.com/css2?${fam(style.display || 'Oswald', '500;700')}&${fam(style.mono || 'IBM Plex Mono', '500;600')}&display=block`;
-};
+const fontsHref = Styles.fontsHref;
+
+// the style packs: styles/*.json of the kit, then styles/*.json next to the spec (a pack of your own, or your version of one of ours)
+function loadPacks(dir) {
+  const packs = {};
+  for (const d of [path.join(root, 'styles'), path.join(dir, 'styles')]) {
+    if (!exists(d)) continue;
+    for (const f of fs.readdirSync(d).filter(f => f.endsWith('.json')).sort()) { const p = JSON.parse(fs.readFileSync(path.join(d, f), 'utf8')); packs[p.id || f.slice(0, -5)] = p; }
+  }
+  return packs;
+}
 
 async function make(specFile) {
   const t00 = Date.now(), specPath = path.resolve(specFile), dir = path.dirname(specPath);
-  const spec = JSON.parse(fs.readFileSync(specPath, 'utf8'));
+  let spec = JSON.parse(fs.readFileSync(specPath, 'utf8'));
   for (const k of ['id', 'title', 'genre', 'shots']) if (!spec[k]) { console.error(`${specFile}: the spec has no "${k}"`); return 2; }
+  // ---- the look: a style pack replaces the themes and the fonts of the spec, shot by shot nothing changes
+  const packs = loadPacks(dir), packId = styleOpt || (spec.style && spec.style.pack);
+  if (packId) {
+    if (!packs[packId]) { console.error(`no style pack "${packId}": ${Object.keys(packs).join(', ')}`); return 2; }
+    const bad = Styles.lint(packs[packId]).filter(f => f.level === 'error');
+    if (bad.length) { console.error(`style pack "${packId}": ${bad.map(f => f.message).join('; ')}`); return 2; }
+    spec = Styles.apply(spec, packs[packId]);
+  }
   const out = path.resolve(outOpt || path.join(dir, 'out')); fs.mkdirSync(out, { recursive: true });
   console.log(`\n== ${spec.id}: ${spec.title}  (${draft ? 'draft' : 'final'}) -> ${out}`);
   const stateFile = path.join(out, '.make.json'), state = exists(stateFile) ? JSON.parse(fs.readFileSync(stateFile, 'utf8')) : {};
@@ -86,7 +102,7 @@ async function make(specFile) {
     const lintLib = path.join(here, 'spec-lib.mjs');
     if (exists(lintLib)) {
       const { lintSpec, loadBlocksMeta } = await import(pathToFileURL(lintLib).href);
-      const r = lintSpec(spec, { voice, blocks: loadBlocksMeta ? loadBlocksMeta() : null });
+      const r = lintSpec(spec, { voice, blocks: loadBlocksMeta ? loadBlocksMeta() : null, packs });
       for (const [sev, list] of [['error', r.errors], ['warn', r.warnings]]) for (const f of list) console.log(`  ${sev.padEnd(5)} ${f.shot ? f.shot + ': ' : ''}${f.message}${f.fix ? '  -> ' + f.fix : ''}`);
       step('lint', t0);
       if (r.errors.length && !force) { console.error(`${r.errors.length} lint error(s): fix them (or --force)`); return 1; }
@@ -171,7 +187,7 @@ async function make(specFile) {
   // the page gets what draws the film: the post text and the facts are for the files around it, and keeping them out of the page means editing them never re-renders
   const { post: _post, facts: _facts, ...drawn } = spec;
   const pageSpec = heard ? { ...drawn, voice: { ...spec.voice, src: previewSrc } } : voice ? { ...drawn, voice: { ...spec.voice, subtitles: { ...spec.voice.subtitles, duck: false } } } : drawn;
-  const scripts = ['film.js', 'chip.js', 'compose.js', 'timing.js', 'blocks.js', 'short.js'].filter(f => exists(path.join(runtime, f)));
+  const scripts = ['film.js', 'chip.js', 'compose.js', 'timing.js', 'blocks.js', 'styles.js', 'short.js'].filter(f => exists(path.join(runtime, f)));
   const html = `<!doctype html>
 <html lang="${spec.lang || 'en'}"><head><meta charset="utf-8">
 <title>${spec.title.replace(/</g, '&lt;')}</title>
@@ -184,7 +200,17 @@ ${exists(customBlocks) ? `<script src="${rel(out, customBlocks)}"></script>\n` :
 // generated by render/make.mjs from ${rel(out, specPath)}: edit the spec, not this file
 const SPEC = ${JSON.stringify(pageSpec)};
 const VOICE = ${JSON.stringify(voice)};
-Short.create(SPEC, VOICE);
+// film.html?pack=riso shows the same film in another style pack (39-style-packs.md); its fonts are fetched first
+const PACKS = ${JSON.stringify(packs)};
+const PACK = new URLSearchParams(location.search).get('pack');
+if (!PACK) Short.create(SPEC, VOICE);
+else {
+  if (!PACKS[PACK]) throw new Error('no style pack "' + PACK + '": ' + Object.keys(PACKS).join(', '));
+  const spec = Styles.apply(SPEC, PACKS[PACK]), link = document.createElement('link');
+  link.rel = 'stylesheet'; link.href = Styles.fontsHref(spec.style);
+  link.onload = link.onerror = () => Short.create(spec, VOICE);
+  document.head.append(link);
+}
 </script>
 </body></html>
 `;

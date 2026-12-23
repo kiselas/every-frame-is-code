@@ -1,7 +1,8 @@
 // The pure parts of the short factory's tools (37-short-factory.md): the spec linter, the caption cues (SRT/VTT), the cover time, the post text.
 // Used by lint-spec.mjs, post.mjs, new.mjs, make.mjs and the tests. Nothing here touches the filesystem, except loadBlocksMeta (it loads runtime/blocks.js).
 //
-//   lintSpec(spec, { voice, blocks, voiceText }) -> { errors, warnings, info }     entries { rule, shot?, message, fix }
+//   lintSpec(spec, { voice, blocks, voiceText, packs }) -> { errors, warnings, info }     entries { rule, shot?, message, fix }
+//       packs: { id: pack } of styles/ (39-style-packs.md), to check "style": { "pack": id }
 //     voice      { words, phrases } from render/voice.mjs, or null/undefined when it is not synthesized yet (the timing checks are skipped, with an info)
 //     blocks     Blocks.list() metadata [{ name, claim, params: { name: { type, required } } }], or null (the block checks are skipped, with an info)
 //     voiceText  the text of voice.txt, optional: TODO in it is an error, and its paragraph count stands in for the phrase count when there is no voice
@@ -9,6 +10,7 @@ import { createRequire } from 'node:module';
 import { ENGINES } from './voice-engines.mjs';
 
 const require = createRequire(import.meta.url);
+const Styles = require('../runtime/styles.js');
 const Timing = require('../runtime/timing.js');
 
 // ---------------------------------------------------------------- vocabulary
@@ -107,7 +109,7 @@ function* todosIn(o, p = '') {
 }
 
 // ---------------------------------------------------------------- the linter
-export function lintSpec(spec, { voice = null, blocks = null, voiceText = null } = {}) {
+export function lintSpec(spec, { voice = null, blocks = null, voiceText = null, packs = null } = {}) {
   const errors = [], warnings = [], info = [];
   const put = (list, rule, shot, message, fix = '') => list.push({ rule, ...(shot ? { shot } : {}), message, fix });
   const err = (rule, shot, message, fix) => put(errors, rule, shot, message, fix);
@@ -224,6 +226,14 @@ export function lintSpec(spec, { voice = null, blocks = null, voiceText = null }
     }
   });
   if (missedVoice) note('anchor', null, 'the $word and $phrase anchors were not resolved (no voice timings)', 'lint again with the voice');
+
+  // ---- the style pack: it exists, and its fonts have the letters of the film's language
+  const packId = isObj(spec.style) ? spec.style.pack : null;
+  if (packId && packs) {
+    const pack = packs[packId], script = Styles.scriptOf(spec.lang);
+    if (!pack) err('style-pack', null, `no style pack "${packId}"`, `one of: ${Object.keys(packs).join(', ')} (node render/styles.mjs describes them)`);
+    else if (!(pack.scripts || []).includes(script)) err('style-pack', null, `the style pack "${packId}" has no ${script} letters and the film is in "${spec.lang}"`, 'choose another pack, or copy this one into styles/ next to the spec with fonts that have them');
+  }
 
   // ---- statements
   const defSize = Math.round(((spec.format && spec.format.W) || 1080) * 0.087), size = (spec.style && spec.style.statementSize) || defSize;

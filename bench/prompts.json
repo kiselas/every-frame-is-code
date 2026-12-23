@@ -1,0 +1,62 @@
+[
+  {
+    "id": "explainer",
+    "areas": ["14-long-form", "35-infographics", "06-montage"],
+    "text": "Make a 20-second explainer on how the lens of a lighthouse throws its beam so far. With music.",
+    "W": 1920, "H": 1080, "FPS": 30, "duration": 20, "audio": true
+  },
+  {
+    "id": "typography",
+    "areas": ["08-kinetic-typography", "04-motion-easing", "09-audio-sync"],
+    "text": "Kinetic typography, 12 seconds: the line \"Slow is smooth, and smooth is fast.\" With sound.",
+    "W": 1920, "H": 1080, "FPS": 30, "duration": 12, "audio": true
+  },
+  {
+    "id": "one-number",
+    "areas": ["19-vertical", "34-silent-social", "35-infographics"],
+    "text": "A vertical short for Reels, 15 seconds, watched with the sound off: an octopus has three hearts, and the main one stops beating while it swims.",
+    "W": 1080, "H": 1920, "FPS": 30, "duration": 15, "audio": false
+  },
+  {
+    "id": "pixel",
+    "areas": ["15-pixel-retro", "16-chiptune", "17-demoscene"],
+    "text": "A 15-second pixel-art film: a night train crosses a bridge as the sun comes up. Chiptune music.",
+    "W": 1920, "H": 1080, "FPS": 30, "duration": 15, "audio": true
+  },
+  {
+    "id": "planet-3d",
+    "areas": ["11-threejs", "04-motion-easing"],
+    "text": "A 12-second 3D scene: a small ringed planet with two moons, and the camera flies through the ring. No sound.",
+    "W": 1920, "H": 1080, "FPS": 30, "duration": 12, "audio": false
+  },
+  {
+    "id": "logo-sting",
+    "areas": ["03-visual-style", "04-motion-easing", "09-audio-sync"],
+    "text": "An 8-second logo sting for a fictional coffee roaster called Northbound: the name, a compass motif, a sound logo.",
+    "W": 1920, "H": 1080, "FPS": 30, "duration": 8, "audio": true
+  },
+  {
+    "id": "chart",
+    "areas": ["35-infographics", "28-studio", "08-kinetic-typography"],
+    "text": "A 15-second animated chart for a company update: monthly active users were 12k, 15k, 21k, 34k and 58k from January to May 2026. Make the May number the payoff. With music.",
+    "W": 1920, "H": 1080, "FPS": 30, "duration": 15, "audio": true
+  },
+  {
+    "id": "fire-title",
+    "areas": ["07-effects-cookbook", "08-kinetic-typography", "05-transitions"],
+    "text": "A 10-second title sequence: the word EMBER forms out of sparks over a campfire at night, then burns away. With sound.",
+    "W": 1920, "H": 1080, "FPS": 30, "duration": 10, "audio": true
+  },
+  {
+    "id": "dialogue",
+    "areas": ["29-dialogue", "30-character-factory", "31-acting", "32-director"],
+    "text": "A 15-second cartoon scene: two robots wait at a bus stop. One asks \"Is this the bus to the moon?\" and the other answers \"No. This one goes further.\" Show the lines as subtitles, no voice, add sound effects.",
+    "W": 1920, "H": 1080, "FPS": 30, "duration": 15, "audio": true
+  },
+  {
+    "id": "app-promo",
+    "areas": ["19-vertical", "34-silent-social", "03-visual-style", "06-montage"],
+    "text": "A 20-second vertical promo for a fictional habit-tracking app called Streak: three features (one-tap check-in, a weekly chart, gentle reminders), ending on a call to action. With music.",
+    "W": 1080, "H": 1920, "FPS": 30, "duration": 20, "audio": true
+  }
+]

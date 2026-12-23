@@ -2,11 +2,11 @@
 # Builds motion-kit.zip for uploading the skill to ChatGPT or Claude.ai:
 # a motion-kit/ folder with SKILL.md, the reference docs, the runtime, the render scripts and the
 # long-form examples (the demo film and its stills stay out).
-# Usage: bash scripts/pack-skill.sh [out.zip]
+# Usage: bash scripts/pack-skill.sh [out.zip | out.tar]    the format follows the extension (bench/run.mjs asks for a tar)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 OUT="${1:-motion-kit.zip}"
-git archive --format=zip --prefix=motion-kit/ -o "$OUT" HEAD \
+git archive --prefix=motion-kit/ -o "$OUT" HEAD \
   SKILL.md LICENSE CHANGELOG.md sources.md [0-9][0-9]-*.md \
   runtime/film.js runtime/paper.js runtime/pixel.js runtime/pixel-fx.js runtime/chip.js runtime/inline.mjs runtime/README.md \
   runtime/anatomy.js runtime/diorama.js runtime/paint.js runtime/craft.js runtime/pixel-light.js runtime/studio.js \
@@ -43,5 +43,6 @@ git archive --format=zip --prefix=motion-kit/ -o "$OUT" HEAD \
   examples/house/track.js render/music-fit.mjs render/sfx-fit.mjs render/ace-underscore.json CONTRIBUTING.md \
   render/test/concat.check.mjs render/test/broken-page.check.mjs runtime/test/browser.check.mjs runtime/test/pixel-fx.test.mjs \
   examples/pixel/stills/fx-sheet.jpg examples/lyapunov/preview.jpg examples/lyapunov/v1/film.html examples/lyapunov/v1/SCRIPT.md \
-  .env.example
+  .env.example \
+  styles runtime/styles.js render/styles.mjs runtime/test/styles.test.mjs
 echo "skill archive: $OUT"

@@ -1,0 +1,22 @@
+{
+  "id": "archive",
+  "title": "Archive paper and blueprint",
+  "use": "History, biographies, science and documents: cream paper with a red stamp, and a cyanotype sheet for the technical shots. The look of the Lyapunov example.",
+  "avoid": "Products and brands that must look new.",
+  "scripts": [
+    "latin",
+    "cyrillic"
+  ],
+  "fonts": {
+    "display": "Oswald",
+    "mono": "IBM Plex Mono"
+  },
+  "themes": {
+    "main": { "bg": "#e9e1cd", "ink": "#17150f", "muted": "#756d5b", "accent": "#b3261e", "card": "#f7f2e4", "ok": "#1d6b4b", "hud": "#17150f", "texture": "paper", "grain": 0.07, "vignette": 0.3 },
+    "alt": { "bg": "#1b4a8a", "ink": "#eaf1fb", "muted": "#93b3dd", "accent": "#ff8a50", "card": "#1b4a8a", "ok": "#7be0a6", "hud": "#eaf1fb", "texture": "grid", "grain": 0.05, "vignette": 0.35 }
+  },
+  "sound": {
+    "music": "minimal documentary score, soft analog pulse, glassy bells, no drums",
+    "voice": "documentary"
+  }
+}

@@ -26,6 +26,8 @@ jobs:
         run: node scripts/check-links.mjs
       - name: Runtime
         run: node --test runtime/test/*.test.mjs
+      - name: Benchmark harness
+        run: node --test bench/test/*.test.mjs
       - name: Voice Studio
         run: |
           pip install numpy praat-parselmouth

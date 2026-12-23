@@ -1,0 +1,23 @@
+{
+  "id": "atlas",
+  "title": "Old atlas",
+  "use": "Geography, travel, expeditions, nature, trade routes: parchment and sepia ink, a sea-blue plate for the maps.",
+  "avoid": "Technology and anything recent.",
+  "scripts": [
+    "latin",
+    "cyrillic"
+  ],
+  "fonts": {
+    "display": "Vollkorn",
+    "mono": "IBM Plex Mono",
+    "scale": 0.84
+  },
+  "themes": {
+    "main": { "bg": "#e8dec2", "ink": "#33281a", "muted": "#7c6d50", "accent": "#17616b", "card": "#f2ead4", "ok": "#4d6f2f", "hud": "#33281a", "texture": "grid", "grain": 0.08, "vignette": 0.3 },
+    "alt": { "bg": "#1d4857", "ink": "#f1e7ca", "muted": "#9fc0c4", "accent": "#f2a65a", "card": "#1d4857", "ok": "#b9d88f", "hud": "#f1e7ca", "texture": "grid", "grain": 0.06, "vignette": 0.35 }
+  },
+  "sound": {
+    "music": "acoustic guitar and cello, slow waltz, sea ambience",
+    "voice": "warm"
+  }
+}

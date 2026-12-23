@@ -94,7 +94,9 @@ This is the whole trick: the picture does not know the clock, it knows the *word
 
 ### Themes
 
-Presets in `runtime/short.js`: `paper` (cream, ink, stamp red, card and a green `ok` token) and `blueprint` (cyanotype blue, white lines, orange). A theme is `{ bg, ink, muted, accent, card, ok, hud, texture: 'paper'|'grid'|'stars'|'none', grain, vignette }`; every drawing takes colors from the theme tokens (`s.T`), never literals.
+For a whole look, name a style pack: `"style": { "pack": "riso" }` sets both themes, the fonts and the statement size, and `film.html?pack=id` shows a finished film in another one. The packs, the matrix that shows one film in all of them and how to write your own: [39-style-packs.md](39-style-packs.md). Without a pack:
+
+Presets in `runtime/short.js`: `paper` (cream, ink, stamp red, card and a green `ok` token) and `blueprint` (cyanotype blue, white lines, orange). A theme is `{ bg, ink, muted, accent, card, ok, hud, texture: 'paper'|'grid'|'stars'|'dots'|'ruled'|'scan'|'none', grain, vignette }`; every drawing takes colors from the theme tokens (`s.T`), never literals.
 
 ## Blocks: pictures that pass the label test
 
