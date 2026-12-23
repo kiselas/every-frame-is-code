@@ -26,7 +26,8 @@ For a vocabulary question, review, or audit plan, use the relevant reference and
    - transitions between scenes: `05-transitions.md`;
    - fire, particles, glow, grain, shaders: `07-effects-cookbook.md`;
    - titles and animated text: `08-kinetic-typography.md`;
-   - music, sound effects, voice-over: `09-audio-sync.md`;
+   - music, sound effects: `09-audio-sync.md`;
+   - a narrator's voice: `38-voice-over.md`. Run `node render/voice.mjs --engines --json`, offer the person two or three fitting voices (free, by their key, on their computer, their own recording, none) with the price and where the text goes, and let them choose;
    - games: `10-games-juice.md`;
    - 3D: `11-threejs.md`;
    - pixel art, retro or fixed-palette looks, Mode 7 floors, dithered transitions, turning any scene into pixel art: `15-pixel-retro.md` and `runtime/pixel.js`, see `examples/pixel/`;

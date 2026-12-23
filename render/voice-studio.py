@@ -20,6 +20,9 @@ DELIVERIES = {
     "natural": (1, 1), "ask": (1.05, 1.15), "bright": (1.035, 1.12),
     "surprised": (1.12, 1.26), "deadpan": (.975, .63), "whisper": (1, 1),
 }
+# The languages of Qwen3-TTS, by the code used in a script. Supertonic takes the code itself, Tera speaks Russian only.
+LANGUAGES = dict(ru="Russian", en="English", zh="Chinese", ja="Japanese", ko="Korean", de="German",
+                 fr="French", pt="Portuguese", es="Spanish", it="Italian")
 ROLES = {
     "lika": dict(model="dmitri.onnx", pitch=213, formant=1.135, range=1.17),
     "tiko": dict(model="denis.onnx", pitch=144, formant=1.04, range=.75, robot=.32),
@@ -44,16 +47,16 @@ def local(base, name):
     return path
 
 
-def tagged_speech(text, engine):
+def tagged_speech(text, engine, language="ru"):
     """Keep caption spelling independent of explicit Russian stress in the take."""
     text = unicodedata.normalize("NFC", text.strip())
     text = text.translate(str.maketrans({"—": "-", "–": "-", "…": "...", "«": '"', "»": '"'}))
     if not text or any(c in text for c in "<>") or any(c.isdigit() for c in text):
-        raise ValueError("use plain Russian speech and spell out numbers in spoken")
+        raise ValueError("use plain speech and spell out numbers in spoken")
     text = re.sub(r"([аеёиоуыэюя])\u0301", r"+\1", text, flags=re.I)
     if engine == "supertonic":
         text = text.replace("+", "")
-    return unicodedata.normalize("NFKD", f"<ru>{text}</ru>")
+    return unicodedata.normalize("NFKD", f"<{language}>{text}</{language}>")
 
 
 def neural_take(voice, models, cache):
@@ -92,7 +95,7 @@ def neural_take(voice, models, cache):
         path = local(models, base / "voice_styles" / (speaker + ".json"))
         styles = json.loads(path.read_text(encoding="utf-8"))
         ttl, dp = (np.asarray(styles["style_" + key]["data"], np.float32) for key in ("ttl", "dp"))
-    text = tagged_speech(voice.get("spoken", voice["text"]), voice["engine"])
+    text = tagged_speech(voice.get("spoken", voice["text"]), voice["engine"], voice.get("language", "ru"))
     tokens = encode(text)
     prediction = infer("duration_predictor", **encode(text.replace("+", "")), style_dp=dp)
     seconds = float(prediction.item()) / voice["tempo"] / (1.05 if tera else 1)
@@ -140,7 +143,7 @@ def qwen_take(voice, models, cache):
                 local_files_only=True)
     torch.manual_seed(voice.get("seed", 1234))
     with torch.inference_mode(), redirect_stdout(sys.stderr):
-        args = dict(text=voice.get("spoken", voice["text"]), language="Russian",
+        args = dict(text=voice.get("spoken", voice["text"]), language=LANGUAGES[voice.get("language", "ru")],
                     instruct=voice.get("instruct", ""), max_new_tokens=312)
         if kind == "voice_design":
             args["instruct"] = (voice["design"].strip() + " " + args["instruct"]).strip()
@@ -282,6 +285,8 @@ def options(line, voices):
         if engine not in ("piper", "tera", "supertonic", "qwen"):
             raise ValueError(f"unknown engine {engine}")
         if engine == "qwen":
+            if v.get("language", "ru") not in LANGUAGES:
+                raise ValueError(f"Qwen does not speak {v['language']}")
             if "design" in v:
                 if "speaker" in v or not isinstance(v["design"], str) or not v["design"].strip():
                     raise ValueError("use a nonempty design without a speaker for Qwen VoiceDesign")
@@ -298,7 +303,11 @@ def options(line, voices):
                 raise ValueError(f"invalid {engine} speaker")
             if "sampler" in v and (engine != "tera" or v["sampler"] not in ("distilled", "teacher")):
                 raise ValueError("sampler must be distilled or teacher for tera")
-            tagged_speech(v.get("spoken", v["text"]), engine)
+            if engine == "tera" and v.get("language", "ru") != "ru":
+                raise ValueError("tera speaks Russian only")
+            tagged_speech(v.get("spoken", v["text"]), engine, v.get("language", "ru"))
+    if not re.fullmatch(r"[a-z]{2}", v.get("language", "ru")):
+        raise ValueError("language must be a two-letter code")
     for key, default, low, high in [
         ("pitch", 0, 0, 380), ("formant", 1, .75, 1.35), ("range", 1, .25, 1.75),
         ("tempo", 1, .60, 1.60), ("robot", 0, 0, 1), ("gap_ms", 205, 0, 2000)

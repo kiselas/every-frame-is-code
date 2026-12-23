@@ -37,7 +37,7 @@ A JSON file (`spec.json`) next to `voice.txt`. Everything not listed as required
   "hook": "the question the first 2 s ask",          // required
   "format": { "W": 1080, "H": 1920, "FPS": 30 },
   "tempo": 120,                                      // constant BPM: shots are laid on seconds, music and cuts-on-the-beat on this tempo
-  "voice": { "engine": "edge", "voice": "ru-RU-DmitryNeural", "rate": "-5%", "file": "voice.txt", "offset": 0, "fit": 58 },   // null: a silent film. fit: the longest the voice may run (render/voice.mjs --fit)
+  "voice": { "engine": "edge", "voice": "ru-RU-DmitryNeural", "rate": "-5%", "file": "voice.txt", "offset": 0, "fit": 58 },   // null: a silent film. fit: the longest the voice may run (render/voice.mjs --fit). Other voices, a recording, or "engine": "none": 38
   "style": {
     "themes": ["paper", "blueprint"],                // preset names (see below) or { "name": { bg, ink, muted, accent, card, ok, hud, texture, grain, vignette } }
     "display": "Oswald", "mono": "IBM Plex Mono",    // Google Fonts families with the scripts the text needs
@@ -198,7 +198,7 @@ node render/new.mjs --genres                                    # lists the temp
 3. `node render/make.mjs videos/<id>/spec.json` for the final render and the post files.
 4. A human looks at the film once with the sound off and once with it on, reads `post.md`, publishes.
 
-Edit-and-rerun is cheap: the voice is cached per sentence, so changing one sentence re-synthesizes only that sentence; `--shot id` renders one shot.
+Edit-and-rerun is cheap: the voice is cached per sentence, so changing one sentence re-synthesizes only that sentence; `--shot id` renders one shot. `--engine none` makes a draft without a voice, and any other engine tries another voice without editing the spec ([38-voice-over.md](38-voice-over.md)).
 
 ## Pitfalls
 

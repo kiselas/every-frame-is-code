@@ -133,11 +133,10 @@ Prints a tempo map for `Film.create({ tempo })` (constant-tempo segments by bar)
 
 ## Voice-over
 
-1. Write the text broken into phrases.
-2. Generate the voice with any TTS.
-3. Get word timings: Whisper with word timestamps enabled (faster-whisper, whisper.cpp, WhisperX) outputs the start and end of each word.
-4. Save as JSON `[{ word, start, end }]` and embed it in the HTML as data.
-5. Build scenes and captions from these timings. Place scene changes in the pauses between phrases.
+1. Write the text broken into phrases, one paragraph each.
+2. Pick a voice and make it: `node render/voice.mjs voice.txt out/voice` (free, by your key, on your computer, your own recording or none: [38-voice-over.md](38-voice-over.md)).
+3. It also writes the start and end of each word as JSON `[{ word, start, end }]`: embed it in the HTML as data.
+4. Build scenes and captions from these timings. Place scene changes in the pauses between phrases.
 
 The finished voice-over can be mixed in at render time with ffmpeg together with the music from `__renderAudio` (see `render/README.md`).
 
