@@ -1,0 +1,152 @@
+{
+  "id": "new-video",
+  "title": "TODO: working title",
+  "lang": "ru",
+  "genre": "beat-cut",
+  "note": [
+    "The track is the narrator: 12-30 s, 5-40 words, one mark per beat. Read 41-beat-sync.md first.",
+    "Look at the track before the shots: node render/beatmap.mjs track.mp3 --bars prints its bars, their loudness and where it lifts.",
+    "\"sync\": { \"bar\": \"lift\", \"on\": \"drop\" } puts the shot \"drop\" on the lift of the track; the shots before it are counted back in beats. Without a lift: \"sync\": \"beats\".",
+    "Lengths are in beats and halve toward the lift; a statement needs 4 beats or more to be read, a single word 2.",
+    "Replace every TODO, then: node render/lint-spec.mjs spec.json."
+  ],
+  "thesis": "TODO: one concrete sentence",
+  "hook": "TODO: the question the first 2 seconds ask",
+  "format": { "W": 1080, "H": 1920, "FPS": 30 },
+  "voice": null,
+  "style": { "themes": ["paper", "blueprint"], "display": "Oswald", "mono": "IBM Plex Mono", "statementSize": 94 },
+  "music": { "file": "TODO: track.mp3", "sync": { "bar": "lift", "on": "drop" } },
+  "hud": { "kind": "none" },
+  "shots": [
+    {
+      "id": "hook",
+      "beats": 5,
+      "claim": "typographic",
+      "energy": 0.3,
+      "say": { "text": "TODO: the hook|*PAYOFF*", "start": 0, "payoff": { "$beat": 2 } },
+      "picture": {
+        "block": "type",
+        "lines": [
+          { "text": "TODO", "size": 200, "at": { "$beat": 0 } },
+          { "text": "TODO", "size": 200, "at": { "$beat": 1 } },
+          { "text": "TODO", "size": 200, "tone": "accent", "at": { "$beat": 2 } }
+        ]
+      },
+      "note": "One word per beat from the first frame: the viewer hears the rule before reading it."
+    },
+    {
+      "id": "rule",
+      "beats": 5,
+      "claim": "part",
+      "energy": 0.4,
+      "in": "cut",
+      "theme": "blueprint",
+      "say": { "text": "TODO: the idea|*PAYOFF*", "start": 0, "payoff": { "$beat": 1 } },
+      "picture": {
+        "block": "units",
+        "n": 16,
+        "perRow": 4,
+        "icon": "square",
+        "counts": false,
+        "dur": 1.2,
+        "groups": [
+          { "n": 4, "tone": "ink", "at": { "$beat": 0 } },
+          { "n": 4, "tone": "ink", "at": { "$beat": 1 } },
+          { "n": 4, "tone": "ink", "at": { "$beat": 2 } },
+          { "n": 4, "tone": "accent", "at": { "$beat": 3 } }
+        ]
+      },
+      "note": "The picture builds on the beats, one step each."
+    },
+    {
+      "id": "short-1",
+      "beats": 2,
+      "claim": "typographic",
+      "energy": 0.6,
+      "in": "cut",
+      "theme": "paper",
+      "picture": {
+        "block": "type",
+        "align": "center",
+        "lines": [{ "text": "TODO", "size": 260, "tone": "accent", "at": { "$beat": 0 } }]
+      },
+      "note": "One word. The shots halve."
+    },
+    {
+      "id": "short-2",
+      "beats": 2,
+      "claim": "typographic",
+      "energy": 0.7,
+      "in": "cut",
+      "theme": "blueprint",
+      "picture": {
+        "block": "type",
+        "align": "center",
+        "lines": [{ "text": "TODO", "size": 260, "tone": "accent", "at": { "$beat": 0 } }]
+      },
+      "note": "One word."
+    },
+    {
+      "id": "hold",
+      "beats": 2,
+      "claim": "typographic",
+      "energy": 0.2,
+      "in": "cut",
+      "theme": "paper",
+      "picture": {
+        "block": "type",
+        "align": "center",
+        "lines": [{ "text": "TODO", "size": 260, "tone": "accent", "at": { "$beat": 0 } }]
+      },
+      "note": "The breath before the lift."
+    },
+    {
+      "id": "drop",
+      "beats": 8,
+      "claim": "identity",
+      "energy": 0.95,
+      "in": "flash",
+      "theme": "blueprint",
+      "say": { "text": "TODO: the reveal|*PAYOFF*", "start": 0, "payoff": { "$beat": 2 } },
+      "picture": {
+        "block": "card",
+        "layers": [
+          {
+            "kind": "plain",
+            "title": "TODO",
+            "heading": "TODO",
+            "lines": 5,
+            "rot": -0.03,
+            "stamps": [{ "text": "TODO", "at": { "$beat": 2 }, "tone": "accent", "rot": -0.12, "size": 110 }]
+          }
+        ]
+      },
+      "note": "The strongest picture of the film, on the lift of the track."
+    },
+    {
+      "id": "end",
+      "beats": 8,
+      "claim": "typographic",
+      "energy": 0.5,
+      "in": "cut",
+      "theme": "paper",
+      "say": { "text": "TODO: callback|*PAYOFF*", "start": 0, "payoff": { "$beat": 3 } },
+      "picture": {
+        "block": "type",
+        "lines": [
+          { "text": "TODO", "size": 200, "at": { "$beat": 0 } },
+          { "text": "TODO", "size": 200, "at": { "$beat": 1 } },
+          { "text": "TODO", "size": 200, "tone": "accent", "at": { "$beat": 4 } }
+        ]
+      },
+      "note": "The first picture again, with the answer in it."
+    }
+  ],
+  "facts": [],
+  "post": {
+    "title": "TODO: post title (a promise, not a label)",
+    "description": "TODO: one or two sentences",
+    "tags": ["TODO"],
+    "cover": { "shot": "drop", "at": 2 }
+  }
+}

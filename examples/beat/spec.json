@@ -1,0 +1,79 @@
+{
+  "id": "beat",
+  "title": "Cut here",
+  "lang": "en",
+  "genre": "beat-cut",
+  "thesis": "A film that takes its cuts from the beats of a track stays with the music even when the music speeds up.",
+  "hook": "Can a track cut the film?",
+  "format": { "W": 1080, "H": 1920, "FPS": 30 },
+  "voice": null,
+  "style": { "pack": "constructivist", "themes": ["paper", "blueprint"], "statementSize": 94 },
+  "music": { "file": "track.mp3", "sync": { "bar": "lift", "on": "drop" } },
+  "hud": { "kind": "rail", "key": "bpm", "span": [104, 128], "marks": [108, 124.6] },
+  "shots": [
+    {
+      "id": "hook", "beats": 5, "claim": "typographic", "energy": 0.3, "chapter": "beats a minute", "set": { "bpm": 108 },
+      "say": { "text": "THE TRACK|*CUTS THIS.*", "start": 0, "payoff": { "$beat": 3 } },
+      "picture": { "block": "type", "lines": [
+        { "text": "KICK", "size": 205, "at": { "$beat": 0 } }, { "text": "KICK", "size": 205, "at": { "$beat": 1 } },
+        { "text": "CUT", "size": 205, "tone": "accent", "at": { "$beat": 2 } }
+      ] }
+    },
+    {
+      "id": "count", "beats": 5, "claim": "part", "energy": 0.4, "in": "cut", "theme": "blueprint", "set": { "bpm": { "to": 112, "dur": 2 } },
+      "say": { "text": "ONE BEAT,|*ONE ROW.*", "start": 0, "payoff": { "$beat": 1 } },
+      "picture": { "block": "units", "dur": 1.2, "n": 16, "perRow": 4, "icon": "square", "counts": false, "groups": [
+        { "n": 4, "tone": "ink", "at": { "$beat": 0 } }, { "n": 4, "tone": "ink", "at": { "$beat": 1 } },
+        { "n": 4, "tone": "ink", "at": { "$beat": 2 } }, { "n": 4, "tone": "accent", "at": { "$beat": 3 } }
+      ] }
+    },
+    {
+      "id": "faster", "beats": 2, "claim": "typographic", "energy": 0.5, "in": "cut", "theme": "paper", "set": { "bpm": { "to": 118, "dur": 1 } },
+      "picture": { "block": "type", "align": "center", "lines": [{ "text": "FASTER", "size": 260, "tone": "accent" }] }
+    },
+    {
+      "id": "shorter", "beats": 2, "claim": "typographic", "energy": 0.6, "in": "cut", "theme": "blueprint", "set": { "bpm": { "to": 121, "dur": 1 } },
+      "picture": { "block": "type", "align": "center", "lines": [{ "text": "SHORTER", "size": 260, "tone": "ink" }] }
+    },
+    {
+      "id": "wait", "beats": 2, "claim": "typographic", "energy": 0.2, "in": "cut", "theme": "paper", "set": { "bpm": { "to": 124.6, "dur": 0.9 } },
+      "picture": { "block": "type", "align": "center", "lines": [{ "text": "WAIT", "size": 320, "tone": "ink" }] }
+    },
+    {
+      "id": "drop", "beats": 8, "claim": "identity", "energy": 0.95, "in": "flash", "theme": "blueprint",
+      "say": { "text": "CUTS LAND|*ON THE BEAT.*", "start": 0, "payoff": { "$beat": 2 } },
+      "picture": { "block": "card", "layers": [
+        { "kind": "plain", "title": "TRACK.MP3", "heading": "MUSIC", "lines": 5, "rot": -0.03,
+          "stamps": [
+            { "text": "ON THE BEAT", "at": { "$beat": 2 }, "tone": "accent", "rot": -0.12, "size": 100, "pos": [-0.02, 0.06] },
+            { "text": "EVERY TIME", "at": { "$bar": 1 }, "tone": "ok", "rot": 0.06, "size": 100, "pos": [0.06, 0.33] }
+          ] }
+      ] }
+    },
+    {
+      "id": "proof", "beats": 8, "claim": "comparison", "energy": 0.9, "in": "cut", "theme": "paper", "facts": ["f1"],
+      "say": { "text": "THE TEMPO|*CLIMBS.*", "start": 0, "payoff": { "$beat": 2 }, "caption": "beats per minute" },
+      "picture": { "block": "bars", "unit": "BPM", "order": "given", "dur": 2, "items": [
+        { "label": "FIRST BAR", "value": 108, "ref": true, "at": { "$beat": 0 } },
+        { "label": "THE DROP", "value": 124.6, "accent": true, "at": { "$bar": 1 } }
+      ] }
+    },
+    {
+      "id": "end", "beats": 8, "claim": "typographic", "energy": 0.6, "in": "cut", "theme": "blueprint",
+      "say": { "text": "YOUR TRACK.|*YOUR CUT.*", "start": 0, "payoff": { "$beat": 3 } },
+      "picture": { "block": "type", "lines": [
+        { "text": "KICK", "size": 205, "at": { "$beat": 0 } }, { "text": "KICK", "size": 205, "at": { "$beat": 1 } },
+        { "text": "CUT", "size": 205, "tone": "accent", "at": { "$bar": 1 } }
+      ] }
+    }
+  ],
+  "facts": [
+    { "id": "f1", "text": "The track of this example starts at 108 beats a minute and reaches 124.6 at the drop (its tempo map is in the script that writes it).", "source": "https://github.com/kiselas/every-frame-is-code/blob/main/examples/beat/track.mjs" }
+  ],
+  "post": {
+    "title": "The track cuts the film",
+    "description": "Every cut and every mark is taken from the beats of the track, which speeds up from 108 to 124.6 BPM.",
+    "tags": ["motiondesign", "creativecoding", "beatsync"],
+    "cover": { "shot": "drop", "at": 3 }
+  }
+}

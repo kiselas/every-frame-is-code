@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { lintSpec, loadBlocksMeta } from './spec-lib.mjs';
 import { loadPacks } from './styles.mjs';
+import { attachGrid } from './beat-sync.mjs';
 import { createRequire } from 'node:module';
 const Styles = createRequire(import.meta.url)('../runtime/styles.js');
 
@@ -38,7 +39,15 @@ if (spec && spec.voice) {
 // a spec that names a style pack is checked as it will be drawn: in the pack's fonts and sizes
 const packs = loadPacks(path.join(specDir, 'styles'));
 if (spec && spec.style && spec.style.pack && packs[spec.style.pack]) spec = Styles.apply(spec, packs[spec.style.pack]);
+// a film that follows a track is checked on the beats of that track (kept in <spec folder>/out/beats.json)
+let gridError = null;
+if (spec && spec.music && spec.music.sync && !spec.music.grid && Array.isArray(spec.shots) && spec.music.file && (!spec.voice || voice)) {
+  const take = path.resolve(specDir, spec.music.file);
+  if (fs.existsSync(take)) { try { await attachGrid(spec, voice, { take, cacheDir: path.join(specDir, 'out') }); } catch (e) { gridError = e.message; } }
+  else if (!spec.music.file.includes('TODO')) gridError = `music.file ${spec.music.file} does not exist`;
+}
 const result = lintSpec(spec, { voice, blocks: loadBlocksMeta(), voiceText, packs });
+if (gridError && !result.errors.some(f => f.rule === 'music-sync')) result.errors.push({ rule: 'music-sync', message: gridError, fix: 'see 41-beat-sync.md; node render/beatmap.mjs track --bars shows the bars' });
 if (asJson) console.log(JSON.stringify(result, null, 2));
 else {
   const line = (sev, f) => {

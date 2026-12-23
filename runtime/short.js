@@ -46,12 +46,12 @@ function create(spec, voice) {
     const first = sh.words ? T.words[sh.words[0]].start - sh.start : 0.1;
     const start = say.start !== undefined ? loc(say.start) : first;
     const parsed = Film.parseSay(say.text);
-    let per = say.per ?? .35;
+    let per = say.per ?? .35, gap;
     if (say.payoff !== undefined) {
       let iP = -1; for (const ln of parsed.lines) for (const w of ln) if (iP < 0 && w.run === 0) iP = w.i;
-      if (iP >= 0) per = clamp((loc(say.payoff) - start) / beat / (iP + 1), .1, .7);          // payoff beat = start + (iP + 1) * per, with gap = per
+      if (iP >= 0) ({ per, gap } = Timing.pace(start, loc(say.payoff), iP, beat, !!T.grid));     // payoff beat = start + iP * per + gap; without a gap, gap = per
     }
-    const o = { text: say.text, weight: 700, size, captionSize: Math.round(fmt.W * .022), start: start / beat, per, ...(say.at ? { at: say.at } : {}), ...(say.accentScale !== undefined ? { accentScale: say.accentScale } : {}) };
+    const o = { text: say.text, weight: 700, size, captionSize: Math.round(fmt.W * .022), start: start / beat, per, ...(gap !== undefined ? { gap } : {}), ...(say.at ? { at: say.at } : {}), ...(say.accentScale !== undefined ? { accentScale: say.accentScale } : {}) };
     if (say.caption) { o.caption = say.caption; if (say.captionAt !== undefined) o.captionAt = loc(say.captionAt) / beat; }
     if (say.out !== undefined) o.out = loc(say.out) / beat;
     return o;

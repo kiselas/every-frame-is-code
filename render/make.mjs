@@ -19,6 +19,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { ENGINES, loadEnv, pickEngine } from './voice-engines.mjs';
+import * as sync from './beat-sync.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '..'), runtime = path.join(root, 'runtime');
 loadEnv();                                                       // VOICE_ENGINE and the keys of the voices
@@ -54,6 +55,24 @@ function loadPacks(dir) {
     for (const f of fs.readdirSync(d).filter(f => f.endsWith('.json')).sort()) { const p = JSON.parse(fs.readFileSync(path.join(d, f), 'utf8')); packs[p.id || f.slice(0, -5)] = p; }
   }
   return packs;
+}
+
+// The track of a spec: music.file, or music.ace, which ACE-Step writes once (the same prompt and seed give the same audio). null: a reason was printed
+async function trackOf(spec, dir, out, filmSeconds) {
+  if (spec.music.file) { const f = path.resolve(dir, spec.music.file); if (exists(f)) return f; console.error(`music.file ${f} does not exist`); return null; }
+  const ace = spec.music.ace, askSeconds = ace.duration || Math.ceil(filmSeconds) + 3, mdir = path.join(out, 'music');
+  const id = 'ace-' + crypto.createHash('sha1').update(JSON.stringify([ace.caption, ace.bpm, ace.keyscale || '', ace.seed || 1, askSeconds])).digest('hex').slice(0, 8);
+  const take = path.join(mdir, `${id}-${ace.bpm}bpm-s${ace.seed || 1}.wav`);
+  if (exists(take)) return take;
+  const root = process.env.ACESTEP_DIR || path.join(here, '..', 'local', 'ACE-Step-1.5');
+  if (!exists(root)) { console.error(`music.ace: ACE-Step is not installed at ${root} (see 36-electronic-music.md), or give music.file`); return null; }
+  fs.mkdirSync(mdir, { recursive: true });
+  const jobs = path.join(mdir, id + '.jobs.json');
+  fs.writeFileSync(jobs, JSON.stringify([{ name: id, caption: ace.caption, bpm: ace.bpm, keyscale: ace.keyscale || '', duration: askSeconds, seeds: [ace.seed || 1] }]));
+  console.log(`  music    writing ${askSeconds} s with ACE-Step (a cold start takes 1-3 minutes)...`);
+  const code = await sh('uv', ['run', '--project', root, 'python', path.join(here, 'ace-gen.py'), '--out', mdir, '--name', id, '--jobs', jobs], { cwd: path.join(here, '..') });
+  if (code || !exists(take)) { console.error('ACE-Step failed'); return null; }
+  return take;
 }
 
 async function make(specFile) {
@@ -92,12 +111,26 @@ async function make(specFile) {
 
   const heard = speaks ? voice : null;                            // a voice that sounds: engine "none" gives subtitles over silence, and nothing has to make room for it
 
+  // ---- a film that follows its track (music.sync, 41-beat-sync.md): the beats of the track come before the timing
+  let track = null;
+  if (spec.music && spec.music.sync && (spec.music.file || spec.music.ace)) {
+    t0 = Date.now();
+    if (!spec.music.file && !spec.music.ace.duration) { console.error('music.sync with music.ace: give ace.duration (the track is written before the film has a length)'); return 1; }
+    track = await trackOf(spec, dir, out, 0); if (!track) return 2;
+    try {
+      const { map, cached, grid } = await sync.attachGrid(spec, voice, { take: track, cacheDir: out }), bpms = map.bars.map(b => b.bpm), lo = Math.min(...bpms), hi = Math.max(...bpms);
+      console.log(`  beats    ${path.basename(track)}: ${map.beats.length} beats, ${hi - lo < 2 ? grid.bpm : `${lo.toFixed(0)}-${hi.toFixed(0)}`} bpm${map.lift === null ? '' : `, lifts at bar ${map.lift}`}; the film starts at ${grid.start.toFixed(2)} s of it${cached ? '  (analysis cached)' : ''}`);
+    } catch (e) { console.error(`music.sync: ${e.message}`); return 1; }
+    step('beats', t0);
+  }
+
   // ---- timing and lint
   t0 = Date.now();
   let T;
   try { T = Timing.resolve(spec, voice); } catch (e) { console.error(`timing: ${e.message}`); return 1; }
   fs.writeFileSync(path.join(out, 'spec.resolved.json'), JSON.stringify({ spec, timing: { duration: T.duration, bpm: T.bpm, shots: T.shots.map(s => ({ id: s.id, start: +s.start.toFixed(3), end: +s.end.toFixed(3), phrases: s.phrases, words: s.words })) } }, null, 1));
   console.log(`  timing   ${T.shots.length} shots, ${T.duration.toFixed(1)} s`);
+  if (T.grid) console.log(`  sync     ${sync.syncLine(sync.syncReport(spec, T))}`);
   if (!noLint) {
     const lintLib = path.join(here, 'spec-lib.mjs');
     if (exists(lintLib)) {
@@ -114,25 +147,11 @@ async function make(specFile) {
   const mf = spec.music && (spec.music.file || spec.music.ace);
   if (mf) {
     t0 = Date.now();
-    let take = spec.music.file ? path.resolve(dir, spec.music.file) : null;
-    if (!take) {                                                  // music.ace: a track written by ACE-Step for this film, once (the same prompt and seed give the same audio)
-      const ace = spec.music.ace, askSeconds = ace.duration || Math.ceil(T.duration) + 3, mdir = path.join(out, 'music');
-      const id = 'ace-' + crypto.createHash('sha1').update(JSON.stringify([ace.caption, ace.bpm, ace.keyscale || '', ace.seed || 1, askSeconds])).digest('hex').slice(0, 8);
-      take = path.join(mdir, `${id}-${ace.bpm}bpm-s${ace.seed || 1}.wav`);
-      if (!exists(take)) {
-        const root = process.env.ACESTEP_DIR || path.join(here, '..', 'local', 'ACE-Step-1.5');
-        if (!exists(root)) { console.error(`music.ace: ACE-Step is not installed at ${root} (see 36-electronic-music.md), or give music.file`); return 2; }
-        fs.mkdirSync(mdir, { recursive: true });
-        const jobs = path.join(mdir, id + '.jobs.json');
-        fs.writeFileSync(jobs, JSON.stringify([{ name: id, caption: ace.caption, bpm: ace.bpm, keyscale: ace.keyscale || '', duration: askSeconds, seeds: [ace.seed || 1] }]));
-        console.log(`  music    writing ${askSeconds} s with ACE-Step (a cold start takes 1-3 minutes)...`);
-        const code = await sh('uv', ['run', '--project', root, 'python', path.join(here, 'ace-gen.py'), '--out', mdir, '--name', id, '--jobs', jobs], { cwd: path.join(here, '..') });
-        if (code || !exists(take)) { console.error('ACE-Step failed'); return 2; }
-      }
-    }
-    if (!exists(take)) { console.error(`music.file ${take} does not exist`); return 2; }
+    const take = track || await trackOf(spec, dir, out, T.duration);
+    if (!take) return 2;
     const { fitMusic } = await import(pathToFileURL(path.join(here, 'music-fit.mjs')).href);
-    const mu = spec.music;
+    // a silent film that follows its track begins on a downbeat and ends on a beat: a long fade would swallow both
+    const mu = T.grid ? { ...(voice ? {} : { fadeIn: .01, fadeOut: .8 }), ...spec.music, start: spec.music.grid.start } : spec.music;
     musicWav = path.join(out, 'music.wav');
     const mkey = sha(take, ...(heard ? [path.join(out, 'voice.words.json')] : [])) + '|' + JSON.stringify([T.duration.toFixed(3), mu.under, mu.duck, mu.start, mu.fadeIn, mu.fadeOut, mu.gainDb]);
     if (!force && exists(musicWav) && state[musicWav] === mkey) console.log('  music    unchanged');
@@ -241,8 +260,23 @@ else {
     step('render', t0);
   }
 
+  // ---- the beat, measured on the finished video: its sound is tracked again and its picture searched for the cuts
+  let qaCode = 0, offBeat = 0;
+  if (T.grid && !shot && !noQa) {
+    t0 = Date.now();
+    const m = await sync.measureSync(mp4, { spec, T, audio: heard ? musicWav : null });
+    if (!m) console.log('  measured the beat could not be tracked in the finished video');
+    else {
+      const free = c => voice && spec.shots.find(s => s.id === c.shot).phrases, tol = 2 * m.frame, on = m.cuts.filter(c => Math.abs(c.ms) <= tol), bad = m.cuts.filter(c => Math.abs(c.ms) > tol && !free(c));
+      console.log(`  measured ${path.basename(mp4)}: ${on.length} of ${m.cuts.length} cuts are on a beat of its sound (within ${on.reduce((a, c) => Math.max(a, Math.abs(c.ms)), 0)} ms)`);
+      for (const c of bad) console.log(`  warn  ${c.shot}: the cut is at ${c.seen.toFixed(2)} s, the nearest beat at ${c.sound.toFixed(2)} s (${c.ms} ms)`);
+      fs.writeFileSync(path.join(out, 'beat-check.json'), JSON.stringify(m.cuts.map(c => ({ ...c, seen: +c.seen.toFixed(3), sound: +c.sound.toFixed(3), t: +c.t.toFixed(3) })), null, 1));
+      if (bad.length > (strict ? 0 : m.cuts.length / 5)) offBeat = 1;
+    }
+    step('measured', t0);
+  }
+
   // ---- review
-  let qaCode = 0;
   if (!noQa && !shot) {
     t0 = Date.now();
     const qa = path.join(here, 'qa.mjs');
@@ -263,7 +297,8 @@ else {
     else console.log('  post     skipped (render/post.mjs not found)');
   }
   console.log(`  done in ${((Date.now() - t00) / 1000).toFixed(0)} s: ${mp4}${qaCode ? '   (the review has findings: ' + path.join(out, 'qa', 'report.md') + ')' : ''}`);
-  return qaCode ? 1 : 0;
+  if (offBeat) console.log('  the cuts miss the beat of the finished video: see beat-check.json and 41-beat-sync.md');
+  return qaCode || offBeat ? 1 : 0;
 }
 
 let worst = 0;

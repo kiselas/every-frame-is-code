@@ -28,14 +28,14 @@ const BLOCKS = [
   { name: 'counter', claim: 'magnitude', params: P('value from unit format log ref label', ['value']) },
   { name: 'rail', claim: 'change, location in time', params: P('span marks spans cursor title', ['span']) },
   { name: 'tree', claim: 'structure', params: P('root levels names countLabel grow', ['root', 'levels']) },
-  { name: 'units', claim: 'part of a whole, magnitude', params: P('n perRow icon groups unit', ['n']) },
+  { name: 'units', claim: 'part of a whole, magnitude', params: P('n perRow icon groups unit counts', ['n']) },
   { name: 'split', claim: 'comparison', params: P('left right dead deadAt divider', ['left', 'right']) },
   { name: 'flow', claim: 'mechanism', params: P('nodes edges token counters', ['nodes', 'edges']) },
   { name: 'columns', claim: 'identity', params: P('cols rows base digits scroll glitch label') },
   { name: 'map', claim: 'location', params: P('from to km ref curve', ['from', 'to']) },
   { name: 'card', claim: 'identity', params: P('layers', ['layers']) },
   { name: 'plate', claim: 'identity', params: P('title sub years facts', ['title']) },
-  { name: 'type', claim: 'typographic', params: P('lines', ['lines']) },
+  { name: 'type', claim: 'typographic', params: P('lines align', ['lines']) },
 ];
 
 const lint = (spec, o = {}) => lintSpec(spec, { voice: VOICE, ...o });
@@ -273,10 +273,10 @@ const fakeVoice = spec => {
 const only = (list, rule) => list.filter(f => f.rule !== rule);
 const todoOnly = r => assert.deepEqual(only(r.errors, 'todo').map(f => `${f.rule}${f.shot ? '@' + f.shot : ''}: ${f.message}`), []);
 
-// the genres whose films are made without a voice: a loop, and a sketch (its lines are read in speech bubbles)
-const SILENT_GENRES = ['loop', 'sketch'];
+// the genres whose films are made without a voice: a loop, a sketch (its lines are read in speech bubbles), a film cut to a track
+const SILENT_GENRES = ['loop', 'sketch', 'beat-cut'];
 test('every genre has a template and (unless silent) a voice skeleton', () => {
-  assert.ok(GENRES.length >= 13);
+  assert.ok(GENRES.length >= 14);
   assert.equal(new Set(GENRES.map(g => g.name)).size, GENRES.length, 'no genre is listed twice');
   for (const g of GENRES) {
     const f = path.join(GENRE_DIR, g.name + '.json');

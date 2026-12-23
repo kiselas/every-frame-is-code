@@ -10,6 +10,7 @@ import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { ENGINES } from './voice-engines.mjs';
+import { parseSync, syncReport } from './beat-sync.mjs';
 
 const require = createRequire(import.meta.url);
 const Styles = require('../runtime/styles.js');
@@ -34,6 +35,7 @@ export const GENRES = [
   { name: 'statement', promise: 'Read this', length: [10, 25], words: [20, 50], shots: [3, 6] },
   { name: 'teaser', promise: 'There is a longer thing', length: [10, 20], words: [15, 30], shots: [4, 6] },
   { name: 'teardown', promise: 'See what is inside X', length: [20, 45], words: [16, 60], shots: [3, 6] },
+  { name: 'beat-cut', promise: 'Feel this', length: [12, 30], words: [5, 40], shots: [6, 14] },
   { name: 'loop', promise: 'Watch this turn', length: [5, 15], words: [0, 6], shots: [1, 3] },
   { name: 'sketch', promise: 'Two characters, one joke', length: [15, 30], words: [4, 65], shots: [4, 6] },
 ];
@@ -108,9 +110,9 @@ export function loadBlocksMeta() {
 // ---------------------------------------------------------------- anchors
 function anchorSyntax(a) {
   const keys = Object.keys(a).filter(k => k[0] === '$');
-  if (keys.length !== 1) return 'an anchor has exactly one of $word, $phrase, $beat, $shot';
-  const k = keys[0], allowed = { $word: ['$word', 'n', 'off'], $phrase: ['$phrase', 'at', 'off'], $beat: ['$beat', 'off'], $shot: ['$shot', 'off'] }[k];
-  if (!allowed) return `unknown anchor "${k}" (use $word, $phrase, $beat, $shot)`;
+  if (keys.length !== 1) return 'an anchor has exactly one of $word, $phrase, $beat, $bar, $hit, $shot';
+  const k = keys[0], allowed = { $word: ['$word', 'n', 'off'], $phrase: ['$phrase', 'at', 'off'], $beat: ['$beat', 'off'], $bar: ['$bar', 'off'], $hit: ['$hit', 'off'], $shot: ['$shot', 'off'] }[k];
+  if (!allowed) return `unknown anchor "${k}" (use $word, $phrase, $beat, $bar, $hit, $shot)`;
   const extra = Object.keys(a).filter(x => !allowed.includes(x));
   if (extra.length) return `${k} anchor: unexpected key "${extra[0]}" (allowed: ${allowed.slice(1).join(', ')})`;
   if (a.off !== undefined && !isNum(a.off)) return `${k} anchor: "off" must be a number of seconds`;
@@ -119,6 +121,8 @@ function anchorSyntax(a) {
   if (k === '$phrase' && !(Number.isInteger(a.$phrase) && a.$phrase >= 0)) return '$phrase needs a phrase index (an integer >= 0)';
   if (k === '$phrase' && a.at !== undefined && !(a.at === 'start' || a.at === 'end' || isNum(a.at))) return '$phrase anchor: "at" is "start", "end" or seconds';
   if (k === '$beat' && !isNum(a.$beat)) return '$beat needs a beat number';
+  if (k === '$bar' && !(Number.isInteger(a.$bar) && a.$bar >= 0)) return '$bar needs a bar number (an integer >= 0: 0 is the first downbeat of the shot)';
+  if (k === '$hit' && !(Number.isInteger(a.$hit) && a.$hit >= 1)) return '$hit needs a rank (an integer >= 1: 1 is the strongest hit in the shot)';
   if (k === '$shot' && !(a.$shot === 'start' || a.$shot === 'end')) return '$shot is "start" or "end"';
   return null;
 }
@@ -243,6 +247,7 @@ export function lintSpec(spec, { voice = null, blocks = null, voiceText = null, 
         if (bad) { err('anchor-syntax', id, `${p}: ${bad}`, 'see "Anchors" in 37-short-factory.md'); continue; }
         if (hasTodo(a.$word)) continue;                                       // a placeholder: the TODO finding covers it
         if (!voiced && ('$word' in a || '$phrase' in a)) { err('anchor', id, `${p}: ${('$word' in a) ? '$word "' + a.$word + '"' : '$phrase'} in a silent film (no voice to anchor on)`, 'use seconds, $beat or $shot'); continue; }
+        if ('$hit' in a && isObj(spec.music) && spec.music.sync && !spec.music.grid) continue;      // the track was not analysed: beat-sync says so
         if (!T) { if (voiced && ('$word' in a || '$phrase' in a)) missedVoice = true; continue; }
         let t; try { t = T.anchor(i, a); } catch (e) { err('anchor', id, `${p}: ${e.message}`, '$word must be a word the voice says (case, punctuation, e/yo ignored); write numbers as in voice.txt, or anchor on a neighbouring word'); continue; }
         const key = p.split('.').pop();
@@ -251,6 +256,21 @@ export function lintSpec(spec, { voice = null, blocks = null, voiceText = null, 
     }
   });
   if (missedVoice) note('anchor', null, 'the $word and $phrase anchors were not resolved (no voice timings)', 'lint again with the voice');
+
+  // ---- the track the film follows (41-beat-sync.md): the form of music.sync, then every cut and accent against its beat
+  if (isObj(spec.music) && spec.music.sync) {
+    const mu = spec.music; let ok = true;
+    try { parseSync(mu.sync); } catch (e) { ok = false; err('music-sync', null, e.message, '"music": { "file": "track.mp3", "sync": "beats" }'); }
+    if (!mu.file && !mu.ace) { ok = false; err('music-sync', null, '"sync" without a track: the generated score already plays on the spec\'s tempo', 'give music.file, or remove "sync"'); }
+    if (mu.start !== undefined) { ok = false; err('music-sync', null, 'music.start and music.sync both say where the track begins', 'remove "start" and give the bar: "sync": { "bar": 8 }'); }
+    const r = ok && T && syncReport(spec, T);
+    if (r) {
+      const late = c => `${Math.abs(c.ms)} ms ${c.ms > 0 ? 'after' : 'before'} its beat`, tol = 1.5 * r.frame;
+      if (T.duration > T.grid.end + .05) err('beat-sync', null, `the film runs ${round(T.duration, 1)} s, the track has ${round(T.grid.end, 1)} s from where the film starts in it`, 'start at an earlier bar (sync.bar), shorten the film, or take a longer track');
+      for (const c of r.cuts) if (Math.abs(c.ms) > tol) (c.spoken ? note : warn)('beat-sync', c.shot, `the cut at ${round(c.t)} s is ${late(c)}${c.spoken ? ': the pause between the phrases holds no beat' : ''}`, c.spoken ? 'the words decide this cut; a longer pause (voice.gap) gives the beat room' : 'give the shots "beats"');
+      for (const a of r.accents) if (Math.abs(a.ms) > tol) warn('beat-sync', a.shot, `${a.what} at ${round(a.t)} s is ${late(a)}`, 'anchor it with $beat, $bar or $hit and no "off"; a payoff needs its statement to start earlier');
+    } else if (ok && !mu.grid) note('beat-sync', null, 'the track was not analysed: the timing below is on the spec\'s "tempo", not on the beats of the track', 'node render/lint-spec.mjs spec.json analyses music.file when it is there');
+  }
 
   // ---- the style pack: it exists, and its fonts have the letters of the film's language
   const packId = isObj(spec.style) ? spec.style.pack : null;
@@ -442,6 +462,16 @@ export function lintSpec(spec, { voice = null, blocks = null, voiceText = null, 
           if (ats.length && isNum(open) && open >= 0 && ats[0] < open + (b.dur ?? 1.8) - 0.3) warn('teardown-calls', where(i), `teardown: the first part is named at ${round(ats[0])} s, before the object is open (${round(open + (b.dur ?? 1.8))} s)`, 'open it earlier, or name the first part later');
           for (let k = 1; k < ats.length; k++) if (ats[k] - ats[k - 1] < 1.2) { warn('teardown-calls', where(i), `teardown: two parts are named ${round(ats[k] - ats[k - 1])} s apart (at least 1.2 s to find and read one)`, 'spread the calls, or name fewer parts'); break; }
         }
+        break;
+      }
+      case 'beat-cut': {
+        if (!(isObj(spec.music) && (spec.music.file || spec.music.ace) && spec.music.sync)) err('genre-card', null, 'beat-cut: the film does not follow a track', '"music": { "file": "track.mp3", "sync": "beats" }');
+        if (voiced) warn('genre-card', null, 'beat-cut: the film has a voice (the music is the narrator here)', '"voice": null, or another genre with "sync": the words then decide the cuts');
+        all.forEach((s, i) => {
+          for (const st of statementsOf(s)) if (st.kind === 'say' && wordsOf(st.text).length > 5) warn('genre-card', where(i), `beat-cut: the statement has ${wordsOf(st.text).length} words (at most 5: the shot is short)`, 'shorten it');
+          if (!voiced && s.beats > 12) warn('genre-card', where(i), `beat-cut: the shot holds for ${s.beats} beats (at most 12)`, 'cut it: the viewer waits for the next beat to mean something');
+        });
+        if (!voiced && n > 3 && new Set(all.map(s => s.beats ?? s.dur)).size === 1) warn('genre-card', null, 'beat-cut: every shot has the same length (a metronome, not an edit)', 'halve the shots toward the lift, and let the last one rest');
         break;
       }
       case 'loop':
