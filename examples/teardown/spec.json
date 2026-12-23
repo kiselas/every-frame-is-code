@@ -1,0 +1,348 @@
+{
+  "id": "teardown",
+  "title": "What is inside a flashlight",
+  "lang": "en",
+  "genre": "teardown",
+  "thesis": "A flashlight is eight parts on one line: the top half shapes the light, the bottom half feeds it.",
+  "hook": "What is inside a flashlight?",
+  "format": { "W": 1080, "H": 1920, "FPS": 30 },
+  "tempo": 120,
+  "voice": null,
+  "style": { "pack": "archive", "themes": ["paper", "blueprint"], "statementSize": 94 },
+  "music": { "seed": 7, "key": "D minor", "style": "chill", "gain": 0.5 },
+  "hud": { "kind": "none" },
+  "shots": [
+    {
+      "id": "hook",
+      "beats": 6,
+      "claim": "identity",
+      "energy": 0.3,
+      "say": { "text": "WHAT IS INSIDE|*A FLASHLIGHT?*", "start": 0.1, "payoff": { "$beat": 2 } },
+      "picture": {
+        "block": "teardown",
+        "area": [80, 540, 880, 950],
+        "open": false,
+        "parts": [
+          {
+            "id": "lens",
+            "shape": "lens",
+            "d": 40,
+            "h": 5,
+            "inside": "head",
+            "name": "LENS",
+            "job": "covers the front"
+          },
+          {
+            "id": "mirror",
+            "shape": "cone",
+            "d": 40,
+            "d2": 15,
+            "h": 18,
+            "inside": "head",
+            "name": "REFLECTOR",
+            "job": "turns the light into a beam"
+          },
+          {
+            "id": "led",
+            "shape": "cap",
+            "d": 15,
+            "h": 7,
+            "round": 0.9,
+            "inside": "head",
+            "name": "LED",
+            "job": "makes the light"
+          },
+          {
+            "id": "head",
+            "shape": "cone",
+            "d": 50,
+            "d2": 38,
+            "h": 31,
+            "bore": 0.88,
+            "tone": "muted",
+            "grip": true,
+            "name": "HEAD",
+            "job": "holds the front together"
+          },
+          {
+            "id": "body",
+            "shape": "tube",
+            "d": 36,
+            "h": 52,
+            "button": true,
+            "name": "BODY",
+            "job": "your grip, and the switch"
+          },
+          {
+            "id": "cell",
+            "shape": "cell",
+            "d": 27,
+            "h": 37,
+            "inside": "body",
+            "name": "BATTERY",
+            "job": "stores the energy"
+          },
+          {
+            "id": "spring",
+            "shape": "spring",
+            "d": 24,
+            "h": 14,
+            "coils": 4,
+            "inside": "body",
+            "name": "SPRING",
+            "job": "presses the battery to the contact"
+          },
+          {
+            "id": "cap",
+            "shape": "cap",
+            "d": 38,
+            "h": 13,
+            "flip": true,
+            "grip": true,
+            "name": "TAIL CAP",
+            "job": "opens for a new battery"
+          }
+        ]
+      }
+    },
+    {
+      "id": "apart",
+      "beats": 36,
+      "claim": "structure",
+      "energy": 0.6,
+      "in": "cut",
+      "say": [
+        { "text": "EVERY PART SITS|*ON ONE LINE.*", "start": 0.1, "payoff": { "$beat": 3 }, "out": { "$beat": 5 } },
+        {
+          "text": "THE TOP HALF|*SHAPES LIGHT.*",
+          "start": { "$beat": 6 },
+          "payoff": { "$beat": 8 },
+          "out": { "$beat": 19 }
+        },
+        { "text": "THE BOTTOM HALF|*FEEDS IT.*", "start": { "$beat": 20 }, "payoff": { "$beat": 22 } }
+      ],
+      "picture": {
+        "block": "teardown",
+        "area": [80, 540, 880, 950],
+        "open": { "$beat": 1 },
+        "dur": 2,
+        "calls": [
+          { "part": "led", "at": { "$beat": 6 } },
+          { "part": "mirror", "at": { "$beat": 9.5 } },
+          { "part": "lens", "at": { "$beat": 13 } },
+          { "part": "head", "at": { "$beat": 16.5 } },
+          { "part": "body", "at": { "$beat": 20 } },
+          { "part": "cell", "at": { "$beat": 23.5 } },
+          { "part": "spring", "at": { "$beat": 27 } },
+          { "part": "cap", "at": { "$beat": 30.5 } }
+        ],
+        "parts": [
+          {
+            "id": "lens",
+            "shape": "lens",
+            "d": 40,
+            "h": 5,
+            "inside": "head",
+            "name": "LENS",
+            "job": "covers the front"
+          },
+          {
+            "id": "mirror",
+            "shape": "cone",
+            "d": 40,
+            "d2": 15,
+            "h": 18,
+            "inside": "head",
+            "name": "REFLECTOR",
+            "job": "turns the light into a beam"
+          },
+          {
+            "id": "led",
+            "shape": "cap",
+            "d": 15,
+            "h": 7,
+            "round": 0.9,
+            "inside": "head",
+            "name": "LED",
+            "job": "makes the light"
+          },
+          {
+            "id": "head",
+            "shape": "cone",
+            "d": 50,
+            "d2": 38,
+            "h": 31,
+            "bore": 0.88,
+            "tone": "muted",
+            "grip": true,
+            "name": "HEAD",
+            "job": "holds the front together"
+          },
+          {
+            "id": "body",
+            "shape": "tube",
+            "d": 36,
+            "h": 52,
+            "button": true,
+            "name": "BODY",
+            "job": "your grip, and the switch"
+          },
+          {
+            "id": "cell",
+            "shape": "cell",
+            "d": 27,
+            "h": 37,
+            "inside": "body",
+            "name": "BATTERY",
+            "job": "stores the energy"
+          },
+          {
+            "id": "spring",
+            "shape": "spring",
+            "d": 24,
+            "h": 14,
+            "coils": 4,
+            "inside": "body",
+            "name": "SPRING",
+            "job": "presses the battery to the contact"
+          },
+          {
+            "id": "cap",
+            "shape": "cap",
+            "d": 38,
+            "h": 13,
+            "flip": true,
+            "grip": true,
+            "name": "TAIL CAP",
+            "job": "opens for a new battery"
+          }
+        ]
+      },
+      "sfx": [
+        { "at": { "$beat": 1 }, "kind": "whoosh" },
+        { "at": { "$beat": 6 }, "kind": "tick" },
+        { "at": { "$beat": 9.5 }, "kind": "tick" },
+        { "at": { "$beat": 13 }, "kind": "tick" },
+        { "at": { "$beat": 16.5 }, "kind": "tick" },
+        { "at": { "$beat": 20 }, "kind": "tick" },
+        { "at": { "$beat": 23.5 }, "kind": "tick" },
+        { "at": { "$beat": 27 }, "kind": "tick" },
+        { "at": { "$beat": 30.5 }, "kind": "tick" }
+      ]
+    },
+    {
+      "id": "whole",
+      "beats": 10,
+      "claim": "identity",
+      "energy": 0.8,
+      "in": "cut",
+      "say": { "text": "EIGHT PARTS,|*A FLASHLIGHT.*", "start": 0.2, "payoff": { "$beat": 4.5 } },
+      "picture": {
+        "block": "teardown",
+        "area": [80, 540, 880, 950],
+        "open": -1,
+        "close": 0,
+        "dur": 2,
+        "calls": [
+          { "part": "led", "at": -8 },
+          { "part": "mirror", "at": -7 },
+          { "part": "lens", "at": -6 },
+          { "part": "head", "at": -5 },
+          { "part": "body", "at": -4 },
+          { "part": "cell", "at": -3 },
+          { "part": "spring", "at": -2 },
+          { "part": "cap", "at": -1 }
+        ],
+        "parts": [
+          {
+            "id": "lens",
+            "shape": "lens",
+            "d": 40,
+            "h": 5,
+            "inside": "head",
+            "name": "LENS",
+            "job": "covers the front"
+          },
+          {
+            "id": "mirror",
+            "shape": "cone",
+            "d": 40,
+            "d2": 15,
+            "h": 18,
+            "inside": "head",
+            "name": "REFLECTOR",
+            "job": "turns the light into a beam"
+          },
+          {
+            "id": "led",
+            "shape": "cap",
+            "d": 15,
+            "h": 7,
+            "round": 0.9,
+            "inside": "head",
+            "name": "LED",
+            "job": "makes the light"
+          },
+          {
+            "id": "head",
+            "shape": "cone",
+            "d": 50,
+            "d2": 38,
+            "h": 31,
+            "bore": 0.88,
+            "tone": "muted",
+            "grip": true,
+            "name": "HEAD",
+            "job": "holds the front together"
+          },
+          {
+            "id": "body",
+            "shape": "tube",
+            "d": 36,
+            "h": 52,
+            "button": true,
+            "name": "BODY",
+            "job": "your grip, and the switch"
+          },
+          {
+            "id": "cell",
+            "shape": "cell",
+            "d": 27,
+            "h": 37,
+            "inside": "body",
+            "name": "BATTERY",
+            "job": "stores the energy"
+          },
+          {
+            "id": "spring",
+            "shape": "spring",
+            "d": 24,
+            "h": 14,
+            "coils": 4,
+            "inside": "body",
+            "name": "SPRING",
+            "job": "presses the battery to the contact"
+          },
+          {
+            "id": "cap",
+            "shape": "cap",
+            "d": 38,
+            "h": 13,
+            "flip": true,
+            "grip": true,
+            "name": "TAIL CAP",
+            "job": "opens for a new battery"
+          }
+        ]
+      },
+      "sfx": [{ "at": { "$beat": 4.5 }, "kind": "impact" }]
+    }
+  ],
+  "facts": [],
+  "post": {
+    "title": "What is inside a flashlight",
+    "description": "Eight parts on one line, named one by one, and closed again.",
+    "tags": ["howitsmade", "teardown", "motiondesign"],
+    "cover": { "shot": "apart", "at": 16.5 }
+  }
+}

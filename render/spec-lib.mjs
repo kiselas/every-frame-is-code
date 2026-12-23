@@ -33,6 +33,7 @@ export const GENRES = [
   { name: 'process', promise: 'Do X in N steps', length: [20, 45], words: [32, 70], shots: [5, 8] },
   { name: 'statement', promise: 'Read this', length: [10, 25], words: [20, 50], shots: [3, 6] },
   { name: 'teaser', promise: 'There is a longer thing', length: [10, 20], words: [15, 30], shots: [4, 6] },
+  { name: 'teardown', promise: 'See what is inside X', length: [20, 45], words: [16, 60], shots: [3, 6] },
   { name: 'loop', promise: 'Watch this turn', length: [5, 15], words: [0, 6], shots: [1, 3] },
 ];
 export const genreByName = name => GENRES.find(g => g.name === name);
@@ -419,6 +420,27 @@ export function lintSpec(spec, { voice = null, blocks = null, voiceText = null, 
       case 'teaser':
         if (typeof spec.hook === 'string' && !hasTodo(spec.hook) && !spec.hook.includes('?')) warn('genre-card', null, 'teaser: the hook is not a question (ask the long film\'s question)', 'end the hook with ?');
         break;
+      case 'teardown': {
+        blockFiles();                                                         // first: it notes which file registers which block
+        const { plan } = require('../runtime/blocks-teardown.js');
+        const views = all.flatMap((s, i) => blocksOf(s).filter(b => b.block === 'teardown').map(b => ({ b, i })));
+        if (!views.length) { err('genre-card', null, 'teardown: no teardown block (the object, drawn as parts on one axis)', 'picture: { "block": "teardown", "parts": [...] } (40-teardown.md)'); break; }
+        for (const { b, i } of views) if (Array.isArray(b.parts)) try { plan(b.parts); } catch (e) { err('teardown-parts', where(i), e.message, 'the parts are listed from the top to the bottom, all sizes in one unit (40-teardown.md)'); }
+        const apart = views.filter(v => v.b.open !== false), named = arr(views[0].b.parts).filter(q => isObj(q) && q.name), ids = new Set(arr(views[0].b.parts).map(q => isObj(q) && q.id));
+        if (!apart.length) err('genre-card', null, 'teardown: the object never comes apart ("open": false in every shot)', 'give one shot "open": a time');
+        if (views[0].b.open !== false) warn('genre-card', where(views[0].i), 'teardown: the first picture of the object is not the closed one (the viewer has to recognise it first)', '"open": false in the hook');
+        if (new Set(views.map(v => JSON.stringify(v.b.parts))).size > 1) warn('genre-card', null, 'teardown: the parts differ between the shots, so the object changes at a cut', 'copy "parts" unchanged from the first shot');
+        if (named.length < 4 || named.length > 9) warn('genre-card', null, `teardown: ${named.length} named parts (4-9)`, 'fewer is a label on a photo, more is a manual: leave the name off the parts that do not matter');
+        const called = new Set(apart.flatMap(v => Array.isArray(v.b.calls) ? v.b.calls.map(c => isObj(c) ? c.part : c) : named.map(q => q.id)));
+        for (const q of named) if (!called.has(q.id)) err('teardown-calls', null, `teardown: the part "${q.id}" has a name and is never called out`, `add { "part": "${q.id}", "at": ... } to "calls", or remove its name`);
+        for (const id of called) if (!ids.has(id)) err('teardown-calls', null, `teardown: "calls" names the part ${JSON.stringify(id)}, which is not in "parts"`, `one of: ${[...ids].join(', ')}`);
+        if (T) for (const { b, i } of apart) {
+          const time = a => hasTodo(JSON.stringify(a)) ? null : safeAnchor(T, i, a), ats = arr(b.calls).filter(isObj).map(c => c.at === undefined ? null : time(c.at)).filter(x => isNum(x) && x >= 0).sort((x, y) => x - y), open = b.open === undefined ? (b.at === undefined ? 0 : time(b.at)) : time(b.open);
+          if (ats.length && isNum(open) && open >= 0 && ats[0] < open + (b.dur ?? 1.8) - 0.3) warn('teardown-calls', where(i), `teardown: the first part is named at ${round(ats[0])} s, before the object is open (${round(open + (b.dur ?? 1.8))} s)`, 'open it earlier, or name the first part later');
+          for (let k = 1; k < ats.length; k++) if (ats[k] - ats[k - 1] < 1.2) { warn('teardown-calls', where(i), `teardown: two parts are named ${round(ats[k] - ats[k - 1])} s apart (at least 1.2 s to find and read one)`, 'spread the calls, or name fewer parts'); break; }
+        }
+        break;
+      }
       case 'loop':
         if (voiced) err('genre-card', null, 'loop: the film has a voice (a loop is silent)', '"voice": null');
         all.forEach((s, i) => { if (statementsOf(s).length) err('genre-card', where(i), 'loop: the shot has text (a loop has no say, or a single line that stays)', 'remove "say"'); });

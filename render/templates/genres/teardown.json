@@ -1,0 +1,190 @@
+{
+  "id": "new-video",
+  "title": "TODO: working title",
+  "lang": "ru",
+  "genre": "teardown",
+  "note": [
+    "Every shot: one claim in <= 8 words (the statement), one picture that proves it, a caption with the source.",
+    "The hook question is on screen by 2 s; no title card.",
+    "Replace every TODO, then: node render/lint-spec.mjs spec.json.",
+    "TEARDOWN (20-45 s, 16-60 words on screen besides the labels): the hook is the closed object with the question on it; one long shot opens it and names 4-9 parts one by one, each on the word that names it; the last shot closes it again. Copy \"parts\" unchanged into every shot. The shapes, the sizes and what may start inside what: 40-teardown.md.",
+    "A silent film: \"voice\": null, no \"phrases\", \"beats\" on every shot, { \"$beat\": n } instead of { \"$word\": ... }, and the area can be 950 high."
+  ],
+  "thesis": "TODO: one concrete sentence",
+  "hook": "TODO: the question the first 2 seconds ask",
+  "format": { "W": 1080, "H": 1920, "FPS": 30 },
+  "tempo": 120,
+  "voice": { "engine": "edge", "voice": "ru-RU-DmitryNeural", "rate": "-5%", "file": "voice.txt", "offset": 0 },
+  "style": { "themes": ["paper", "blueprint"], "display": "Oswald", "mono": "IBM Plex Mono", "statementSize": 94 },
+  "music": { "seed": 1, "key": "A minor", "style": "chill", "gain": 0.55 },
+  "hud": { "kind": "none" },
+  "shots": [
+    {
+      "id": "hook",
+      "phrases": [0],
+      "claim": "identity",
+      "energy": 0.3,
+      "say": { "text": "TODO: inside|*THE OBJECT*", "start": { "$word": "TODO" }, "payoff": { "$word": "TODO" } },
+      "picture": {
+        "block": "teardown",
+        "area": [80, 540, 880, 800],
+        "open": false,
+        "parts": [
+          { "id": "top", "shape": "cap", "d": 44, "h": 14, "name": "TODO: part 1", "job": "TODO: its job" },
+          {
+            "id": "core",
+            "shape": "disc",
+            "d": 32,
+            "h": 12,
+            "inside": "case",
+            "name": "TODO: part 2",
+            "job": "TODO: its job"
+          },
+          { "id": "case", "shape": "tube", "d": 42, "h": 50, "name": "TODO: part 3", "job": "TODO: its job" },
+          {
+            "id": "spring",
+            "shape": "spring",
+            "d": 28,
+            "h": 16,
+            "inside": "case",
+            "name": "TODO: part 4",
+            "job": "TODO: its job"
+          },
+          {
+            "id": "base",
+            "shape": "cap",
+            "d": 44,
+            "h": 14,
+            "flip": true,
+            "name": "TODO: part 5",
+            "job": "TODO: its job"
+          }
+        ]
+      },
+      "note": "The closed object, recognisable at once."
+    },
+    {
+      "id": "apart",
+      "phrases": [1, 6],
+      "claim": "structure",
+      "energy": 0.9,
+      "in": "cut",
+      "facts": ["f1"],
+      "say": [
+        {
+          "text": "TODO: the order|*PAYOFF*",
+          "start": { "$word": "TODO" },
+          "payoff": { "$word": "TODO" },
+          "out": { "$word": "TODO" }
+        },
+        { "text": "TODO: the rest|*PAYOFF*", "start": { "$word": "TODO" }, "payoff": { "$word": "TODO" } }
+      ],
+      "picture": {
+        "block": "teardown",
+        "area": [80, 540, 880, 800],
+        "open": 0.2,
+        "calls": [
+          { "part": "top", "at": { "$word": "TODO" } },
+          { "part": "core", "at": { "$word": "TODO" } },
+          { "part": "case", "at": { "$word": "TODO" } },
+          { "part": "spring", "at": { "$word": "TODO" } },
+          { "part": "base", "at": { "$word": "TODO" } }
+        ],
+        "parts": [
+          { "id": "top", "shape": "cap", "d": 44, "h": 14, "name": "TODO: part 1", "job": "TODO: its job" },
+          {
+            "id": "core",
+            "shape": "disc",
+            "d": 32,
+            "h": 12,
+            "inside": "case",
+            "name": "TODO: part 2",
+            "job": "TODO: its job"
+          },
+          { "id": "case", "shape": "tube", "d": 42, "h": 50, "name": "TODO: part 3", "job": "TODO: its job" },
+          {
+            "id": "spring",
+            "shape": "spring",
+            "d": 28,
+            "h": 16,
+            "inside": "case",
+            "name": "TODO: part 4",
+            "job": "TODO: its job"
+          },
+          {
+            "id": "base",
+            "shape": "cap",
+            "d": 44,
+            "h": 14,
+            "flip": true,
+            "name": "TODO: part 5",
+            "job": "TODO: its job"
+          }
+        ]
+      },
+      "sfx": [{ "at": 0.2, "kind": "whoosh" }],
+      "note": "Phrase 1 opens the object (about 2 s), then one phrase per part. Every call sits on the spoken name of its part."
+    },
+    {
+      "id": "whole",
+      "phrases": [7],
+      "tail": 2,
+      "claim": "identity",
+      "energy": 0.5,
+      "in": "cut",
+      "say": { "text": "TODO: closed|*PAYOFF*", "start": { "$word": "TODO" }, "payoff": { "$word": "TODO" } },
+      "picture": {
+        "block": "teardown",
+        "area": [80, 540, 880, 800],
+        "open": -1,
+        "close": 0,
+        "calls": [
+          { "part": "top", "at": -5 },
+          { "part": "core", "at": -4 },
+          { "part": "case", "at": -3 },
+          { "part": "spring", "at": -2 },
+          { "part": "base", "at": -1 }
+        ],
+        "parts": [
+          { "id": "top", "shape": "cap", "d": 44, "h": 14, "name": "TODO: part 1", "job": "TODO: its job" },
+          {
+            "id": "core",
+            "shape": "disc",
+            "d": 32,
+            "h": 12,
+            "inside": "case",
+            "name": "TODO: part 2",
+            "job": "TODO: its job"
+          },
+          { "id": "case", "shape": "tube", "d": 42, "h": 50, "name": "TODO: part 3", "job": "TODO: its job" },
+          {
+            "id": "spring",
+            "shape": "spring",
+            "d": 28,
+            "h": 16,
+            "inside": "case",
+            "name": "TODO: part 4",
+            "job": "TODO: its job"
+          },
+          {
+            "id": "base",
+            "shape": "cap",
+            "d": 44,
+            "h": 14,
+            "flip": true,
+            "name": "TODO: part 5",
+            "job": "TODO: its job"
+          }
+        ]
+      },
+      "note": "The labels leave, the object closes. The negative times keep the labels of the shot before on the first frame."
+    }
+  ],
+  "facts": [{ "id": "f1", "text": "TODO: what the parts are, and what each one does", "source": "TODO: https://..." }],
+  "post": {
+    "title": "TODO: post title (a promise, not a label)",
+    "description": "TODO: one or two sentences",
+    "tags": ["TODO"],
+    "cover": { "shot": "apart", "at": 8 }
+  }
+}
