@@ -44,7 +44,7 @@ The full list is in [00-agent-brief.md](00-agent-brief.md).
 
 ## Adding a style pack
 
-A look for the short factory is one JSON file in `styles/`. [39-style-packs.md](39-style-packs.md) has the format and the rules. Run `node render/styles.mjs lint <id> --fonts`, build any short in your pack with `node render/styles.mjs matrix out/film.html --styles <id>`, and attach a still to the pull request.
+A look for the short factory is one JSON file in `styles/`. [39-style-packs.md](39-style-packs.md) has the format and the rules. Run `node render/styles.mjs lint <id> --fonts`, then add the pack to [the gallery](https://kiselas.github.io/every-frame-is-code/styles/): `node render/make.mjs examples/styles/spec.json --no-render` and `node render/styles.mjs gallery examples/styles/out/film.html`. Commit the still and the page it writes with your pack.
 
 ## Adding a style or an example
 

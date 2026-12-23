@@ -2,12 +2,13 @@
 // can wear any pack without a change to its shots. Pure functions, no DOM: used in the page that render/make.mjs writes (so film.html?pack=riso
 // restyles a finished film) and in Node by make.mjs, lint-spec.mjs, styles.mjs and the tests. How to write and choose a pack: 39-style-packs.md.
 //
-//   pack = { id, title, use, avoid?, scripts: ['latin', 'cyrillic'], fonts: { display, mono, scale? },
+//   pack = { id, title, use, avoid?, scripts: ['latin', 'cyrillic'], fonts: { display, mono, scale?, url? },
 //            themes: { main: { bg, ink, muted, accent, card, ok, hud, texture, grain, vignette }, alt: { ... } }, sound?: { music?, voice? } }
 //   Styles.apply(spec, pack)     a copy of the spec in that look: its first theme becomes `main`, its second `alt`, then main, alt, ...
 //   Styles.lint(pack)            [{ level: 'error' | 'warn', message }]: missing tokens, colours that are not #rrggbb, text that is hard to read
 //   Styles.contrast(a, b)        WCAG contrast ratio of two #rrggbb colours, 1 to 21
 //   Styles.fontsHref(style)      the Google Fonts stylesheet for style.display and style.mono
+//   Styles.fromBrand(brand)      { pack, notes }: a pack made of a brand's own colours and fonts (render/styles.mjs brand)
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory(); else root.Styles = factory();
 })(typeof self !== 'undefined' ? self : this, function () {
@@ -54,7 +55,8 @@
     if (pack.fonts) {
       if (pack.fonts.display) style.display = pack.fonts.display;
       if (pack.fonts.mono) style.mono = pack.fonts.mono;
-      delete style.fontsUrl;
+      // brand fonts that are not on Google Fonts come as a stylesheet of their own (@font-face rules): fonts.url, relative to the film page
+      if (pack.fonts.url) style.fontsUrl = pack.fonts.url; else delete style.fontsUrl;
     }
     // a wide face needs a smaller statement than the condensed default the sizes were tuned for. The size the spec asked for is kept, so a second
     // pack applied to an already restyled spec (film.html?pack=...) scales from the original and not from the first pack's size
@@ -94,5 +96,73 @@
     return out;
   }
 
-  return { TOKENS, TEXTURES, PAIRS, contrast, scriptOf, fontsHref, themeNames, apply, lint };
+  // ---- a pack from a brand's own colours
+  const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const mix = (a, b, k) => { const x = rgb(a), y = rgb(b); return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * k).toString(16).padStart(2, '0')).join(''); };
+  // the nearest shade of `c` with a contrast of at least `min` on `bg`: c itself when it has it, else c moved towards `to` in small steps
+  function shade(c, bg, min, to) {
+    for (let k = 0; k <= 1.0001; k += .02) { const x = mix(c, to, k); if (contrast(x, bg) >= min) return x; }
+    return to;
+  }
+
+  // brand = { id?, name, colors: { primary, dark?, light?, secondary?, ok? }, fonts?: { display, mono, scale? }, texture?, scripts?, use?, avoid? }
+  // -> { pack, notes }: a pack that passes lint(), and what was decided on the way. The brand's colours are used as given wherever text in them
+  // stays readable; where it does not, the note says which shade stands in and where the colour itself is still shown.
+  function fromBrand(brand) {
+    const c = (brand && brand.colors) || {}, notes = [];
+    if (!isHex(c.primary)) throw new Error('brand.colors.primary must be a #rrggbb colour');
+    for (const k of ['dark', 'light', 'secondary', 'ok']) if (c[k] !== undefined && !isHex(c[k])) throw new Error(`brand.colors.${k} must be a #rrggbb colour`);
+    const primary = c.primary.toLowerCase(), secondary = c.secondary && c.secondary.toLowerCase();
+    const light = (c.light || mix(primary, '#ffffff', .95)).toLowerCase();
+    // a brand colour dark enough to read is the text colour itself; a lighter one gives its hue to a near-black
+    const dark = (c.dark || (contrast(primary, light) >= 7 ? primary : mix(primary, '#000000', .86))).toLowerCase();
+    if (lum(dark) > lum(light)) throw new Error('brand.colors.dark is lighter than brand.colors.light');
+    if (contrast(dark, light) < 7) throw new Error(`brand.colors: dark ${dark} on light ${light} has a contrast of ${contrast(dark, light).toFixed(1)} and text needs 7: give a darker "dark" or a lighter "light"`);
+    const texture = brand.texture || 'none';
+    const usable = (x, bg, ink) => x && contrast(x, bg) >= 3 && distance(x, ink) >= 90;
+
+    function theme(role, bg, ink, accents) {
+      const onDark = lum(bg) < lum(ink), far = onDark ? '#ffffff' : '#000000';
+      let accent = accents.find(x => usable(x, bg, ink));
+      // no colour of the brand works as it is: take the nearest shade of one that does. Away from the field when the colour is lost on it,
+      // towards the field when it is too close to the text
+      // (a colour that is lost on the field keeps its hue when shaded, so it is tried before one that is nearly the text colour)
+      for (const want of accents.filter(Boolean).sort((x, y) => (contrast(x, bg) < 3 ? 0 : 1) - (contrast(y, bg) < 3 ? 0 : 1))) {
+        if (accent) break;
+        const faint = contrast(want, bg) < 3;
+        for (let k = .02; k <= 1 && !accent; k += .02) { const x = mix(want, faint ? far : bg, k); if (usable(x, bg, ink)) accent = x; }
+        if (accent) notes.push(`${role} theme: ${want} ${faint ? `has a contrast of ${contrast(want, bg).toFixed(1)} on the field ${bg} and an accented word needs 3` : `is too close to the text colour ${ink} to stand out`}. The accent is its ${lum(accent) > lum(want) ? 'lighter' : 'darker'} shade ${accent}`);
+      }
+      accent = accent || accents.find(Boolean);
+      const green = shade(isHex(c.ok) ? c.ok.toLowerCase() : onDark ? '#7fe0b8' : '#12805c', bg, 3, ink);
+      let card = onDark ? bg : lum(bg) > .9 ? mix(bg, ink, .035) : mix(bg, '#ffffff', .55);
+      if (contrast(ink, card) < 7) card = bg;
+      return { bg, ink, muted: shade(mix(ink, bg, .55), bg, 4, ink), accent, card, ok: green, hud: ink, texture, grain: texture === 'none' ? .02 : .06, vignette: onDark ? .14 : 0 };
+    }
+
+    const main = theme('main', light, dark, [primary, secondary]);
+    // the second theme shows the brand colour as a field when text can be read on it, else it is the dark sheet with the colour as the accent
+    const tint = [secondary, dark, light, mix(primary, '#ffffff', .6), mix(primary, '#000000', .6)];
+    let alt = null;
+    for (const ink of [light, dark]) {
+      if (alt || contrast(ink, primary) < 7 || (ink === dark && contrast(primary, light) < 1.25)) continue;   // the second: it would repeat the main theme
+      const accent = tint.find(x => x !== ink && usable(x, primary, ink));
+      if (accent) { alt = theme('second', primary, ink, [accent]); notes.push(`second theme: the brand colour ${primary} is the field, with ${ink} text`); }
+    }
+    if (!alt) {
+      alt = theme('second', dark, light, [primary, secondary]);
+      notes.push(`second theme: the brand colour ${primary} cannot be its field (${contrast(primary, light) < 1.25 ? 'it would repeat the main theme' : 'text on it would have a contrast under 7'}), so the field is ${dark} and the accent is ${alt.accent}`);
+    }
+    const f = brand.fonts || {}, name = brand.name || brand.id || 'Brand';
+    const id = brand.id || String(name).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'brand';
+    const pack = {
+      id, title: name, use: brand.use || `Films of ${name}: its own colours and fonts.`, ...(brand.avoid ? { avoid: brand.avoid } : {}),
+      scripts: brand.scripts || ['latin'],
+      fonts: { display: f.display || 'Inter', mono: f.mono || 'Roboto Mono', scale: f.scale === undefined ? .8 : f.scale, ...(f.url ? { url: f.url } : {}) },
+      themes: { main, alt },
+    };
+    return { pack, notes };
+  }
+
+  return { TOKENS, TEXTURES, PAIRS, contrast, scriptOf, fontsHref, themeNames, apply, lint, fromBrand };
 });

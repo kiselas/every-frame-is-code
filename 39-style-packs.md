@@ -4,7 +4,9 @@ A style pack is one JSON file in [styles/](styles/) with the colours, the fonts 
 
 ## Choose a pack
 
-`node render/styles.mjs` lists them with what each is for.
+[![One film in ten style packs](examples/styles/preview.jpg)](https://kiselas.github.io/every-frame-is-code/styles/)
+
+The [gallery](https://kiselas.github.io/every-frame-is-code/styles/) plays one short in every pack: choose a look there and copy its line. `node render/styles.mjs` lists the packs with what each is for.
 
 | Pack | Look | Use it for |
 |---|---|---|
@@ -101,7 +103,58 @@ Rules the check enforces:
 node render/styles.mjs lint riso --fonts     # the colours, and Google Fonts for the weights and the scripts
 ```
 
-Then look at it. Build any finished short in your pack with the matrix, check a still at full size, and send the still with the pull request.
+Then look at it. Build any finished short in your pack with the matrix and check a still at full size.
+
+A pack for the kit also goes into the gallery. Build the gallery's film and run the gallery command: it draws a still of every pack into `examples/styles/stills/`, and writes the page and the share image. Commit what it changed with the pack.
+
+```bash
+node render/make.mjs examples/styles/spec.json --no-render
+node render/styles.mjs gallery examples/styles/out/film.html
+```
+
+Open `examples/styles/index.html` through a local server or in Chrome and look at your pack in motion. The test `runtime/test/styles.test.mjs` fails when the page and the packs disagree.
+
+## A pack from brand colours
+
+A company already has its colours and its fonts. Do not copy them into a pack by hand: text in a brand colour is often too faint to read. Write the brand down and let the tool build the pack.
+
+`brand.json`, next to the spec:
+
+```json
+{
+  "id": "northwind",
+  "name": "Northwind Bank",
+  "colors": { "primary": "#0a1f44", "secondary": "#ff7a00", "light": "#f5f3ee" },
+  "fonts": { "display": "Manrope", "mono": "Roboto Mono" }
+}
+```
+
+```bash
+node render/styles.mjs brand brand.json
+```
+
+It writes `styles/northwind.json` next to `brand.json`, and every spec of that folder can name it: `"style": { "pack": "northwind" }`. Only `colors.primary` is required.
+
+| Field | Meaning |
+|---|---|
+| `colors.primary` | the brand colour |
+| `colors.secondary` | a second brand colour, used as the accent where the first cannot be |
+| `colors.light`, `colors.dark` | the paper and the text. By default a near-white and a near-black with the hue of the primary colour. Their contrast must be 7 or more |
+| `colors.ok` | the colour of a tick or a right answer. A green by default |
+| `fonts.display`, `fonts.mono` | Google Fonts families. `Inter` and `Roboto Mono` by default |
+| `fonts.url` | a stylesheet with the brand's own fonts (`@font-face` rules), when they are not on Google Fonts. The path is relative to the film page in `out/` |
+| `fonts.scale` | the size of the statements, 0.8 by default. Lower it for a wide face, raise it for a condensed one |
+| `texture` | `none` by default |
+| `scripts` | the scripts the fonts have. Asked of Google Fonts when you leave it out |
+
+What the tool decides, and prints as notes:
+
+- **The main theme** is the light sheet with dark text. The accent is the primary colour when a word in it has a contrast of 3 on the sheet. When it has not, the accent is the secondary colour or the nearest darker shade.
+- **A dark primary colour** (navy, bottle green) is the text colour itself.
+- **The second theme** shows the primary colour as the whole field when text on it has a contrast of 7. A mid-tone colour cannot be a field, so the second theme is the dark sheet with the brand colour as the accent.
+- **A shade stands in only for text.** The note names the shade and the reason, so that the brand's owner can check it.
+
+Look at the result before the film is made: `node render/styles.mjs matrix out/film.html --styles northwind`. Edit `styles/northwind.json` by hand when a decision is wrong for the brand, then check it: `node render/styles.mjs lint styles/northwind.json`.
 
 ## Mistakes
 

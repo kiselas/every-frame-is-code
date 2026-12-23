@@ -1,0 +1,65 @@
+{
+  "id": "styles",
+  "title": "One film, ten looks",
+  "lang": "en",
+  "genre": "teaser",
+  "thesis": "A style pack changes the whole look of a short and none of its shots.",
+  "hook": "Can one film have ten looks?",
+  "format": { "W": 1080, "H": 1920, "FPS": 30 },
+  "tempo": 120,
+  "voice": null,
+  "style": { "pack": "archive", "themes": ["paper", "blueprint"], "statementSize": 94 },
+  "music": { "seed": 4, "key": "D minor", "style": "chill", "gain": 0.5 },
+  "hud": { "kind": "none" },
+  "shots": [
+    {
+      "id": "hook", "beats": 7, "claim": "identity", "energy": 0.4, "facts": ["f1"],
+      "say": { "text": "ONE FILM.|*TEN LOOKS.*", "start": 0.1, "payoff": { "$beat": 3 } },
+      "picture": { "block": "card", "layers": [
+        { "kind": "article", "title": "SPEC.JSON", "heading": "ONE FILM, FOUR SHOTS", "meta": "EXAMPLES / STYLES", "lines": 5, "rot": -0.02,
+          "stamps": [{ "text": "NEW LOOK", "at": { "$beat": 3 }, "tone": "accent", "rot": -0.12, "size": 120 }] }
+      ] },
+      "sfx": [{ "at": { "$beat": 3 }, "kind": "stamp" }]
+    },
+    {
+      "id": "how", "beats": 8, "claim": "mechanism", "energy": 0.5, "in": "push-up", "theme": "blueprint",
+      "say": { "text": "A LOOK IS|*ONE FILE.*", "start": 0.2, "payoff": { "$beat": 3 }, "caption": "two themes, two fonts, one texture" },
+      "picture": { "block": "flow",
+        "nodes": [
+          { "id": "s", "kind": "pill", "label": "SPEC" },
+          { "id": "p", "kind": "box", "label": "STYLE PACK", "letter": "+" },
+          { "id": "f", "kind": "pill", "label": "FILM" }
+        ],
+        "edges": [["s", "p"], ["p", "f"]],
+        "token": { "route": ["s", "p", "f"], "at": { "$beat": 3 }, "dur": 2 } }
+    },
+    {
+      "id": "proof", "beats": 8, "claim": "comparison", "energy": 0.6, "in": "cut", "theme": "blueprint", "facts": ["f2"],
+      "say": { "text": "EVERY PACK|*IS READABLE.*", "start": 0.2, "payoff": { "$beat": 3 }, "caption": "text contrast, 1 to 21" },
+      "picture": { "block": "bars", "unit": ": 1", "order": "given", "showValue": true, "items": [
+        { "label": "REQUIRED", "value": 7, "ref": true },
+        { "label": "RISO", "value": 9.8 },
+        { "label": "SWISS", "value": 17.7, "accent": true }
+      ] }
+    },
+    {
+      "id": "end", "beats": 8, "tail": 1.5, "claim": "identity", "energy": 0.8, "in": "flash", "theme": "paper", "facts": ["f1"],
+      "say": { "text": "SWAP ONE LINE.|*KEEP THE FILM.*", "start": 0.2, "payoff": { "$beat": 3 } },
+      "picture": { "block": "card", "layers": [
+        { "kind": "plain", "title": "\"PACK\": \"RISO\"", "heading": "STYLE", "meta": "10 PACKS IN STYLES /", "lines": 0, "rot": 0.02,
+          "stamps": [{ "text": "SAME SHOTS", "at": { "$beat": 3 }, "tone": "ok", "rot": -0.1, "size": 110 }] }
+      ] },
+      "sfx": [{ "at": { "$beat": 3 }, "kind": "stamp" }]
+    }
+  ],
+  "facts": [
+    { "id": "f1", "text": "motion-kit ships ten style packs; a pack replaces the themes and the fonts of a spec and leaves its shots as they are.", "source": "https://github.com/kiselas/every-frame-is-code/blob/main/39-style-packs.md" },
+    { "id": "f2", "text": "The check requires a contrast of at least 7:1 between ink and field. Riso has 9.8:1, Swiss 17.7:1 (WCAG contrast ratio of themes.main.ink on themes.main.bg).", "source": "https://github.com/kiselas/every-frame-is-code/tree/main/styles" }
+  ],
+  "post": {
+    "title": "One film, ten looks",
+    "description": "The same four shots in ten style packs: only one line of the spec changes.",
+    "tags": ["motiondesign", "creativecoding"],
+    "cover": { "shot": "hook", "at": 2 }
+  }
+}
