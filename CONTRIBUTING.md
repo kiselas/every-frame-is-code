@@ -23,6 +23,7 @@ node --test bench/test/*.test.mjs           # the benchmark harness, no agent ne
 node runtime/test/browser.check.mjs         # the runtime in Chrome
 node runtime/test/blocks.check.mjs          # the picture blocks of the short factory
 node runtime/test/teardown.check.mjs        # the teardown block
+node runtime/test/voxel.check.mjs           # the voxel block: pixels, labels, frame time
 node runtime/test/sketch.check.mjs          # the sketch block: bubbles, staging, the same pixels at the same time
 node render/test/studies.check.mjs          # the gallery examples
 node render/test/dialogue.check.mjs

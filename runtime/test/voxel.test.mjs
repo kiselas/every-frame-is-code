@@ -112,3 +112,19 @@ test('the template lints with TODO errors only', () => {
   const r = lintSpec(read('render/templates/genres/process-voxel.json'), { blocks: loadBlocksMeta() });
   assert.ok(r.errors.length && r.errors.every(e => e.rule === 'todo'), JSON.stringify(r.errors)); assert.deepEqual(r.warnings, []);
 });
+test('the linter names a world that the spec does not have', () => {
+  const s = JSON.parse(JSON.stringify(spec)); s.shots[1].picture.world = 'nowhere';
+  const found = lintSpec(s, { blocks: loadBlocksMeta() }).errors.filter(e => e.rule === 'block-params');
+  assert.equal(found.length, 1); assert.match(found[0].message, /no world "nowhere"/); assert.match(found[0].fix, /town/);
+});
+test('new.mjs --genre process --look voxel writes the voxel template; a look a genre does not have is refused', async () => {
+  const { spawnSync } = await import('node:child_process'), os = await import('node:os');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'voxel-new-')), run = (...a) => spawnSync(process.execPath, [path.join(root, 'render/new.mjs'), ...a], { encoding: 'utf8' });
+  try {
+    const made = run('town', '--genre', 'process', '--look', 'voxel', '--dir', dir); assert.equal(made.status, 0, made.stderr);
+    const out = JSON.parse(fs.readFileSync(path.join(dir, 'town', 'spec.json'), 'utf8')); assert.equal(out.id, 'town'); assert.equal(out.genre, 'process'); assert.ok(out.worlds);
+    assert.ok(out.shots.some(q => q.picture && q.picture.block === 'voxel'));
+    const bad = run('x', '--genre', 'loop', '--look', 'voxel', '--dir', dir); assert.equal(bad.status, 1); assert.match(bad.stderr, /--genre process --look voxel/);
+    assert.match(run('--genres').stdout, /--genre process --look voxel/);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});

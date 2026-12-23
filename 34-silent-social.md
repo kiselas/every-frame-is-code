@@ -70,6 +70,8 @@ Formats that need a person on camera (talking head, reaction, vlog), a screen re
 | **Teaser** | "There is a longer thing" | 3-5 peaks from the long film, a question, where to find it | the long film's best frames, re-composed vertically | 10-20 s | 15-30 words | telling the ending; no question |
 | **Loop** (ambient) | "Watch this turn" | a formula of time that returns to its start | a demoscene effect, a mechanism, a pattern | 5-15 s, seamless | 0-6 words | a visible seam; text that must be read |
 
+Three more genres are built on a recipe of their own, and their cards live in their chapters: **teardown** ("see what is inside X", [40-teardown.md](40-teardown.md)), **beat-cut** ("feel this": a film cut to a real track, [41-beat-sync.md](41-beat-sync.md)) and **sketch** ("two characters, one joke", [43-sketch.md](43-sketch.md)).
+
 ### Requirement cards
 
 **How it works.** The hook is the everyday image with a question on it (a map and a dot: "how does it know?"). The mechanism is shown by *running* it: a token moves through the steps, a signal propagates, a part turns. Each step is a statement with the step's own picture, never a labeled box. The complication is a visible failure of the mechanism (the dot drifts, the loop never exits). The fix changes one visible thing. The last shot is the hook's image, now understood. Reference: [examples/gps/](examples/gps/) (landscape, with sound) and [14-long-form.md](14-long-form.md).

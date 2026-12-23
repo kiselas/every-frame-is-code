@@ -17,6 +17,7 @@ topic -> research -> spec.json + voice.txt          (the creative part: 37 §Spe
 |---|---|---|---|
 | lint | `render/lint-spec.mjs` | spec (+ voice timings) | findings: budgets, genre card, facts, anchors |
 | voice | `render/voice.mjs` | `voice.txt` | `voice.wav`, `voice.words.json`, `voice.phrases.json` (cached per sentence) |
+| beats | `render/beat-sync.mjs` | the track of `music.sync` | the beats in film seconds (cached in `beats.json`); after the render, `beat-check.json` |
 | timing | `runtime/timing.js` | spec + voice | shot boundaries, anchors in seconds |
 | film | `runtime/short.js` + `runtime/blocks.js` on `runtime/film.js` | spec + voice | the page `film.html` (live preview, renderable) |
 | render | `render/render.mjs` | page, `--voice voice.wav`, `--loudnorm` | mp4 |
@@ -32,7 +33,7 @@ A JSON file (`spec.json`) next to `voice.txt`. Everything not listed as required
   "id": "lyapunov",                                  // required: [a-z0-9-]+, names the output folder
   "title": "Lyapunov: first the scheme",             // required
   "lang": "ru",
-  "genre": "one-life",                               // required: how-it-works | one-life | one-number | timeline | versus | myth-vs-fact | countdown | process | statement | teaser | loop | teardown | sketch
+  "genre": "one-life",                               // required: how-it-works | one-life | one-number | timeline | versus | myth-vs-fact | countdown | process | statement | teaser | loop | teardown | beat-cut | sketch
   "thesis": "one concrete sentence",                 // required
   "hook": "the question the first 2 s ask",          // required
   "format": { "W": 1080, "H": 1920, "FPS": 30 },
@@ -46,6 +47,8 @@ A JSON file (`spec.json`) next to `voice.txt`. Everything not listed as required
   "music": { "seed": 5, "key": "A minor", "style": "tense", "gain": 0.55 },     // null: no music. Energy per bar comes from the shots' "energy"
   // or a finished track instead of the generated chiptune score: "music": { "file": "music/take.wav", "under": 17, "duck": 9 }
   //   the file is cut to the film, faded, set "under" LU below the voice and ducked "duck" dB while someone speaks (render/music-fit.mjs)
+  // or a track the film follows: "music": { "file": "track.mp3", "sync": "beats" }, or "sync": { "bar": "lift", "on": "drop" }
+  //   shots and $beat anchors are laid on the real beats of the track ("tempo" is then ignored), and the finished video is measured: 41-beat-sync.md
   // or a track written for this film: "music": { "ace": { "caption": "...no vocals", "bpm": 76, "keyscale": "D minor", "seed": 1, "duration": 66 }, "under": 17, "duck": 9 }
   //   make.mjs asks ACE-Step (36-electronic-music.md) once and keeps the take in out/music/; the same prompt and seed give the same audio. The prompts that were tried for a documentary: render/ace-underscore.json
   "sfx": { "stamp": { "file": "sfx/stamp.mp3", "under": 12 } },   // optional: a recording instead of the synthesized effect of this kind; its peak sits 12 dB under the voice's loudest, and its "hit" lands on the event's time (render/sfx-fit.mjs)
@@ -87,7 +90,9 @@ Any value in `say`, `picture` and `sfx` that is a time can be a number (seconds 
 |---|---|
 | `{ "$word": "лжеучёным", "n": 1, "off": 0.1 }` | the start of the n-th spoken occurrence of the word (case, punctuation and е/ё ignored); looked up in this shot first, then in the whole voice. `off` seconds are added |
 | `{ "$phrase": 2, "at": "start" \| "end" \| seconds, "off": 0 }` | a phrase of the voice |
-| `{ "$beat": 3 }` | the beat of the tempo, from the shot start |
+| `{ "$beat": 3 }` | the beat of the tempo, from the shot start; in a film that follows a track, the beat of the track after the cut |
+| `{ "$bar": 1 }` | a downbeat: 0 is the first one at or after the shot start |
+| `{ "$hit": 1 }` | the strongest hit of the track inside the shot, 2 the next strongest; only with `music.sync` ([41-beat-sync.md](41-beat-sync.md)) |
 | `{ "$shot": "start" \| "end", "off": -0.5 }` | the shot's edges |
 
 This is the whole trick: the picture does not know the clock, it knows the *words*. Re-record the voice, change a word, and the stamp still lands on "лжеучёным".
@@ -128,9 +133,10 @@ All times in `p` are seconds from the start of the shot (anchors are already res
 | `plate` | identity (a name) | `title`, `sub?`, `years?`, `facts?: [{ k, v }]`. A typographic name plate; the letters rise one by one |
 | `type` | typographic | `lines: [{ text, size?, tone? }]`. The picture is the text itself, for shots with `claim: "typographic"` |
 | `teardown` | structure, mechanism, identity | `parts`, `calls`, `open`, `close`. An object opens along its axis and its parts are named in turn: [40-teardown.md](40-teardown.md) |
+| `voxel` | structure, mechanism, change, location | `world`, `moves`, `hide`, `yaw`, `pitch`, `zoom`, `on`, `drift`. A small world of cubes that is built, painted, named and turned: [42-voxel.md](42-voxel.md). Shots share a world through the spec's `worlds: { name: { parts: [...] } }` |
 | `sketch` | identity, change | `cast`, `lines`, `set?`, `prop?`. Two characters play a joke with speech bubbles: [43-sketch.md](43-sketch.md) |
 
-The last two are recipe blocks. A recipe block lives in its own file, `runtime/blocks-<name>.js`; the linter knows it, and `make.mjs` adds the file to the page of a film that draws with it.
+The last three are recipe blocks. A recipe block lives in its own file, `runtime/blocks-<name>.js`; the linter knows it, and `make.mjs` adds the file to the page of a film that draws with it.
 
 Sub-pictures (in `split`) are `{ block: …, … }` objects again, so `split` of `columns` and `flow` is the "before/after" of the Lyapunov film. A block that needs a time not in the list takes it as `at`/`dur`.
 

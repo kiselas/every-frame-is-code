@@ -16,7 +16,7 @@ The look is the kit's own. Keep it so: do not name a game in a film, and do not 
 
 1. **Choose a subject that is a place or a thing with parts.** A water tower, a lock on a canal, a wind farm, a city wall. An abstract idea needs an object that stands for it, or another block.
 2. **Write the steps as changes in the world.** "Raise the tank", "fill it", "let it run". A step that changes no cube is not a step for this look.
-3. **Copy the template** `render/templates/genres/process-voxel.json` to `videos/<id>/spec.json` and set the `id`. The genre is `process`: a thing is made step by step, with the step in the HUD. Any other genre can use the block too.
+3. **Start from the template**: `node render/new.mjs <id> --genre process --look voxel` writes `videos/<id>/spec.json` from `render/templates/genres/process-voxel.json`. The genre is `process`: a thing is made step by step, with the step in the HUD. Any other genre can use the block too.
 4. **Build one world for the whole film** and put it under `worlds`. Give an `id` to every part that a shot builds, hides, paints or names.
 5. **Write the shots.** Each has one move that matters, and it lands on the payoff word.
 6. Build the page, look at stills of every shot, and move the parts that hide each other. Only then render.

@@ -47,5 +47,9 @@ git archive --prefix=motion-kit/ -o "$OUT" HEAD \
   styles runtime/styles.js render/styles.mjs runtime/test/styles.test.mjs examples/styles/spec.json \
   40-teardown.md runtime/blocks-teardown.js runtime/test/teardown.test.mjs runtime/test/teardown.check.mjs examples/teardown/spec.json \
   43-sketch.md runtime/blocks-sketch.js runtime/three-classic.js runtime/test/sketch.test.mjs runtime/test/sketch.check.mjs \
-  examples/sketch/spec.json examples/sketch/preview.jpg
+  examples/sketch/spec.json examples/sketch/preview.jpg \
+  41-beat-sync.md render/beat-sync.mjs examples/beat/spec.json examples/beat/track.mjs examples/beat/track.mp3 \
+  runtime/test/beat-sync.test.mjs runtime/test/fixtures/click-track.mjs \
+  42-voxel.md runtime/voxel.js runtime/blocks-voxel.js runtime/test/voxel.test.mjs runtime/test/voxel.check.mjs \
+  examples/voxel/spec.json examples/voxel/styles examples/voxel/preview.jpg
 echo "skill archive: $OUT"

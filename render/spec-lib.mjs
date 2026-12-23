@@ -380,6 +380,8 @@ export function lintSpec(spec, { voice = null, blocks = null, voiceText = null, 
       if (!meta) { err('block', id, `unknown block "${p.block}"`, `one of: ${[...byName.keys()].join(', ')}`); continue; }
       const params = isObj(meta.params) ? meta.params : {};
       for (const [k, def] of Object.entries(params)) if (def && def.required && p[k] === undefined) err('block-params', id, `block "${p.block}" needs "${k}"`, `add "${k}"${def.type ? ' (' + def.type + ')' : ''}`);
+      // a world named by a string is one of the spec's own "worlds" (42-voxel.md): a wrong name would only show when the page draws
+      if (p.block === 'voxel' && typeof p.world === 'string' && !hasTodo(p.world) && !(isObj(spec.worlds) && isObj(spec.worlds[p.world]))) err('block-params', id, `block "voxel": the spec has no world "${p.world}" in "worlds"`, isObj(spec.worlds) && Object.keys(spec.worlds).length ? `one of: ${Object.keys(spec.worlds).join(', ')}` : 'add "worlds": { "' + p.world + '": { "parts": [...] } } to the spec, or give the block the world itself');
       const common = new Set(['block', 'at', 'dur', 'area', 'tone']);
       if (Object.keys(params).length) for (const k of Object.keys(p)) if (!common.has(k) && !(k in params)) warn('block-param', id, `block "${p.block}" has no parameter "${k}"`, `known: ${Object.keys(params).join(', ')}`);
     }
