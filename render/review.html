@@ -71,7 +71,8 @@ function draw() {
   for(const n of notes)line(n.t,91,21,'#fd916b',8);
   line(Math.min(t,d-d/w*5),0,h,'white',5);
 }
-function seek(t){if(isFinite(v.duration)){v.pause();v.currentTime=Math.max(0, Math.min(v.duration,t));draw()}}
+// a recorded or streamed WebM says its duration is Infinity until the browser has read it: it can be seeked already
+function seek(t){if(v.readyState){v.pause();v.currentTime=Math.max(0, Math.min(v.duration,t));draw()}}
 function step(k){seek((Math.round(v.currentTime*fps())+k)/fps())}
 function toggle(){if(v.src){if(v.paused)v.play().catch(e=>el('status').textContent=e.message);else v.pause()}}
 el('play').onclick=toggle;v.onclick=toggle;
@@ -125,7 +126,7 @@ el('map').onchange=async e=>{
 el('note').onfocus=()=>v.pause();
 document.querySelector('form').onsubmit=e=>{
   e.preventDefault();const text=el('note').value.trim();
-  if(!isFinite(v.duration)||!text)return;
+  if(!v.readyState||!text)return;
   notes.push({t:v.currentTime,text});notes.sort((a,b)=>a.t-b.t);
   dirty=true;list();el('note').value='';el('note').blur();
 };
