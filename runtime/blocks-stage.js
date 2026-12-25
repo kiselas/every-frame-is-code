@@ -204,13 +204,13 @@ function sceneOf(T3, renderer, p, book, T, font) {
   const { scene, finish, kit, tools, c, skip } = Sketch.workshop(T3, p, T, font), set = SETS[p.set], S = book.S, ride = kit.group(scene); tools.ride = ride;
   const lamps = [...(set.lamps || []), ...(S.always ? [{ ...S.always, always: true }] : [])].map(l => ({ color: c.glow, ...l })), rig = Light.rig(T3, scene, { mood: p.light, theme: { ...T, accent: Sets.mix(T.accent, '#ffffff', .6) }, lamps, studio: finish.studio, wall: set.wall, span: Math.max(12, set.span || 0) });
   if (finish.studio) scene.environment = Light.studio(T3, renderer, p.light);
-  const ground = Staging.floor(tools, p.set), move = set.build(tools), stage = S.build(tools) || {}, sky = Sets.weather(T3, scene, p.weather); if (sky) skip.push(sky.mesh);
+  const ground = Staging.floor(tools, p.set), move = set.build(tools), stage = S.build(tools) || {}, snowed = p.weather === 'snow' && Staging.snow(tools, p.set), sky = Sets.weather(T3, scene, p.weather); if (sky) skip.push(sky.mesh);
   const figures = book.cast.map(a => Figure.build(kit, scene, a.profile));
   // what they hold: in the outer hand; a fall throws it away, so there is a second one in the air
-  const holds = book.cast.map((a, i) => { if (!a.holds) return null; const s = i % 2 ? 1 : -1, hand = figures[i].actor.root.getObjectByName(s > 0 ? 'rightHand' : 'leftHand'), had = new Set(hand.children); Cast.HOLDS[a.holds](tools, hand, s); const inHand = hand.children.filter(o => !had.has(o)), air = kit.group(scene); air.scale.setScalar(Figure.SIZE); Cast.HOLDS[a.holds](tools, air, s); air.visible = false; return { inHand, air, s }; });
+  const holds = book.cast.map((a, i) => { if (!a.holds) return null; const s = i % 2 ? 1 : -1, hand = figures[i].actor.root.getObjectByName(s > 0 ? 'rightHand' : 'leftHand'), had = new Set(hand.children); Cast.HOLDS[a.holds](tools, hand, s); const inHand = hand.children.filter(o => !had.has(o)), air = kit.group(scene); air.scale.setScalar(Figure.SIZE); Cast.HOLDS[a.holds](tools, air, s); air.visible = false; return { inHand, air, s, long: a.holds === 'broom' }; });
   const puffs = Array.from({ length: 14 }, () => { const m = tools.box(scene, tools.n('#efe9dc'), 0, -50, 0, 1, 1, 1); m.castShadow = false; return m; });
   const loose = (stage.loose || []).map(g => ({ g, y: g.position.y, r: g.rotation.z, live: false }));
-  Object.assign(rig, { skip, round: finish.round, mirror: (([a, b, from]) => [a, Math.max(a, b), from])([Math.max(p.weather === 'rain' ? .8 : 0, finish.mirror), ...(set.water || [0, 0])]) });
+  Object.assign(rig, { skip, round: finish.round, mirror: (([a, b, from]) => [a, Math.max(a, b), from])([Math.max(p.weather === 'rain' ? .8 : 0, snowed ? 0 : finish.mirror), ...(set.water || [0, 0])]) });
   const made = { scene, move, ground, water: p.set === 'fishing' ? 0 : (set.water || [])[1], stage, sky, figures, holds, puffs, loose, ride, rig, far: set.far || 0, camera: new T3.PerspectiveCamera() }; built.set(key, made); return made;
 }
 function render3d(p, book, T, W, H, u, view, font, lift) {
@@ -223,6 +223,8 @@ function render3d(p, book, T, W, H, u, view, font, lift) {
   S.figures.forEach((f, k) => {
     const b = bodies[k], c = controlsAt(book, k, u, bodies), w = S.holds[k], fell = book.hits.find(h => h.k === k && h.big === 1 && u >= h.t - .34);
     const pose = { ...b.pose, roll: b.pose.roll }; if (w && !fell) { const s = w.s < 0 ? 'al' : 'ar', q = b.seg.move === 'lounge' ? 1 : clamp(1 - b.pose.own); pose[s + 'o'] = lerp(pose[s + 'o'], .42, q); pose[s + 'u'] = lerp(pose[s + 'u'], -.42, q); pose[s + 'f'] = lerp(pose[s + 'f'], .5, q); }
+    // a broom is as tall as its owner: the hand that holds it takes no part in a gesture, or the stick goes through the face
+    if (w && w.long && !fell) for (const q of ['', 'Reach', 'In']) c[(w.s < 0 ? 'left' : 'right') + q] = 0;
     f.set(pose, b.x, GROUND + b.y, b.z, b.face, c, b.seat); f.place.rotation.z = b.tip || 0; f.place.visible = view.hide !== k && u >= book.enters[k];
     if (w) { w.inHand.forEach(o => { o.visible = !fell && view.empty !== k; }); w.air.visible = !!fell; if (fell) { const t0 = fell.t - .34, d = u - t0, a = bodyAt(book, k, t0), v = 7.4, floor = GROUND + .28, y0 = a.chest[1], land = (v + Math.sqrt(v * v + 4 * 11 * (y0 - floor))) / 22, e = Math.min(d, land), q = clamp(d / land); w.air.position.set(a.chest[0] + w.s * 1.3 * e + 1.2 * e * (rnd(k, 5) - .3), Math.max(floor, y0 + v * e - 11 * e * e), a.chest[2] + 1.5 * e); w.air.rotation.set(1.5 * q, 0, w.s * (q * 8.6 + .2)); } }
   });

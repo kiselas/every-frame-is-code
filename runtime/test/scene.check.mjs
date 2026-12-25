@@ -16,7 +16,7 @@ const one = (name, more, i, W = 1080, H = 1920) => ({ name, W, H, dark: i % 2 ==
 const pictures = [
   ...Object.keys(SETS).map((set, i) => one('place:' + set, { set }, i)), ...Object.keys(STAGINGS).map((staging, i) => one('staging:' + staging, { staging, set: 'plain' }, i + 1)),
   ...Object.keys(Stage.SHOTS).map((shot, i) => one('shot:' + shot, { set: 'supermarket', camera: { shot, on: 'b' } }, i)), ...Object.keys(Stage.CAMERA_MOVES).map((move, i) => one('move:' + move, { set: 'yard', camera: { shot: 'two', move } }, i)),
-  one('bubbles', { talk: 'bubbles', set: 'cafe' }, 0), one('cctv', { overlay: 'cctv', camera: 'cctv', set: 'supermarket' }, 0), one('replay', { overlay: 'replay', from: 1.5, speed: .4, set: 'yard' }, 1), one('landscape', { set: 'metro', overlay: 'cctv' }, 2, 1920, 1080), one('four', { cast: { a: 'nurse', b: 'plumber', c: 'granny', d: 'courier' }, set: 'clinic' }, 1),
+  ...['street', 'forest', 'fishing', 'gas', 'yard'].map((set, i) => one('snow:' + set, { set, weather: 'snow' }, i)), one('bubbles', { talk: 'bubbles', set: 'cafe' }, 0), one('cctv', { overlay: 'cctv', camera: 'cctv', set: 'supermarket' }, 0), one('replay', { overlay: 'replay', from: 1.5, speed: .4, set: 'yard' }, 1), one('landscape', { set: 'metro', overlay: 'cctv' }, 2, 1920, 1080), one('four', { cast: { a: 'nurse', b: 'plumber', c: 'granny', d: 'courier' }, set: 'clinic' }, 1),
   ...filmed.map((pic, i) => ({ name: 'example:' + spec.shots[i].id, W: 1080, H: 1920, dark: false, dur: T.shots[i].dur, times: [.3, T.shots[i].dur * .6, T.shots[i].dur - .1], pic }))];
 
 const { chromium } = await import(pathToFileURL(path.join(root, 'render/node_modules/playwright-core/index.mjs')).href);

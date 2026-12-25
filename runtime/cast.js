@@ -19,7 +19,7 @@ const CAST = {
     manner: { talk: 'deadpan', ask: 'deadpan', short: 'deadpan', insist: 'sigh', punch: 'deadpan', sign: 'deadpan', react: 'deadpan', punched: 'viewer', smile: -.1, raise: -.2, sway: .5, tempo: .7 },
   },
   janitor: {
-    doc: 'the yard keeper: an orange vest, a hat with one ear up, a broom. Says something terrible, then takes it back', holds: 'broom', home: ['yard', 'street', 'housing'], says: { en: 'I was only joking.', ru: 'Да я ж пошутил.' },
+    doc: 'the yard keeper: an orange vest, a hat with one ear up, a broom. Promises something big, everybody believes it, then takes it back and walks away', holds: 'broom', home: ['yard', 'street', 'housing'], says: { en: 'I was only joking.', ru: 'Да я ж пошутил.' },
     profile: { type: 'host', name: 'Janitor', skin: '#e0a27c', hair: '#4a3a34', outfit: '#4a5a6c', accent: '#f07a28', trim: '#6b5444', iris: '#33291f', haircut: 'crop', costume: 'vest', accessory: 'ushanka', face: 'moustache' },
     manner: { talk: 'lean-in', ask: 'doubt', short: 'nod', insist: 'insist', punch: 'deadpan', sign: 'shrug', react: 'listen', punched: 'laugh', smile: .3, tilt: .5, sway: 1.5, tempo: .8, lean: .12 },
   },

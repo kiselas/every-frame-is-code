@@ -47,7 +47,7 @@ The people, the cars and the water move by themselves. They are a function of th
 
 ### Weather
 
-`"weather"`: `rain`, `snow`, `leaves` or `dust`. Rain also makes everything that looks up wet: the counter and the road mirror the actors.
+`"weather"`: `rain`, `snow`, `leaves` or `dust`. Rain also makes everything that looks up wet: the counter and the road mirror the actors. In a [scene](48-scene.md) outdoors, snow also lies: drifts, a white ground, caps on cars, roofs and trees.
 
 ## The materials
 

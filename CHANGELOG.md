@@ -12,6 +12,7 @@ Sketches are put together from ready pieces now: who, where, what they do, how i
 
 ### Looks
 
+- Let it snow: outdoors a scene gets drifts, a white ground and caps on the roofs.
 - Pick one of 12 [ready mixtures](46-looks.md) of style, light and material, or see your film in several of them in one image.
 - Set the [light](44-light.md) with a word in sketches, teardowns and block worlds, and make things of clay, paper, felt, wood or vinyl.
 - Ten [style packs](39-style-packs.md) and a pack made of your brand's colours.

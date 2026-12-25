@@ -12,7 +12,7 @@ Ten people whom everybody has met. Each has a look, a thing in the hand, a line 
 | Name | Who it is | Their line (en, ru) | At home in |
 |---|---|---|---|
 | `cashier` | a red waistcoat, a high bun, glasses. Nothing can surprise her | Need a bag? Пакет нужен? | supermarket, mall, gas |
-| `janitor` | an orange vest, a fur hat, a broom. Says something terrible, then takes it back | I was only joking. Да я ж пошутил. | yard, street, housing |
+| `janitor` | an orange vest, a fur hat, a broom. Promises something big, everybody believes it, then takes it back and walks away | I was only joking. Да я ж пошутил. | yard, street, housing |
 | `guard` | a cap, a tie, a radio. Guards the place from everybody, the owner too | Not allowed. Не положено. | mall, supermarket, office, school |
 | `plumber` | overalls, a moustache, a wrench. The one before him did it all wrong | Who installed this? Кто вам это делал? | housing, kitchen, yard |
 | `clerk` | a neat scarf, a folder, a smile that never moves | You need another window. Вам в другое окно. | services, post, housing, office |

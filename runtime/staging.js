@@ -196,5 +196,24 @@ const HOME = { plain: 'sofa', door: 'stand', office: 'table', cafe: 'table', kit
 /** Points everybody knows. */
 const MARKS = { left: [-3.2, .6], right: [3.2, .6], centre: [0, .8], front: [0, 3], back: [0, -2.4], 'off-left': [-9.5, .6], 'off-right': [9.5, .6] };
 
-return { STAGINGS, FLOORS, HOME, MARKS, floor, chair, trolley };
+/** Where it can snow on the ground: in the other places the snow only flies behind the window. */
+const OUTSIDE = ['street', 'forest', 'fishing', 'gas', 'yard'];
+/** Snow that has been falling for a night: the ground is white, there are drifts behind the actors, and everything with a flat top wears a cap. Call it when the place and the staging are built. */
+function snow(t, name) {
+  if (!OUTSIDE.includes(name)) return false; const { scene, box, n } = t, white = n('#e9eff5'), shade = n('#cfdae5'), tops = [];
+  scene.updateMatrixWorld(true);
+  scene.traverse(m => {
+    if (!m.isMesh || !m.castShadow || m.geometry.type.startsWith('Cylinder') || m.geometry.type.startsWith('Icosa')) return; for (let q = m.parent; q; q = q.parent) if (q.head) return;      // not the passers-by: they move
+    const e = m.matrixWorld.elements, w = Math.hypot(e[0], e[1], e[2]), h = Math.hypot(e[4], e[5], e[6]), d = Math.hypot(e[8], e[9], e[10]), top = e[13] + h / 2; if (e[5] / h > .96 && Math.min(w, d) > .5 && Math.max(w, d) > .8 && h > .1 && top > F + .4) tops.push([m, m.scale.y / h]);
+  });
+  for (const [m, k] of tops) { const c = box(m.parent, white, 0, 0, 0, m.scale.x * 1.03, .17 * k, m.scale.z * 1.03); c.rotation.copy(m.rotation); c.position.copy(m.position); c.translateY(m.scale.y / 2 + .05 * k); }
+  if (name === 'fishing') return true; const back = FLOORS[name][3] ?? -4;
+  box(scene, white, 0, F - .06, (back + 24) / 2, 44, .24, 24 - back);                       // the soles go into it
+  for (let i = 0; i < 70; i++) box(scene, shade, (rnd(i, 1) - .5) * 20, F + .062, -3 + rnd(i, 2) * 14, .16 + rnd(i, 3) * .3, .012, .12 + rnd(i, 4) * .16).castShadow = false;
+  for (let i = 0; i < 26; i++) { const x = (i - 12.5) * .86, far = Math.min(1, Math.abs(x + 1.2) / 3), h = .3 + far * (.5 + rnd(i, 5) * .75); box(scene, i % 3 ? white : shade, x, F + h / 2, -3.5 - rnd(i, 6) * .7, 1 + rnd(i, 7) * .7, h, 1.1 + rnd(i, 8) * .8).rotation.y = (rnd(i, 9) - .5) * .5; }
+  for (const s of [-1, 1]) for (let i = 0; i < 7; i++) { const h = .35 + rnd(i, 10 + s) * .8; box(scene, i % 3 ? white : shade, s * (5.6 + rnd(i, 12 + s) * 1.6), F + h / 2, -2.6 + i * .8, 1.3, h, 1.1).rotation.y = (rnd(i, 14) - .5) * .6; }
+  return true;
+}
+
+return { STAGINGS, FLOORS, HOME, MARKS, OUTSIDE, snow, floor, chair, trolley };
 });
