@@ -1,5 +1,7 @@
 # 3D with Three.js
 
+For a ready look (a mood by name, contact shade, glow, materials, shadows on the page) start with [44-light.md](44-light.md). This chapter is for what you build yourself.
+
 ## Setup
 
 ES modules via importmap, with a pinned version:

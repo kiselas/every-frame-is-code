@@ -31,7 +31,7 @@ const res = await page.evaluate(pictures => {
     const f = Film.create({ W: 1080, H: 1920, FPS: 30, tempo: 120, canvas: document.createElement('canvas'), themes, shots: [{ id: 'a', beats: dur * 2 }] }), sh = f.shots[0];
     const r = { name, bad: [], texts: new Set(), hashes: {} }, cast = Sketch.castOf(pic.cast), lines = Sketch.plan(pic, dur), Z = pic.area ? { x: pic.area.x, y: pic.area.y, w: pic.area.w, h: pic.area.h } : { x: f.margin.x, y: f.margin.y, w: 1080 - 2 * f.margin.x, h: 1920 };
     const frame = (th, t) => { f.boxes.length = 0; const s = f.state(sh, t, themes[th]); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = themes[th].bg; ctx.fillRect(0, 0, 1080, 1920); Blocks.draw(ctx, s, f, pic); return hash(); };
-    const times = [0, ...lines.flatMap(l => [l.at + .1, (l.at + l.end) / 2]), dur - .1];
+    const every = [0, ...lines.flatMap(l => [l.at + .1, (l.at + l.end) / 2]), dur - .1], times = wall ? [0, every[Math.floor(every.length / 2)], dur - .1] : every;   // the places do not depend on the light: three moments are enough for a mood
     for (const th of ['light', 'dark']) {
       for (const t of times) {
         r.hashes[th + t] = frame(th, t);
@@ -47,7 +47,7 @@ const res = await page.evaluate(pictures => {
       for (const t of [...times].reverse()) if (frame(th, t) !== r.hashes[th + t]) r.bad.push(`${th} at ${t.toFixed(2)}: other pixels the second time`);
     }
     const seen = [...r.texts].join(' ').split(' ').length, want = lines.map(l => l.text).join(' ').split(' ').length;
-    if (seen < want) r.bad.push(`${seen} of ${want} words were drawn`);
+    if (!wall && seen < want) r.bad.push(`${seen} of ${want} words were drawn`);
     if (new Set(Object.values(r.hashes)).size < times.length * 2) r.bad.push('some frames are identical');
     return { name, bad: r.bad, frames: times.length * 2 };
   });

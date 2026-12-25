@@ -488,6 +488,9 @@ export function lintSpec(spec, { voice = null, blocks = null, voiceText = null, 
       }
       default: break;
     }
+    // a light that does not exist (44-light.md); the sketch checks its own
+    { const { MOODS } = require('../runtime/light.js'), moods = Object.keys(MOODS);
+      shots.forEach((s, i) => { if (isObj(s)) for (const b of blocksOf(s)) if (['teardown', 'voxel'].includes(b.block)) for (const l of [b.light, ...arr(b.moves).filter(m => isObj(m) && m.do === 'light').map(m => m.to ?? 'none')]) if (l !== undefined && !moods.includes(l) && !hasTodo(String(l))) err('light', where(i), `${b.block}: unknown light ${JSON.stringify(l)}`, `one of: ${moods.join(', ')}`); }); }
     // the ending calls back to the first frame (rule 9)
     if (n > 1 && isObj(first) && isObj(shots[n - 1])) {
       const a = new Set(collectBlocks(first.picture).map(b => b.block)), b = collectBlocks(shots[n - 1].picture).map(x => x.block);

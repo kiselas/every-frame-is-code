@@ -15,13 +15,15 @@ const sample = require(path.join(root, 'runtime/blocks.js')).sample('voxel');
 const big = { block: 'voxel', yaw: 30, moves: [{ do: 'build', part: 'town', at: 0, dur: 4 }, { do: 'look', yaw: 60, at: 0, dur: 6 }], world: { parts: [
   { id: 'ground', make: 'island', size: [44, 40] }, { id: 'hill', make: 'hill', at: [2, 0, 2], size: [18, 9, 18], of: 'grass', under: 'earth' },
   { id: 'town', make: 'house', at: [[22, 0, 3], [32, 0, 3], [22, 0, 14], [32, 0, 14], [6, 0, 26], [18, 0, 26], [30, 0, 26]], size: [7, 5, 6] }] } };
-const pictures = [{ name: 'sample', pic: sample }, ...spec.shots.map((s, i) => ({ name: 'example:' + s.id, pic: T.resolveDeep(i, s.picture) })), { name: 'big town', pic: big }];
+const pictures = [{ name: 'sample', pic: sample }, ...spec.shots.map((s, i) => ({ name: 'example:' + s.id, pic: T.resolveDeep(i, s.picture) })), { name: 'big town', pic: big },
+  ...['evening', 'night', 'neon', 'stage'].map(light => ({ name: 'light:' + light, pic: { ...spec.shots[0].picture, moves: T.resolveDeep(0, spec.shots[0].picture).moves, light }, few: true })),
+  { name: 'light:turn', pic: { block: 'voxel', world: 'town', moves: [{ do: 'light', to: 'night', at: .5, dur: 3 }, { do: 'paint', part: 'riser', of: 'light', at: 2, dur: 2 }] }, few: true }];
 
 const { chromium } = await import(pathToFileURL(path.join(root, 'render/node_modules/playwright-core/index.mjs')).href);
 const browser = await chromium.launch({ ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' }), args: ['--force-color-profile=srgb'] });
 const page = await browser.newPage(), errors = []; page.on('pageerror', e => errors.push(e.message));
 await page.setContent('<canvas id=c></canvas>');
-for (const f of ['film.js', 'blocks.js', 'voxel.js', 'blocks-voxel.js']) await page.addScriptTag({ path: path.join(root, 'runtime', f) });
+for (const f of ['film.js', 'blocks.js', 'light.js', 'voxel.js', 'blocks-voxel.js']) await page.addScriptTag({ path: path.join(root, 'runtime', f) });
 
 const res = await page.evaluate(async ({ pictures, worlds }) => {
   window.__short = { spec: { worlds } };
@@ -31,16 +33,17 @@ const res = await page.evaluate(async ({ pictures, worlds }) => {
   };
   const mk = o => { const c = document.createElement('canvas'); c.width = 1080; c.height = 1920; return c.getContext('2d', o); }, ctx = mk({ willReadFrequently: true });
   const f = Film.create({ W: 1080, H: 1920, FPS: 30, tempo: 120, canvas: document.createElement('canvas'), safe: [.07, .17, .22], type: { display: 'sans-serif', mono: 'monospace' }, themes, shots: [{ id: 'a', bars: 8 }] });
-  const sh = f.shots[0], band = f.band, times = [0, .4, 1, 1.7, 2.5, 3.5, 5, 7];
+  const sh = f.shots[0], band = f.band, all = [0, .4, 1, 1.7, 2.5, 3.5, 5, 7];
   const paint = (c, pic, th, t) => { f.boxes.length = 0; c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.fillStyle = themes[th].bg; c.fillRect(0, 0, 1080, 1920); Blocks.draw(c, f.state(sh, t, themes[th]), f, pic); };
   const hash = () => { const d = new Uint32Array(ctx.getImageData(0, 0, 1080, 1920).data.buffer); let h = 2166136261; for (let i = 0; i < d.length; i += 3) h = Math.imul(h ^ d[i], 16777619); return h >>> 0; };
   const out = [];
-  for (const { name, pic } of pictures) {
+  for (const { name, pic, few } of pictures) {
     const r = { name, errors: [], outside: [], labels: 0, deterministic: true, moves: false, cubes: 0, faces: 0, ms: 0, worst: 0, first: 0 };
     try {
       const w = typeof pic.world === 'string' ? worlds[pic.world] : pic.world, M = Voxel.build(w); r.cubes = M.count; r.faces = Voxel.faces(M).length;
       for (const th of ['light', 'dark']) {
         const seen = {}; paint(ctx, pic, th, 0);
+        const times = few ? [0, 2.5, 7] : all;
         for (const t of times) { paint(ctx, pic, th, t); seen[t] = hash(); r.labels += f.boxes.length; for (const b of f.boxes) if (b.x0 < band.x - 1.5 || b.y0 < band.y - 1.5 || b.x1 > band.x + band.w + 1.5 || b.y1 > band.y + band.h + 1.5) r.outside.push(`${th}@${t} "${b.text}"`); }
         for (const t of [...times].reverse()) { paint(ctx, pic, th, t); if (hash() !== seen[t]) r.deterministic = false; }
         if (seen[0] !== seen[7]) r.moves = true;

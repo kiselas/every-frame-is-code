@@ -3,7 +3,7 @@
 //
 //   const rig = Light.rig(THREE, scene, { mood: 'evening', theme: T, lamps: [{ at: [2, 4, -2], color: '#ffd9a0', power: 1 }] })
 //   rig.set({ on: 1, focus: .5, x: -2 })            every frame: how far the lamps are on, how much the light closes in, and on whom
-//   const canvas = Light.render(renderer, scene, camera, rig, { x, y, r })     the pool of light on the wall, in pixels
+//   const canvas = Light.render(THREE, renderer, scene, camera, rig, { x, y, r })     the pool of light on the wall, in pixels
 //
 // The scene stays transparent: the page (paper, grid, chalk) shows behind it, and the wall only gets shade and light laid over it, as strong as the
 // text of the theme can bear (Light.bounds). Everything is a pure function of what rig.set() was given: no clock, no random. WebGL 2, Three.js r160.
@@ -37,9 +37,40 @@ function bounds(mood, T) {
   return { wall, pool: most(rgb(m.pool[0]), m.pool[1], bg) };
 }
 
-/** The lights of a scene. theme needs bg, ink, accent. lamps: what shines in the set, each { at, color, power }. */
-function rig(T3, scene, { mood = 'day', theme, lamps = [], span = 9 } = {}) {
-  const m = MOODS[mood]; if (!m) throw new Error(`light: no mood "${mood}" (${Object.keys(MOODS).join(', ')})`);
+/**
+ * Materials by name for a scene that has a studio around it (scene.environment = Light.studio(...)): what shines needs something to mirror.
+ * color: the material's own colour; without one it takes the colour it is given.
+ */
+const MATERIALS = {
+  matte: { doc: 'paint, paper, clay', metalness: 0, roughness: .9 },
+  plastic: { doc: 'a smooth shell with soft highlights', metalness: 0, roughness: .36, coat: .35 },
+  rubber: { doc: 'dark and dull: a grip, a tyre, a seal', metalness: 0, roughness: .82 },
+  metal: { doc: 'brushed aluminium: takes a colour, like an anodised part', metalness: .9, roughness: .34 },
+  steel: { doc: 'polished steel: a spring, a screw, a blade', metalness: 1, roughness: .2, color: '#c9ced6' },
+  brass: { doc: 'a warm yellow metal: a contact, a valve', metalness: 1, roughness: .26, color: '#d9ab52' },
+  copper: { doc: 'a red metal: a wire, a coil', metalness: 1, roughness: .28, color: '#d07a4c' },
+  glass: { doc: 'clear, with bright reflections', metalness: 0, roughness: .06, coat: 1, opacity: .42 },
+  glow: { doc: 'a lamp: it shines when it is named', metalness: 0, roughness: .5, color: '#ffe9a8' },
+};
+function material(T3, name, color = '#ffffff') {
+  const m = MATERIALS[name]; if (!m) throw new Error(`light: no material "${name}" (${Object.keys(MATERIALS).join(', ')})`);
+  return new T3.MeshPhysicalMaterial({ color: m.color || color, metalness: m.metalness, roughness: m.roughness, clearcoat: m.coat || 0, clearcoatRoughness: .18, transparent: !!m.opacity, opacity: m.opacity || 1, side: m.opacity ? T3.FrontSide : T3.DoubleSide, envMapIntensity: 1 });
+}
+/** A small photo studio to be mirrored: a room, a big soft window on the left, a strip on the right, a light above, in the colours of the mood. */
+const studios = new WeakMap();
+function studio(T3, renderer, mood = 'day') {
+  let own = studios.get(renderer); if (!own) studios.set(renderer, own = new Map()); if (own.has(mood)) return own.get(mood);
+  const m = MOODS[mood], s = new T3.Scene(), flat = (c, k) => new T3.MeshBasicMaterial({ color: new T3.Color(c).multiplyScalar(k), side: T3.DoubleSide }), rim = m.rim[0] === 'accent' ? '#ffffff' : m.rim[0], k = clamp(m.fill / 1.6, .5, 1);
+  s.add(new T3.Mesh(new T3.BoxGeometry(20, 20, 20), [m.sky, m.sky, m.sky, m.ground, m.sky, m.sky].map((c, i) => flat(c, (i === 3 ? .22 : .42) * k))));
+  const panel = (c, p, w, h, x, y, z) => { const q = new T3.Mesh(new T3.PlaneGeometry(w, h), flat(c, p)); q.position.set(x, y, z); q.lookAt(0, 0, 0); s.add(q); };
+  panel(m.key[0], 5 * k, 6, 11, -8, 3, 4); panel(rim, 3.6 * k, 2, 12, 8.5, 1, 2); panel(m.key[0], 2.4 * k, 9, 5, 0, 9, 1); panel(m.face[0], 1.1 * k, 3, 9, 3, 1, 9);
+  const g = new T3.PMREMGenerator(renderer), t = g.fromScene(s, .03).texture; g.dispose(); own.set(mood, t); return t;
+}
+
+/** The lights of a scene. theme needs bg, ink, accent. lamps: what shines in the set, each { at, color, power }.
+ *  studio: the scene has a studio around it, which gives light too, so the lamps are weaker. */
+function rig(T3, scene, { mood = 'day', theme, lamps = [], span = 9, studio = false } = {}) {
+  const named = MOODS[mood], m = named && studio ? { ...named, fill: named.fill * .3, key: [named.key[0], named.key[1] * .62, named.key[2]], face: [named.face[0], named.face[1] * .4], rim: [named.rim[0], named.rim[1] * .7], shade: named.shade * .55 } : named; if (!m) throw new Error(`light: no mood "${mood}" (${Object.keys(MOODS).join(', ')})`);
   const colour = c => c === 'accent' ? theme.accent : c, dark = lum(rgb(theme.bg)) < .16;
   const tint = (c, k) => new T3.Color(c).lerp(new T3.Color(dark ? theme.ink : theme.bg), k);              // the room takes a little of the page's colour
   const hemi = new T3.HemisphereLight(tint(m.sky, .25), tint(m.ground, .25), m.fill); scene.add(hemi);
@@ -55,11 +86,11 @@ function rig(T3, scene, { mood = 'day', theme, lamps = [], span = 9 } = {}) {
   const wall = new T3.Mesh(new T3.PlaneGeometry(80, 60), new T3.ShadowMaterial({ color: m.wall[0], opacity: m.shade * (dark ? 1.5 : 1) })); wall.position.z = -3.46; wall.receiveShadow = true; scene.add(wall);
   return {
     mood, m, cap, state, wall, dark,
-    set({ on = 0, focus = 0, x = 0 } = {}) {
+    set({ on = 0, focus = 0, x = 0, y = 1.8 } = {}) {
       Object.assign(state, { on, focus, x });
       const k = 1 - .34 * focus;
       hemi.intensity = m.fill * k; key.intensity = m.key[1] * k; rim.intensity = m.rim[1] * (1 + .35 * focus); face.intensity = m.face[1] * (1 - .15 * focus);
-      spot.intensity = 1.5 * focus; spot.position.x = x * .55; spot.target.position.set(x, 1.8, 0);
+      spot.intensity = 1.5 * focus; spot.position.x = x * .55; spot.target.position.set(x, y, 0);
       for (const { p, power } of points) p.intensity = power * on;
     },
   };
@@ -69,11 +100,11 @@ function rig(T3, scene, { mood = 'day', theme, lamps = [], span = 9 } = {}) {
 const VERT = 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}';
 const GBUF = { v: 'varying vec3 n;varying float d;void main(){vec4 p=modelViewMatrix*vec4(position,1.);n=normalMatrix*normal;d=-p.z;gl_Position=projectionMatrix*p;}', f: 'varying vec3 n;varying float d;void main(){gl_FragColor=vec4(normalize(n),d);}' };
 // contact shade: 14 points on a spiral over the surface; the spiral turns from pixel to pixel in a 4x4 pattern, and the blur takes the pattern out
-const AO = `varying vec2 u;uniform sampler2D g;uniform mat4 P,I;uniform vec2 px;uniform float R;
-vec3 at(vec2 q,float d){vec4 r=I*vec4(q*2.-1.,-1.,1.);vec3 v=r.xyz/r.w;return v*(d/-v.z);}
+const AO = `varying vec2 u;uniform sampler2D g;uniform mat4 P,I;uniform vec2 px;uniform float R,ortho;
+vec3 at(vec2 q,float d){vec4 r=I*vec4(q*2.-1.,-1.,1.);vec3 v=r.xyz/r.w;return ortho>.5?vec3(v.xy,-d):v*(d/-v.z);}
 void main(){vec4 c=texture2D(g,u);if(c.w<=0.){gl_FragColor=vec4(1.);return;}
 vec3 p=at(u,c.w),n=c.xyz;vec2 q=mod(floor(gl_FragCoord.xy),4.);float turn=(q.x*4.+q.y+mod(q.x+q.y,2.)*7.)*.3927,sum=0.;
-vec2 size=vec2(P[0][0],P[1][1])*.5*R/c.w;
+vec2 size=vec2(P[0][0],P[1][1])*.5*R/(ortho>.5?1.:c.w);
 for(int i=0;i<14;i++){float k=(float(i)+.5)/14.,a=turn+k*21.;vec2 s=u+vec2(cos(a),sin(a))*size*k;float d=texture2D(g,s).w;if(d<=0.)continue;
 vec3 v=at(s,d)-p;float l=length(v);sum+=max(0.,dot(n,v)/(l+1e-4)-.12)*smoothstep(R*1.35,R*.25,l);}
 gl_FragColor=vec4(clamp(1.-sum/14.*2.5,0.,1.));}`;
@@ -105,7 +136,7 @@ function bench(T3, renderer, W, H) {
   const pass = (f, uniforms) => new T3.ShaderMaterial({ vertexShader: VERT, fragmentShader: f, depthTest: false, depthWrite: false, blending: T3.NoBlending, toneMapped: false, uniforms: Object.fromEntries(Object.entries(uniforms).map(([k, value]) => [k, { value }])) });
   const V = (x, y) => new T3.Vector2(x, y), C = () => new T3.Vector3();
   const m = {
-    ao: pass(AO, { g: t.g.texture, P: null, I: null, px: V(2 / W, 2 / H), R: .95 }), aob: pass(AOBLUR, { a: t.ao.texture, g: t.g.texture, px: V(2 / W, 2 / H) }),
+    ao: pass(AO, { g: t.g.texture, P: null, I: null, px: V(2 / W, 2 / H), R: .95, ortho: 0 }), aob: pass(AOBLUR, { a: t.ao.texture, g: t.g.texture, px: V(2 / W, 2 / H) }),
     bright: pass(BRIGHT, { c: t.color.texture }), blur: pass(BLUR, { c: null, d: V(0, 0) }),
     final: pass(FINAL, { c: t.color.texture, g: t.g.texture, a: t.aob.texture, b: t.b1.texture, px: V(1.6 / W, 1.6 / H), size: V(W, H), pool: C(), poolC: C(), shadeC: C(), aoC: C(), poolK: 0, shadeK: 0, edge: .2, glow: .55, aoK: 1 }),
   };
@@ -122,7 +153,7 @@ function render(T3, renderer, scene, camera, rig, pool, { ao = 1, edge = .2, glo
   renderer.setRenderTarget(t.color); renderer.clear(); renderer.render(scene, camera);
   const shadows = renderer.shadowMap.autoUpdate; renderer.shadowMap.autoUpdate = false;                                  // the light has not moved since the pass above
   scene.overrideMaterial = B.gbuf; renderer.setRenderTarget(t.g); renderer.clear(); renderer.render(scene, camera); scene.overrideMaterial = null; renderer.shadowMap.autoUpdate = shadows;
-  m.ao.uniforms.P.value = camera.projectionMatrix; m.ao.uniforms.I.value = camera.projectionMatrixInverse;
+  m.ao.uniforms.P.value = camera.projectionMatrix; m.ao.uniforms.I.value = camera.projectionMatrixInverse; m.ao.uniforms.ortho.value = camera.isOrthographicCamera ? 1 : 0;
   run(m.ao, t.ao); run(m.aob, t.aob); run(m.bright, t.b1);
   for (const k of [1, 2.4]) { m.blur.uniforms.c.value = t.b1.texture; m.blur.uniforms.d.value.set(k * 4 / W, 0); run(m.blur, t.b2); m.blur.uniforms.c.value = t.b2.texture; m.blur.uniforms.d.value.set(0, k * 4 / H); run(m.blur, t.b1); }
   const f = rig.state.focus, L = rig.m;
@@ -132,5 +163,5 @@ function render(T3, renderer, scene, camera, rig, pool, { ao = 1, edge = .2, glo
   return renderer.domElement;
 }
 
-return { MOODS, bounds, rig, render, contrast: (a, b) => contrast(rgb(a), rgb(b)) };
+return { MOODS, MATERIALS, material, studio, bounds, rig, render, contrast: (a, b) => contrast(rgb(a), rgb(b)) };
 });
