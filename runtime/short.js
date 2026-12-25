@@ -144,6 +144,7 @@ function create(spec, voice) {
     }));
     const sd = { id: sh.id, beats: T.shots[i].beats, ...(sh.chapter !== undefined ? { chapter: sh.chapter } : {}), ...(sh.theme ? { theme: sh.theme } : {}), ...(sh.hud === false ? { hud: false } : {}) };
     if (set) sd.set = set;
+    const back = sh.backdrop ?? style.backdrop; if (global.Look && global.Look.on(back)) sd.backdrop = global.Look.backdrop(back);
     const tr = transition(spec, themeOf, sh, i ? spec.shots[i - 1].theme : undefined); if (tr && i) sd.in = tr;
     const pic = pictureOf(i, sh.picture); if (pic) sd.draw = pic;
     if (sh.say) sd.say = [].concat(sh.say).map(s => sayOf(i, s));
@@ -159,6 +160,7 @@ function create(spec, voice) {
     type: { display: `"${display}", sans-serif`, mono: `"${mono}", monospace` }, fonts,
     fontText: style.fontText || allText([spec, voice && voice.words]).join(' ') + ' 0123456789 .,:;?!«»№·—-–→',
     themes, theme: style.theme || Object.keys(themes)[0], initial: firstSet, tween: 1,
+    ...(global.Look && global.Look.on(style.look) ? { post: global.Look.post(style.look) } : {}),
     hud, score: (SCORE || SFX.length) ? score : undefined, voice: voiceCfg, shots, duration: T.duration,
   });
   global.__short = { spec, timing: { duration: T.duration, bpm: T.bpm, shots: T.shots.map(s => ({ id: s.id, start: s.start, end: s.end, phrases: s.phrases })) } };

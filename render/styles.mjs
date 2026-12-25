@@ -5,6 +5,8 @@
 //        node styles.mjs matrix <out/film.html> [--styles a,b,c] [--at hook,2.5,end] [--out DIR]
 //                                                           one finished short (a page written by make.mjs) in every pack: stills of a few shots,
 //                                                           a gallery page (DIR/index.html, default <film dir>/styles) and one image (DIR/matrix.jpg)
+//        node styles.mjs variants <out/film.html> [--n 9] [--mixes a,b] [--at shot@0.6] [--out DIR]
+//                                                           one film in the ready mixtures of pack, finish, light and material (46-looks.md): one image to choose by
 //        node styles.mjs gallery <out/film.html> [--at shot@0.8] [--out DIR]
 //                                                           the public gallery of examples/styles/: a small still per pack (DIR/stills/<id>.jpg), the page with
 //                                                           one live player and a card per pack (DIR/index.html) and a share image (DIR/preview.jpg).
@@ -177,6 +179,40 @@ ${rows.map(r => `<section><div><h2>${esc(r.pack.title)}</h2><code>${esc(r.pack.i
   } finally { await leave([browser]); }
   console.log(`gallery: ${path.join(dir, 'index.html')}\nimage:   ${path.join(dir, 'matrix.jpg')}`);
   return 0;
+}
+
+/** The contact sheet of variants: the film in the ready mixtures of styles.js, one picture to choose by. */
+async function variants(film, { mixes, at, out, n = 9 }) {
+  if (!film || !fs.existsSync(film)) fail('usage: node styles.mjs variants <out/film.html> [--mixes a,b] [--at shot@0.6] [--n 9] [--out DIR]');
+  const { launchBrowser, leave, openTab } = await import('./browser.mjs'), { pageURL, pageReady } = await import('./page-url.mjs');
+  const ids = mixes.length ? mixes : Object.keys(Styles.MIXES).slice(0, n); for (const id of ids) if (!Styles.MIXES[id]) fail(`no mixture "${id}": ${Object.keys(Styles.MIXES).join(', ')}`);
+  const dir = path.resolve(out || path.join(path.dirname(film), 'variants')), cards = []; fs.mkdirSync(dir, { recursive: true });
+  const browser = await launchBrowser(['--hide-scrollbars']);
+  let portrait = true;
+  try {
+    // two at a time: a page of blocks with light takes a second to start, and most of it is waiting
+    const queue = [...ids], work = async () => {
+      for (let id; (id = queue.shift());) {
+        const page = await openTab(browser), errs = []; page.on('pageerror', e => errs.push(e.message));
+        const ready = pageReady(page); await page.goto(pageURL(`${path.resolve(film)}?mix=${id}`)); await ready();
+        const { meta, shots } = await page.evaluate(() => ({ meta: window.__meta, shots: (window.__shots || []).map(s => ({ id: s.id, start: s.start, end: s.end })) })); portrait = meta.H > meta.W; await page.setViewportSize({ width: meta.W, height: meta.H });
+        const a = at[0] || shots[Math.floor(shots.length / 2)].id, s = shots.find(x => x.id === a.split('@')[0]), t = s ? s.start + (s.end - s.start) * Number(a.split('@')[1] || .6) : Number(a);
+        if (!Number.isFinite(t)) fail(`--at ${a}: not a shot of this film (${shots.map(x => x.id).join(', ')}) and not a number of seconds`);
+        await page.evaluate(t => window.__draw(t), t); await page.locator('canvas').first().screenshot({ path: path.join(dir, `${id}.jpg`), type: 'jpeg', quality: 88 }); await page.close();
+        cards.push({ id, ...Styles.MIXES[id], errs }); console.log(`${id.padEnd(16)} ${errs.length ? 'ERROR ' + errs[0].slice(0, 160) : 'ok'}`);
+      }
+    };
+    await Promise.all([work(), work()]); cards.sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id));
+    const live = path.relative(dir, path.resolve(film)).replace(/\\/g, '/'), word = v => typeof v === 'object' ? v.name : v, cols = portrait ? Math.min(5, Math.ceil(cards.length / 2)) : 3;
+    fs.writeFileSync(path.join(dir, 'index.html'), `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>One film, ${cards.length} variants</title><style>
+body{margin:0;background:#17181b;color:#f1efe9;font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}main{display:grid;grid-template-columns:repeat(${cols},1fr);gap:18px;padding:18px;max-width:1700px;margin:0 auto}
+a{color:inherit;text-decoration:none;display:block}img{width:100%;display:block;border-radius:8px}h2{font-size:18px;margin:9px 0 0}code{color:#ffb86b;font:14px ui-monospace,Consolas,monospace}p{margin:3px 0 0;color:#a9a69d;font-size:13px}@media(max-width:800px){main{grid-template-columns:repeat(2,1fr)}}</style><main>
+${cards.map((c, i) => `<a href="${live}?mix=${c.id}"><img src="${c.id}.jpg" alt="${esc(c.title)}"><h2>${i + 1}. ${esc(c.title)}</h2><code>--mix ${c.id}</code><p>${esc(c.use)}<br>${esc([c.pack, word(c.look), c.light, c.finish, word(c.backdrop)].filter(Boolean).join(' · '))}</p></a>`).join('\n')}
+</main></html>`);
+    const sheet = await openTab(browser, { viewport: { width: 1500, height: 900 } }); await sheet.goto(pathToFileURL(path.join(dir, 'index.html')).href); await sheet.screenshot({ path: path.join(dir, 'variants.jpg'), type: 'jpeg', quality: 86, fullPage: true });
+  } finally { await leave([browser]); }
+  console.log(`image:   ${path.join(dir, 'variants.jpg')}\nlive:    ${path.join(dir, 'index.html')}\nchosen?  "style": { "mix": "${ids[0]}" } in the spec, or make.mjs <spec> --mix ${ids[0]}`);
+  return cards.some(c => c.errs.length) ? 1 : 0;
 }
 
 const REPO = 'https://github.com/kiselas/every-frame-is-code';
@@ -402,12 +438,13 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const flag = n => { const i = args.indexOf(n); if (i < 0) return false; args.splice(i, 1); return true; };
   const opt = (n, d) => { const i = args.indexOf(n); if (i < 0) return d; const v = args.splice(i, 2)[1]; if (v === undefined) fail(`${n} needs a value`); return v; };
   const csv = s => s ? s.split(',').map(x => x.trim()).filter(Boolean) : [];
-  const fonts = flag('--fonts'), styles = csv(opt('--styles', '')), at = csv(opt('--at', '')), out = opt('--out', null);
+  const fonts = flag('--fonts'), styles = csv(opt('--styles', '')), at = csv(opt('--at', '')), out = opt('--out', null), mixes = csv(opt('--mixes', '')), n = Number(opt('--n', 9));
   const [cmd, ...rest] = args;
   try {
     process.exitCode = !cmd || cmd === 'list' ? list() : cmd === 'lint' ? await lint(rest, fonts) : cmd === 'matrix' ? await matrix(rest[0], { styles, at, out })
+      : cmd === 'variants' ? await variants(rest[0], { mixes, at, out, n })
       : cmd === 'gallery' ? await gallery(rest[0], { at, out })
       : cmd === 'brand' ? await brand(rest[0], { out })
-      : fail('usage: node styles.mjs [list] | lint [id ...] [--fonts] | matrix <out/film.html> [--styles a,b] [--at shot,seconds] [--out DIR] | gallery <out/film.html> [--at shot@0.8] [--out DIR] | brand <brand.json> [--out DIR]');
+      : fail('usage: node styles.mjs [list] | lint [id ...] [--fonts] | matrix <out/film.html> [--styles a,b] [--at shot,seconds] [--out DIR] | variants <out/film.html> [--n 9] [--mixes a,b] [--at shot@0.6] [--out DIR] | gallery <out/film.html> [--at shot@0.8] [--out DIR] | brand <brand.json> [--out DIR]');
   } catch (e) { fail(e.message); }
 }

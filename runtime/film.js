@@ -704,6 +704,7 @@ function create(cfg) {
     const sh = shots[k], s = f.state(sh, t, T || sh.T);
     c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
     if (sh.bg !== false) background(c, s.T);
+    if (sh.backdrop) sh.backdrop(c, s.T, f, t);
     if (sh.draw) sh.draw(c, s, f);
     for (const sp of sh.says) say(c, s, sp);
     c.restore();

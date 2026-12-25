@@ -135,7 +135,7 @@ All times in `p` are seconds from the start of the shot (anchors are already res
 | `type` | typographic | `lines: [{ text, size?, tone? }]`. The picture is the text itself, for shots with `claim: "typographic"` |
 | `teardown` | structure, mechanism, identity | `parts`, `calls`, `open`, `close`. An object opens along its axis and its parts are named in turn: [40-teardown.md](40-teardown.md) |
 | `voxel` | structure, mechanism, change, location | `world`, `moves`, `hide`, `yaw`, `pitch`, `zoom`, `on`, `drift`. A small world of cubes that is built, painted, named and turned: [42-voxel.md](42-voxel.md). Shots share a world through the spec's `worlds: { name: { parts: [...] } }` |
-| `sketch` | identity, change | `cast`, `lines`, `set?`, `prop?`. Two characters play a joke with speech bubbles: [43-sketch.md](43-sketch.md) |
+| `sketch` | identity, change | `cast`, `lines`, `set?`, `finish?`, `light?`, `weather?`, `prop?`. Two characters play a joke with speech bubbles: [43-sketch.md](43-sketch.md), in thirteen places: [45-places.md](45-places.md) |
 
 The last three are recipe blocks. A recipe block lives in its own file, `runtime/blocks-<name>.js`; the linter knows it, and `make.mjs` adds the file to the page of a film that draws with it.
 

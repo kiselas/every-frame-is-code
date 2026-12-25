@@ -23,6 +23,7 @@
         "light": "day",
         "area": [80, 540, 880, 950],
         "open": false,
+        "real": { "$beat": 3 },
         "parts": [
           {
             "id": "lens",

@@ -23,6 +23,8 @@ Two things happen without a word from you:
 
 Keep one mood for the whole sketch. Change it once, at the turn, if the story has a reason.
 
+A wet or polished counter mirrors the actors: in the rain, and in the `vinyl` material of [45-places.md](45-places.md).
+
 ## In a teardown and in a block world
 
 | Block | How | What it does there |

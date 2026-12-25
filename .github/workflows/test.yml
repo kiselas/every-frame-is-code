@@ -44,6 +44,7 @@ jobs:
           - runtime/test/teardown.check.mjs
           - runtime/test/voxel.check.mjs
           - runtime/test/sketch.check.mjs
+          - runtime/test/look.check.mjs
           - render/test/studies.check.mjs
           - render/test/dialogue.check.mjs
           - render/test/moon.check.mjs

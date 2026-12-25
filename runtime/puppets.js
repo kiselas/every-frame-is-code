@@ -81,15 +81,15 @@ function solve(shoulder, goal, pole, arm, forearm) {
           wrist:shoulder.map((v,i)=>v+n[i]*length)};
 }
 
-function kit(T) {
-  const cube = new T.BoxGeometry(), materials = new Map();
+function kit(T, finish = null) {                          // finish: { geometry, material(color, unlit) } of finish.js
+  const cube = finish ? finish.geometry : new T.BoxGeometry(), materials = new Map();
   function group(parent,x=0,y=0,z=0) {
     const node = new T.Group();
     node.position.set(x,y,z);parent.add(node);return node;
   }
   function box(parent,color,x,y,z,w,h,d,unlit=false) {
     const key = color+'-'+unlit;
-    if (!materials.has(key)) materials.set(key,unlit ? new T.MeshBasicMaterial({color}) : new T.MeshLambertMaterial({color}));
+    if (!materials.has(key)) materials.set(key,finish ? finish.material(color,unlit) : unlit ? new T.MeshBasicMaterial({color}) : new T.MeshLambertMaterial({color}));
     const m = new T.Mesh(cube,materials.get(key));
     m.position.set(x,y,z);m.scale.set(w,h,d);
     m.castShadow = m.receiveShadow = !unlit;

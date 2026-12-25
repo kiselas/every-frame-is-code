@@ -196,6 +196,7 @@ async function encode(ctx, ch, raw) {
     for (const sample of samples) times.push(sample);
     return ff;
   } catch (error) {
+    if (pipeError) error = Object.assign(new Error(pipeError.message), { encoder: true });
     done -= samples.length;
     ff.stdin.destroy();
     ff.kill();
@@ -203,6 +204,14 @@ async function encode(ctx, ch, raw) {
     throw error;
   }
 }
+
+// An encoder that dies (nearly always: no memory for a moment) loses its chunk, not the film: the chunk is made again at the end, by fewer workers.
+const again = []; let alive = workers;
+function lost(ch, e) {
+  ch.tries = (ch.tries || 0) + 1; if (ch.tries > 2) throw e;
+  console.warn(`\nthe encoder stopped on frames ${ch.a}-${ch.b - 1} (${e.message}): they are made again`); again.push(ch);
+}
+const settle = p => p.done.catch(e => { done -= p.ch.b - p.ch.a; for (let i = times.length; i--;) if (times[i][0] >= p.ch.a / FPS && times[i][0] < p.ch.b / FPS - 1e-9) times.splice(i, 1); lost(p.ch, e); });
 
 async function worker(ctx) {
   let raw, previous;
@@ -215,12 +224,14 @@ async function worker(ctx) {
         console.warn(`Using ${still.toUpperCase()}:`, e.message);
       }
     }
-    while (next < chunks.length) {
-      const ch = chunks[next++];
+    for (;;) {
+      const ch = next < chunks.length ? chunks[next++] : again.shift();
+      if (!ch) { if (!previous) break; const p = previous; previous = null; await settle(p); continue; }      // the last flush can bring a chunk back
       let ff;
       try {
         ff = await encode(ctx, ch, raw);
       } catch (e) {
+        if (e.encoder) { lost(ch, e); if (alive > 1 && next < chunks.length) break; continue; }               // one browser less: that is the memory the others need
         if (requested !== 'auto' || !raw || e.name !== 'RawCaptureError') throw e;
         // Restart the entire failed chunk so the FFmpeg pipe has just one format.
         raw.close();
@@ -230,13 +241,14 @@ async function worker(ctx) {
       }
       // Overlap one encoder flush with capture of the next chunk.
       const flushed = previous;
-      previous = ff.done;
-      await flushed;
+      previous = { ch, done: ff.done };
+      if (flushed) await settle(flushed);
     }
+    if (previous) { const p = previous; previous = null; await settle(p); }
   } finally {
-    raw?.close();
+    alive--; raw?.close();
     leave([ctx.browser]);                                          // the join does not wait for Chrome to go away
-    await previous;
+    if (previous) await previous.done.catch(() => {});
   }
 }
 

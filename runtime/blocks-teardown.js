@@ -292,11 +292,13 @@ function wrap(ctx, f, text, size, width, maxLines) {
 }
 
 const plans = new WeakMap();                          // the parts of a picture do not change between frames
+let veil = null;
 Blocks.register('teardown', {
   claim: 'structure, mechanism, identity',
   doc: 'An object as parts on one vertical axis, listed from the top to the bottom. It stands closed, comes apart along the axis (the outer parts first), and every part is named in turn: its label has a leader that touches it, it grows and is the only one in the accent color, the others fade back. It holds, or closes again. 4 to 9 named parts.',
   params: {
     parts: { type: 'array', required: true, doc: `[{ id, shape, d, h, name?, job?, tone?, inside?, d2?, bore?, round?, flip?, grip?, button?, coils? }] from the top to the bottom. shape: ${Object.keys(SHAPES).join(' | ')}; d, h: width and height in any one unit; name: the label; job: what it does, a few words; tone: ${TONES.join(' | ')}; inside: the id of the hollow part it starts in; mat: with a light, what it is made of: ${Object.keys(Light.MATERIALS).join(' | ')} (default: by its shape and tone)` },
+    real: { type: 'seconds', doc: 'until then the object is a drawing, then a line of light goes up it and the parts under the line are solid, in the light of "light" (default day). It takes 1.3 s' },
     light: { type: 'string', doc: `solid parts in a lit scene instead of the drawing: ${Object.keys(Light.MOODS).join(', ')} (44-light.md). Without it the object is drawn with lines` },
     calls: { type: 'array', doc: '[{ part: id, at: seconds }] when each part is named, in any order (default: every named part from the top down, 1.8 s apart, after the object is open); []: no labels' },
     open: { type: 'seconds', doc: 'when the object starts to come apart (default: at); false: it stays closed; a negative number: it is already open at the first frame' },
@@ -338,19 +340,37 @@ Blocks.register('teardown', {
     // from the bottom up: a higher part covers a lower one. What is still (partly) inside its host is drawn between the host's back and front
     const hosted = q => { if (q.inside === undefined) return false; const h = posed.find(x => x.id === q.inside); return Math.abs(q.z - h.z) < (q.h + h.h) / 2 - 1e-6; };
     const up = [...posed].sort((a, b) => a.z - b.z);
-    if (p.light) {
-      if (!Light.MOODS[p.light]) throw new Error(`block "teardown": no light "${p.light}" (${Object.keys(Light.MOODS).join(', ')})`);
+    // real: the drawing becomes the thing. A line of light goes up the object: under it the parts are solid, over it they are still drawn
+    const mood = p.light || (num(p.real) ? 'day' : null), solid = !mood ? 0 : num(p.real) ? inOut(seg(t, p.real, p.real + 1.3)) : 1;
+    if (mood && !Light.MOODS[mood]) throw new Error(`block "teardown": no light "${mood}" (${Object.keys(Light.MOODS).join(', ')})`);
+    const reach = P.width / 2 * S * .5 + 60 * u, low = Y(now.bottom) + reach, front = lerp(low + 40 * u, Y(now.top) - reach, solid);
+    if (solid < 1) {
+      ctx.save(); if (solid > 0) { ctx.beginPath(); ctx.rect(-f.W, -f.H * 2, f.W * 2, f.H * 2 + front + 3 * u); ctx.clip(); }
+      for (const q of up) {
+        if (hosted(q)) continue;
+        const guests = up.filter(x => x.inside === q.id && hosted(x));
+        if (!guests.length) { drawPart(ctx, q, col(q), geo(q), lw); continue; }
+        drawPart(ctx, q, col(q), geo(q), lw, 'back');
+        for (const x of guests) drawPart(ctx, x, col(x), geo(x), lw);
+        drawPart(ctx, q, col(q), geo(q), lw, 'front');
+      }
+      ctx.restore();
+    }
+    if (solid > 0) {
       const named = posed.reduce((o, q) => { const c = cur.get(q.id) || 0; return [o[0] + c, o[1] + c * Y(q.z)]; }, [0, 0]);
-      const img = Solid.draw({ W: f.W, H: f.H, plan: P, mood: p.light, theme: T, hollow: isHollow, cx, cy, size: S, scale: bump, k, turn, focus: focus * .55, u, pool: { x: cx, y: cy + (named[0] ? named[1] * focus / named[0] : 0), r: Math.min(area.w, area.h) * .6 },
+      const img = Solid.draw({ W: f.W, H: f.H, plan: P, mood, theme: T, hollow: isHollow, cx, cy, size: S, scale: bump, k, turn, focus: focus * .55, u, pool: { x: cx, y: cy + (named[0] ? named[1] * focus / named[0] : 0), r: Math.min(area.w, area.h) * .6 },
         parts: posed.map(q => ({ q, S: S * q.m, y: Y(q.z), colors: col(q), cur: cur.get(q.id) || 0, recede: focus * (1 - (cur.get(q.id) || 0)) })) });
-      ctx.restore(); ctx.save(); ctx.drawImage(img, 0, 0, f.W, f.H);
-    } else for (const q of up) {
-      if (hosted(q)) continue;
-      const guests = up.filter(x => x.inside === q.id && hosted(x));
-      if (!guests.length) { drawPart(ctx, q, col(q), geo(q), lw); continue; }
-      drawPart(ctx, q, col(q), geo(q), lw, 'back');
-      for (const x of guests) drawPart(ctx, x, col(x), geo(x), lw);
-      drawPart(ctx, q, col(q), geo(q), lw, 'front');
+      ctx.restore(); ctx.save();
+      if (solid >= 1) ctx.drawImage(img, 0, 0, f.W, f.H);
+      else {
+        const y = cy + front * bump, half = Math.max(cx, f.W - cx), core = Math.min(.45, (P.width / 2 * S + 60 * u) / half / 2), glow = Math.sin(solid * Math.PI) ** .35;
+        // the scene is let in under the line, its shadow on the wall comes softly
+        if (!veil || veil.width !== f.W || veil.height !== f.H) veil = Object.assign(document.createElement('canvas'), { width: f.W, height: f.H });
+        const v = veil.getContext('2d'), m = v.createLinearGradient(0, y - 2 * u, 0, y + 5 * u); m.addColorStop(0, 'rgba(0,0,0,0)'); m.addColorStop(1, '#000');
+        v.globalCompositeOperation = 'copy'; v.drawImage(img, 0, 0, f.W, f.H); v.globalCompositeOperation = 'destination-in'; v.fillStyle = m; v.fillRect(0, 0, f.W, f.H); ctx.drawImage(veil, 0, 0);
+        const beam = ctx.createLinearGradient(cx - half, 0, cx + half, 0), hot = lum(T.bg) < lum(T.ink) ? T.ink : accent; for (const [at, c] of [[0, T.muted], [.5 - core, accent], [.5, hot], [.5 + core, accent], [1, T.muted]]) beam.addColorStop(at, c);
+        ctx.globalAlpha *= glow; ctx.fillStyle = beam; ctx.fillRect(cx - half, y - 3 * u, half * 2, 6 * u); ctx.globalAlpha *= .14; ctx.fillRect(cx - half, y - 16 * u, half * 2, 32 * u); ctx.globalAlpha *= .6; ctx.fillRect(cx - half, y - 34 * u, half * 2, 68 * u);
+      }
     }
     ctx.restore();
     if (labels <= 0 || !calls.length) return;

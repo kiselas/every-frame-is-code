@@ -69,7 +69,7 @@ function studio(T3, renderer, mood = 'day') {
 
 /** The lights of a scene. theme needs bg, ink, accent. lamps: what shines in the set, each { at, color, power }.
  *  studio: the scene has a studio around it, which gives light too, so the lamps are weaker. */
-function rig(T3, scene, { mood = 'day', theme, lamps = [], span = 9, studio = false } = {}) {
+function rig(T3, scene, { mood = 'day', theme, lamps = [], span = 9, studio = false, wall: wallAt = -3.46 } = {}) {
   const named = MOODS[mood], m = named && studio ? { ...named, fill: named.fill * .3, key: [named.key[0], named.key[1] * .62, named.key[2]], face: [named.face[0], named.face[1] * .4], rim: [named.rim[0], named.rim[1] * .7], shade: named.shade * .55 } : named; if (!m) throw new Error(`light: no mood "${mood}" (${Object.keys(MOODS).join(', ')})`);
   const colour = c => c === 'accent' ? theme.accent : c, dark = lum(rgb(theme.bg)) < .16;
   const tint = (c, k) => new T3.Color(c).lerp(new T3.Color(dark ? theme.ink : theme.bg), k);              // the room takes a little of the page's colour
@@ -83,7 +83,7 @@ function rig(T3, scene, { mood = 'day', theme, lamps = [], span = 9, studio = fa
   const points = lamps.map(l => { const p = new T3.PointLight(l.color, 0, l.reach || 14, 1.6); p.position.set(...l.at); scene.add(p); return { p, power: (l.power || 1) * 16 * m.lamp }; });
   const cap = bounds(mood, theme), state = { on: 0, focus: 0, x: 0 };
   // the page behind the scene takes the shadow of the key light
-  const wall = new T3.Mesh(new T3.PlaneGeometry(80, 60), new T3.ShadowMaterial({ color: m.wall[0], opacity: m.shade * (dark ? 1.5 : 1) })); wall.position.z = -3.46; wall.receiveShadow = true; scene.add(wall);
+  const wall = new T3.Mesh(new T3.PlaneGeometry(80, 60), new T3.ShadowMaterial({ color: m.wall[0], opacity: m.shade * (dark ? 1.5 : 1) })); wall.position.z = wallAt; wall.receiveShadow = true; scene.add(wall);
   return {
     mood, m, cap, state, wall, dark,
     set({ on = 0, focus = 0, x = 0, y = 1.8 } = {}) {
@@ -98,7 +98,7 @@ function rig(T3, scene, { mood = 'day', theme, lamps = [], span = 9, studio = fa
 
 // ---------------------------------------------------------------- the finishing pass
 const VERT = 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}';
-const GBUF = { v: 'varying vec3 n;varying float d;void main(){vec4 p=modelViewMatrix*vec4(position,1.);n=normalMatrix*normal;d=-p.z;gl_Position=projectionMatrix*p;}', f: 'varying vec3 n;varying float d;void main(){gl_FragColor=vec4(normalize(n),d);}' };
+const GBUF = { v: 'attribute vec3 corner;uniform float round_;varying vec3 n;varying float d;void main(){vec3 S=vec3(length(modelMatrix[0].xyz),length(modelMatrix[1].xyz),length(modelMatrix[2].xyz));bool box=dot(corner,corner)>.5;float r=min(round_,.42*min(S.x,min(S.y,S.z)));vec4 p=modelViewMatrix*vec4(box?corner*.5-corner*r/S+normal*r/S:position,1.);n=normalMatrix*(box?normal*S:normal);d=-p.z;gl_Position=projectionMatrix*p;}', f: 'varying vec3 n;varying float d;void main(){gl_FragColor=vec4(normalize(n),d);}' };
 // contact shade: 14 points on a spiral over the surface; the spiral turns from pixel to pixel in a 4x4 pattern, and the blur takes the pattern out
 const AO = `varying vec2 u;uniform sampler2D g;uniform mat4 P,I;uniform vec2 px;uniform float R,ortho;
 vec3 at(vec2 q,float d){vec4 r=I*vec4(q*2.-1.,-1.,1.);vec3 v=r.xyz/r.w;return ortho>.5?vec3(v.xy,-d):v*(d/-v.z);}
@@ -111,12 +111,20 @@ gl_FragColor=vec4(clamp(1.-sum/14.*2.5,0.,1.));}`;
 const AOBLUR = `varying vec2 u;uniform sampler2D a,g;uniform vec2 px;void main(){float d=texture2D(g,u).w,s=0.,w=0.;for(int y=0;y<4;y++)for(int x=0;x<4;x++){vec2 q=u+(vec2(float(x),float(y))-1.5)*px;float k=1./(1.+60.*abs(texture2D(g,q).w-d));s+=texture2D(a,q).x*k;w+=k;}gl_FragColor=vec4(s/w);}`;
 const BRIGHT = 'varying vec2 u;uniform sampler2D c;void main(){vec4 s=texture2D(c,u);float m=max(s.r,max(s.g,s.b));gl_FragColor=vec4(min(s.rgb,vec3(4.))*smoothstep(1.45,2.1,m),1.);}';
 const BLUR = 'varying vec2 u;uniform sampler2D c;uniform vec2 d;void main(){vec3 s=texture2D(c,u).rgb*.1964;s+=(texture2D(c,u+d*1.41).rgb+texture2D(c,u-d*1.41).rgb)*.2969;s+=(texture2D(c,u+d*3.29).rgb+texture2D(c,u-d*3.29).rgb)*.0945;s+=(texture2D(c,u+d*5.18).rgb+texture2D(c,u-d*5.18).rgb)*.0104;gl_FragColor=vec4(s,1.);}';
-const FINAL = `varying vec2 u;uniform sampler2D c,g,a,b;uniform vec2 px,size;uniform vec3 pool,poolC,shadeC,aoC;uniform float poolK,shadeK,edge,glow,aoK;
+const FINAL = `varying vec2 u;uniform sampler2D c,g,a,b;uniform vec2 px,size;uniform vec3 pool,poolC,shadeC,aoC;uniform float poolK,shadeK,edge,glow,aoK,soft;uniform mat4 P,I;uniform vec3 mirror,eye;
 vec3 enc(vec3 x){x=max(x,0.);return mix(x*12.92,1.055*pow(x,vec3(1./2.4))-.055,step(.0031308,x));}
 float hash(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
-void main(){vec4 s=texture2D(c,u);float ao=texture2D(a,u).x,al=clamp(s.a,0.,1.);
-vec4 n=texture2D(g,u),l=texture2D(g,u-vec2(px.x,0.)),r=texture2D(g,u+vec2(px.x,0.)),d=texture2D(g,u-vec2(0.,px.y)),t=texture2D(g,u+vec2(0.,px.y));
-float same=step(abs(l.w-n.w)+abs(r.w-n.w)+abs(d.w-n.w)+abs(t.w-n.w),.5),bend=clamp((r.x-l.x)+(t.y-d.y),-1.,1.)*same;
+void main(){vec4 s=texture2D(c,u),n=texture2D(g,u);float ao=texture2D(a,u).x,bl=0.;
+// what is far is out of focus; the taps do not reach what stands in front
+if(soft>0.&&(n.w>soft||n.w<=0.)){bl=n.w<=0.?1.:smoothstep(soft,soft*1.55,n.w);vec4 q=vec4(0.);float k=0.;for(int i=0;i<20;i++){float f=float(i),r=sqrt((f+.5)/20.)*7.5*bl;vec2 v=u+vec2(cos(f*2.4),sin(f*2.4))*r*px/1.6;float d=texture2D(g,v).w,w=d<=0.||d>soft?1.:0.;q+=min(texture2D(c,v),vec4(6.))*w;k+=w;}if(k>0.)s=q/k;ao=mix(ao,1.,bl*.6);}
+// a wet or polished surface that looks up: a ray goes from it over the picture until it meets something nearer than itself
+float wet=n.w>mirror.z?mirror.y:mirror.x;
+if(wet>0.&&n.w>0.&&n.y>.9){vec4 f=I*vec4(u*2.-1.,-1.,1.);vec3 p=f.xyz/f.w;p*=n.w/-p.z;vec3 e=normalize(p),h=p+eye,m=normalize(vec3(0.,1.,0.)+vec3(sin(h.x*7.+sin(h.z*3.)*2.)*.012+sin(h.x*23.+h.z*5.)*.006,0.,sin(h.z*9.+sin(h.x*4.)*1.6)*.02)),v=reflect(e,m);
+float go=.05*(1.+.8*hash(gl_FragCoord.xy)),far=0.;vec3 q=p,hit=vec3(0.);float got=0.;for(int i=0;i<30;i++){q+=v*go;far+=go;go*=1.135;vec4 w=P*vec4(q,1.);vec2 z=w.xy/w.w*.5+.5;if(z.x<0.||z.x>1.||z.y>1.||q.z>-1.)break;float d=texture2D(g,z).w;if(d>0.&&-q.z>d+.01&&-q.z-d<.35+go*1.6){vec4 k=texture2D(c,z);hit=min(k.rgb,vec3(3.));got=k.a*smoothstep(0.,.06,min(z.x,1.-z.x))*exp(-far*.16);break;}}
+float a=1.-clamp(dot(-e,m),0.,1.),k=wet*(.25+.75*a*a);s.rgb=mix(s.rgb*(1.-.22*wet),hit,got*k);}
+float al=clamp(s.a,0.,1.);
+vec4 l=texture2D(g,u-vec2(px.x,0.)),r=texture2D(g,u+vec2(px.x,0.)),d=texture2D(g,u-vec2(0.,px.y)),t=texture2D(g,u+vec2(0.,px.y));
+float same=step(abs(l.w-n.w)+abs(r.w-n.w)+abs(d.w-n.w)+abs(t.w-n.w),.5),bend=clamp((r.x-l.x)+(t.y-d.y),-1.,1.)*same*(1.-bl);
 vec3 x=al>0.?s.rgb/al:vec3(0.);x*=mix(aoC,vec3(1.),mix(1.,ao,aoK));x*=1.+edge*bend;x/=max(1.,max(x.r,max(x.g,x.b)));
 x=enc(x);x=mix(x,x*x*(3.-2.*x),.22);
 vec4 o=vec4(x*al,al);
@@ -138,10 +146,10 @@ function bench(T3, renderer, W, H) {
   const m = {
     ao: pass(AO, { g: t.g.texture, P: null, I: null, px: V(2 / W, 2 / H), R: .95, ortho: 0 }), aob: pass(AOBLUR, { a: t.ao.texture, g: t.g.texture, px: V(2 / W, 2 / H) }),
     bright: pass(BRIGHT, { c: t.color.texture }), blur: pass(BLUR, { c: null, d: V(0, 0) }),
-    final: pass(FINAL, { c: t.color.texture, g: t.g.texture, a: t.aob.texture, b: t.b1.texture, px: V(1.6 / W, 1.6 / H), size: V(W, H), pool: C(), poolC: C(), shadeC: C(), aoC: C(), poolK: 0, shadeK: 0, edge: .2, glow: .55, aoK: 1 }),
+    final: pass(FINAL, { c: t.color.texture, g: t.g.texture, a: t.aob.texture, b: t.b1.texture, px: V(1.6 / W, 1.6 / H), size: V(W, H), pool: C(), poolC: C(), shadeC: C(), aoC: C(), poolK: 0, shadeK: 0, soft: 0, P: null, I: null, mirror: C(), eye: C(), edge: .2, glow: .55, aoK: 1 }),
   };
   const quad = new T3.Mesh(new T3.PlaneGeometry(2, 2), m.final), stage = new T3.Scene(), eye = new T3.OrthographicCamera(-1, 1, 1, -1, 0, 1); quad.frustumCulled = false; stage.add(quad);
-  const gbuf = new T3.ShaderMaterial({ vertexShader: GBUF.v, fragmentShader: GBUF.f, blending: T3.NoBlending });
+  const gbuf = new T3.ShaderMaterial({ vertexShader: GBUF.v, fragmentShader: GBUF.f, blending: T3.NoBlending, uniforms: { round_: { value: 0 } } });
   const run = (material, to) => { quad.material = material; renderer.setRenderTarget(to); renderer.render(stage, eye); };
   b = { W, H, t, m, run, gbuf, free() { Object.values(t).forEach(x => x.dispose()); Object.values(m).forEach(x => x.dispose()); gbuf.dispose(); quad.geometry.dispose(); } };
   benches.set(renderer, b); return b;
@@ -152,13 +160,16 @@ function render(T3, renderer, scene, camera, rig, pool, { ao = 1, edge = .2, glo
   const W = renderer.domElement.width, H = renderer.domElement.height, B = bench(T3, renderer, W, H), { t, m, run } = B, U = m.final.uniforms;
   renderer.setRenderTarget(t.color); renderer.clear(); renderer.render(scene, camera);
   const shadows = renderer.shadowMap.autoUpdate; renderer.shadowMap.autoUpdate = false;                                  // the light has not moved since the pass above
-  scene.overrideMaterial = B.gbuf; renderer.setRenderTarget(t.g); renderer.clear(); renderer.render(scene, camera); scene.overrideMaterial = null; renderer.shadowMap.autoUpdate = shadows;
+  // rig.skip: glass, rays, rain: they are in the picture and not in its geometry
+  const seen = (rig.skip || []).filter(o => o.visible); seen.forEach(o => { o.visible = false; }); B.gbuf.uniforms.round_.value = rig.round || 0;
+  scene.overrideMaterial = B.gbuf; renderer.setRenderTarget(t.g); renderer.clear(); renderer.render(scene, camera); scene.overrideMaterial = null; seen.forEach(o => { o.visible = true; }); renderer.shadowMap.autoUpdate = shadows;
   m.ao.uniforms.P.value = camera.projectionMatrix; m.ao.uniforms.I.value = camera.projectionMatrixInverse; m.ao.uniforms.ortho.value = camera.isOrthographicCamera ? 1 : 0;
   run(m.ao, t.ao); run(m.aob, t.aob); run(m.bright, t.b1);
   for (const k of [1, 2.4]) { m.blur.uniforms.c.value = t.b1.texture; m.blur.uniforms.d.value.set(k * 4 / W, 0); run(m.blur, t.b2); m.blur.uniforms.c.value = t.b2.texture; m.blur.uniforms.d.value.set(0, k * 4 / H); run(m.blur, t.b1); }
   const f = rig.state.focus, L = rig.m;
   U.pool.value.set(pool.x, pool.y, pool.r * L.pool[2] * (1 - .22 * f)); U.poolC.value.set(...rgb(L.pool[0])); U.shadeC.value.set(...rgb(L.wall[0])); U.aoC.value.set(...mix(rgb(L.wall[0]), [.1, .08, .16], .4).map(v => v * v * .6));
-  U.poolK.value = rig.cap.pool; U.shadeK.value = rig.cap.wall; U.aoK.value = ao; U.edge.value = edge; U.glow.value = glow;
+  U.P.value = camera.projectionMatrix; U.I.value = camera.projectionMatrixInverse; U.eye.value.copy(camera.position); U.mirror.value.set(...(camera.isOrthographicCamera ? [0, 0, 0] : rig.mirror || [0, 0, 0]));      // [how wet, how wet behind the distance, the distance]
+  U.soft.value = rig.soft || 0; U.poolK.value = rig.cap.pool; U.shadeK.value = rig.cap.wall; U.aoK.value = ao; U.edge.value = edge; U.glow.value = glow;
   run(m.final, null);
   return renderer.domElement;
 }

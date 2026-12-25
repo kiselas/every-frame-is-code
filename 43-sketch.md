@@ -53,15 +53,17 @@ Four shots are enough when the joke is small: drop the escalation or the button.
 |---|---|
 | `cast` | two characters, `id: design`. The first stands on the left. A design is a preset, or `{ "preset": "kai", "outfit": "#335577" }` with any field of a [profile](30-character-factory.md) |
 | `lines` | what they say, in order. See below |
-| `set` | `plain`, `door`, `office`, `cafe` |
+| `set` | a small set: `plain`, `door`, `office`, `cafe`; or a whole place: `mall`, `street`, `metro`, `forest`, `fishing`, `beach`, `kitchen`, `gym`, `school`. See [45-places.md](45-places.md) |
+| `finish` | what everything is made of: `blocks`, `clay`, `vinyl`, `felt`, `paper`, `wood` |
+| `weather` | `rain`, `snow`, `leaves`, `dust` |
 | `on` | the moving part of the set is already on when the shot starts |
 | `light` | the mood of the light: `day`, `evening`, `night`, `neon`, `stage`. It closes in on the punchline by itself: [44-light.md](44-light.md) |
-| `prop` | an object on the counter between them: `cup`, `plant`, `laptop`, `box`, `phone` |
-| `frame` | `two`, or the id of the actor the camera favours. Leave it out and the block chooses |
+| `prop` | an object on the counter between them: `cup`, `plant`, `laptop`, `box`, `phone`, `coffee`, `bag`, `fish`, `thermos` |
+| `frame` | `two`, `wide` (the place around the actors; it may have no lines), or the id of the actor the camera favours. Leave it out and the block chooses |
 
 People: `nika`, `lika`, `kai`, `sora`. Robots: `beep`, `tiko`, `uno`, `pico`. Choose two silhouettes that differ at a glance. A person and a robot always do.
 
-Every set has one part that moves: the door opens, the screen in the office turns on, the lamps in the café turn on. A line moves it with `"cue": "on"` or `"cue": "off"`.
+Every set has one part that moves: the door opens, the screen in the office turns on, the lamps in the café turn on, a bear looks out in the forest. A line moves it with `"cue": "on"` or `"cue": "off"`.
 
 **Repeat the same `cast`, in the same order, and the same `set` in every shot.** The shots are one scene. The linter warns when they differ.
 

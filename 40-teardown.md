@@ -94,6 +94,8 @@ Copy `parts` unchanged into all three. Cut between them with `"in": "cut"`. The 
 
 Without `light` the object is drawn with lines, which suits a blueprint or a chalkboard. With `"light": "day"` (or `evening`, `night`, `neon`, `stage`, see [44-light.md](44-light.md)) the same parts are solid: metal mirrors a studio, plastic has soft highlights, the object throws a shadow on the page. The places, the sizes and the labels are the same in both, so a film can cut from the drawing to the thing.
 
+**The drawing becomes the thing.** Add `"real": { "$beat": 3 }`: until that moment the object is a drawing, then a line of light goes up it and the parts under the line are solid. It takes 1.3 seconds. Use it once, at the first look at the object; the next shots only need `light`. The example does it in its first shot.
+
 ```json
 "picture": { "block": "teardown", "light": "day", "parts": [ { "id": "led", "shape": "cap", "mat": "glow", ... } ] }
 ```

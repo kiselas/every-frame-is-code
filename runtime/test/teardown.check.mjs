@@ -15,7 +15,7 @@ const spec = JSON.parse(fs.readFileSync(path.join(root, 'examples/teardown/spec.
 const rect = a => Array.isArray(a) ? { x: a[0], y: a[1], w: a[2], h: a[3] } : a;
 const pictures = [{ name: 'sample', pic: Blocks.sample('teardown') }];
 // the example as it is, in a lit scene, and the same pictures as a drawing
-spec.shots.forEach((s, i) => { const pic = { ...T.resolveDeep(i, s.picture), area: rect(s.picture.area) }; pictures.push({ name: 'example:' + s.id, pic: { ...pic, light: undefined } }, { name: 'example:' + s.id + ' lit', pic }); });
+spec.shots.forEach((s, i) => { const pic = { ...T.resolveDeep(i, s.picture), area: rect(s.picture.area) }; pictures.push({ name: 'example:' + s.id, pic: { ...pic, light: undefined, real: undefined } }, { name: 'example:' + s.id + ' lit', pic }); });
 const shapes = Object.keys(SHAPES).filter(s => s !== 'tube'), half = Math.ceil(shapes.length / 2);
 for (const [k, list] of [shapes.slice(0, half), shapes.slice(half)].entries()) pictures.push({ name: 'shapes:' + (k + 1), pic: { block: 'teardown', dur: 1, open: .2, close: 13, parts: [...list, 'tube'].map((shape, i) => ({ id: shape, shape, d: 40, h: 14, name: 'A LONG NAME ' + shape.toUpperCase(), job: 'a job that takes three lines to say', grip: i % 2 === 0, button: true })) } });
 for (const light of ['evening', 'night', 'neon', 'stage']) pictures.push({ name: 'light:' + light, pic: { ...pictures.find(p => p.name === 'shapes:' + (light === 'night' || light === 'stage' ? 2 : 1)).pic, light } });
