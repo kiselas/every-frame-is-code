@@ -28,6 +28,7 @@ function allText(o, out = []) {
 }
 
 function create(spec, voice) {
+  spec = Timing.staged(spec);
   const T = Timing.resolve(spec, voice);
   const fmt = { W: 1080, H: 1920, FPS: 30, ...(spec.format || {}) }, style = spec.style || {};
   const display = style.display || 'Oswald', mono = style.mono || 'IBM Plex Mono';
@@ -58,9 +59,10 @@ function create(spec, voice) {
   }
 
   // ---------------------------------------------------------------- pictures: layers of blocks, anchors resolved to local seconds once
+  const PICTURES = Timing.follow(spec.shots.map((sh, i) => sh.picture && (Array.isArray(sh.picture) ? sh.picture : [sh.picture]).map(p => T.resolveDeep(i, p))), T.shots.map(s => s.dur));
   function pictureOf(i, pic) {
     if (!pic) return undefined;
-    const layers = (Array.isArray(pic) ? pic : [pic]).map(p => T.resolveDeep(i, p));
+    const layers = PICTURES[i];
     return (ctx, s, f) => {
       if (!global.Blocks) throw new Error('blocks.js is not loaded');
       for (const p of layers) global.Blocks.draw(ctx, s, f, p, p.area ? areaOf(p.area, f) : f.band);
@@ -129,6 +131,8 @@ function create(spec, voice) {
   const SFX = [];
   const recorded = k => !!(spec.sfx && spec.sfx[k] && spec.sfx[k].file);        // a kind with a recording is mixed by render/make.mjs (sfx-fit.mjs), not synthesized here
   spec.shots.forEach((sh, i) => (sh.sfx || []).forEach(e => { if (!recorded(e.kind)) SFX.push({ t: T.shots[i].start + T.anchor(i, e.at ?? 0), kind: e.kind, o: e }); }));
+  // a body that lands is heard: the scene knows when (48-scene.md). "sounds": false in the scene, or an effect of the author's own near it, keeps it quiet
+  if (global.Stage) PICTURES.forEach((list, i) => { for (const p of list || []) if (p && p.block === 'scene' && p.sounds !== false) for (const e of global.Stage.sounds(p, T.shots[i].dur)) { const t = T.shots[i].start + e.at; if (!SFX.some(x => x.kind === e.kind && Math.abs(x.t - t) < .25)) SFX.push({ t, kind: e.kind, o: e }); } });
   function score(ac, bus, f, at) {
     const zero = at(f.DURATION) - f.DURATION, now = ac.currentTime || 0;       // film time -> context time, also mid-film in the live preview
     if (SCORE) global.Chip.playScore(ac, 0, bus.out, SCORE, { timeOf: b => zero + f.time(b), from: now, gain: mu.gain ?? .55 });

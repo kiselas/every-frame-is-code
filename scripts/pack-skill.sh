@@ -49,6 +49,8 @@ git archive --prefix=motion-kit/ -o "$OUT" HEAD \
   44-light.md runtime/light.js runtime/test/light.test.mjs \
   45-places.md runtime/sets.js runtime/finish.js examples/fishing/spec.json examples/fishing/places.jpg examples/fishing/variants.jpg \
   46-looks.md runtime/look.js runtime/test/look.test.mjs runtime/test/look.check.mjs \
+  47-cast.md runtime/cast.js examples/wet-floor/cast.jpg \
+  48-scene.md runtime/blocks-stage.js runtime/figure.js runtime/staging.js runtime/test/scene.test.mjs runtime/test/scene.check.mjs examples/wet-floor/spec.json examples/wet-floor/preview.jpg examples/wet-floor/stagings.jpg \
   43-sketch.md runtime/blocks-sketch.js runtime/three-classic.js runtime/test/sketch.test.mjs runtime/test/sketch.check.mjs \
   examples/sketch/spec.json examples/sketch/preview.jpg \
   41-beat-sync.md render/beat-sync.mjs examples/beat/spec.json examples/beat/track.mjs examples/beat/track.mp3 \

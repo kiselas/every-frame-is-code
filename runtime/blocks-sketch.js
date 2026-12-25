@@ -1,5 +1,5 @@
 // The sketch block: a joke played by two block puppets in one scene, with the lines in speech bubbles (43-sketch.md).
-// needs: three-classic.js, vendor/three-0.160.1/three.min.js, puppets.js, acting.js, speech.js, light.js, finish.js, sets.js
+// needs: three-classic.js, vendor/three-0.160.1/three.min.js, puppets.js, acting.js, speech.js, light.js, finish.js, sets.js, cast.js
 //
 // The spec names the cast, the set and the lines. The block decides the rest: who stands where, who looks at whom, how long a line stays,
 // the stillness before the punchline, the framing, the place and the size of a bubble. A pure function of the shot's local time.
@@ -10,9 +10,9 @@
 //   Sketch.poseAt(plan, cast, k, t)  the puppet controls of actor k (0 left, 1 right) at t
 //   Sketch.review(shots, durs)       what the linter says about the sketch shots of a spec
 (function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory(require('./blocks.js'), require('./puppets.js'), require('./acting.js'), require('./speech.js'), require('./light.js'), require('./finish.js'), require('./sets.js'));
-  else root.Sketch = factory(root.Blocks, root.Puppets, root.Acting, root.SpeechTrack, root.Light, root.Finish, root.Sets);
-})(typeof self !== 'undefined' ? self : this, function (Blocks, Puppets, Acting, Speech, Light, Finish, Sets) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./blocks.js'), require('./puppets.js'), require('./acting.js'), require('./speech.js'), require('./light.js'), require('./finish.js'), require('./sets.js'), require('./cast.js'));
+  else root.Sketch = factory(root.Blocks, root.Puppets, root.Acting, root.SpeechTrack, root.Light, root.Finish, root.Sets, root.Cast);
+})(typeof self !== 'undefined' ? self : this, function (Blocks, Puppets, Acting, Speech, Light, Finish, Sets, Cast) {
 'use strict';
 const { SETS, PROPS, WEATHER, paletteOf } = Sets;
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -47,26 +47,30 @@ const ACTS = {
   facepalm: { still: .6, gaze: 'down', hold: { pitch: .43, blink: 1, brow: .3, raise: -.4, lift: -.1, near: 1, nearIn: 1, nearReach: .75 } },
 };
 const actOf = name => ACTS[name] || (Acting.names.includes(name) ? { cue: name } : null);
-/** What the actors do when the author does not say: from the punctuation, and from being the punchline. */
-function inferActs(line) {
-  if (line.punch) return ['deadpan', 'freeze'];
-  if (/\?\s*$/.test(line.text)) return ['ask', 'think'];
-  if (/!\s*$/.test(line.text)) return ['insist', 'doubt'];
-  return words(line.text).length <= 2 ? ['nod', 'listen'] : ['talk', 'listen'];
+/** What the actors do when the author does not say: from the punctuation, from being the punchline, and from who they are (the manner of cast.js). */
+function inferActs(line, says = {}, hears = {}, own = false) {
+  const kind = line.punch ? 'punch' : /\?\s*$/.test(line.text) ? 'ask' : /!\s*$/.test(line.text) ? 'insist' : words(line.text).length <= 2 ? 'short' : 'talk';
+  const act = { punch: 'deadpan', ask: 'ask', insist: 'insist', short: 'nod', talk: 'talk' }[kind], react = { punch: 'freeze', ask: 'think', insist: 'doubt' }[kind] || 'listen';
+  return [(own && says.sign) || says[kind] || act, (kind === 'punch' ? hears.punched : hears.react) || react];
 }
 
 // ---------------------------------------------------------------- the cast
-/** { id: "kai" | { "preset": "kai", ...fields of Puppets.profile } }, the first id stands on the left. -> [{ id, profile }] */
-function castOf(cast) {
+/** The name of a ready character (cast.js) in a design: "janitor" or { "preset": "janitor", ... }; null for a design of puppets.js. */
+const readyOf = v => { const name = typeof v === 'string' ? v : v && v.preset; return typeof name === 'string' && Object.hasOwn(Cast.CAST, name) ? name : null; };
+/** { id: "janitor" | "kai" | { "preset": "kai", ...fields of Puppets.profile } }, the first id stands on the left. -> [{ id, profile, ready?, manner, holds }] */
+function castOf(cast, [least, most] = [2, 2]) {
   const entries = cast && typeof cast === 'object' && !Array.isArray(cast) ? Object.entries(cast) : [];
-  if (entries.length !== 2) throw new Error('sketch: "cast" names exactly two characters, the left one first: { "ann": "lika", "bob": "uno" }');
+  if (most > 2 && (entries.length < least || entries.length > most)) throw new Error(`scene: "cast" names ${least} to ${most} characters: { "ann": "cashier", "bob": "guard" }`);
+  if (most === 2 && entries.length !== 2) throw new Error('sketch: "cast" names exactly two characters, the left one first: { "ann": "lika", "bob": "uno" }');
   return entries.map(([id, v]) => {
-    if (typeof v === 'string') return { id, profile: Puppets.profile(v) };
-    const { preset, ...own } = v || {};
-    return { id, profile: Puppets.profile(preset ? { ...Puppets.profile(preset), ...own } : own) };
+    const ready = readyOf(v), base = ready ? Cast.CAST[ready].profile : null, more = { ready, manner: ready ? Cast.CAST[ready].manner : {} };
+    if (typeof v === 'string') return { id, profile: Puppets.profile(base || v), holds: ready ? Cast.CAST[ready].holds : null, ...more };
+    const { preset, holds, ...own } = v || {};
+    if (holds && holds !== 'nothing' && !Cast.HOLDS[holds]) throw new Error(`sketch: nobody can hold "${holds}" (${Object.keys(Cast.HOLDS).join(', ')}, nothing)`);
+    return { id, profile: Puppets.profile(preset ? { ...(base || Puppets.profile(preset)), ...own } : own), holds: holds === 'nothing' ? null : holds || (ready ? Cast.CAST[ready].holds : null), ...more };
   });
 }
-const headTopOf = p => p.type === 'bot' ? 2.38 + ({ antenna: 1.95, beret: 1.9, visor: 1.4, beanie: 1.95 }[p.accessory] || 1.05) : 2.85 + ({ sweep: 1.9, quiff: 1.65, puffs: 1.75 }[p.haircut] || 1.6);
+const headTopOf = p => p.type === 'bot' ? 2.38 + ({ antenna: 1.95, beret: 1.9, visor: 1.4, beanie: 1.95 }[p.accessory] || 1.05) : 2.85 + Math.max({ sweep: 1.9, quiff: 1.65, puffs: 1.75, crop: 1.35, bun: 1.86, bald: 1.25 }[p.haircut] || 1.6, { cap: 1.8, snapback: 1.85, ushanka: 1.85, helmet: 1.85 }[p.accessory] || 0);
 
 // ---------------------------------------------------------------- the lines on the clock
 // a mouth track made from the letters of a line, in the format of runtime/speech.js: a recorded voice replaces it with its own track
@@ -95,7 +99,8 @@ function plan(p, dur) {
     const next = src[i + 1];
     l.end = next ? next.at - (next.punch ? BEAT : GAP) : dur;
     l.up = l.end - l.at;
-    const [act, react] = inferActs(l);
+    const who = p.cast && p.cast[l.who], other = p.cast && Object.entries(p.cast).find(([id]) => id !== l.who), ready = readyOf(who), hears = readyOf(other && other[1]);
+    const [act, react] = inferActs(l, ready ? Cast.CAST[ready].manner : {}, hears ? Cast.CAST[hears].manner : {}, !!ready && Cast.isOwn(ready, l.text));
     l.act = l.act || act; l.react = l.react || react;
     l.mouth = mouthTrack(l.text, Math.max(.3, Math.min(l.up, l.need) * .9));
   });
@@ -111,7 +116,8 @@ function poseAt(lines, cast, k, t) {
   // the stillness before a punchline
   let still = 0;
   for (const l of lines) if (l.punch) still = Math.max(still, inside(t, l.at - BEAT, l.at + .1, .15));
-  let pose = { yaw: side * REST.yaw, look: side * REST.look, smile: .12 }, viewer = 0, down = 0, mouth = null;
+  const M = cast[k].manner || {}, tempo = M.tempo || 1, sway = M.sway ?? 1;                    // who they are: how they stand, look around and breathe
+  let pose = { yaw: side * REST.yaw, look: side * REST.look, smile: M.smile ?? .12, brow: M.brow || 0, raise: M.raise || 0, tilt: M.tilt || 0, pitch: M.pitch || 0, lean: side * (M.lean || 0) }, viewer = 0, down = 0, mouth = null;
   const cues = [];
   for (const l of lines) {
     const speaks = l.who === id, a = actOf(speaks ? l.act : l.react);
@@ -132,10 +138,12 @@ function poseAt(lines, cast, k, t) {
   pose.yaw *= 1 - viewer * .92 - down * .45; pose.look *= 1 - viewer - down * .7;
   // breathing, a slow sway and blinks; all of it stops with the scene
   const live = 1 - still, ph = k * 1.9 + .6;
-  pose.breath = (pose.breath || 0) + live * .5 * Math.sin(t * 2.4 + ph);
-  pose.lift = (pose.lift || 0) + live * .035 * Math.sin(t * 2.4 + ph - .4);
-  pose.roll = (pose.roll || 0) + live * .03 * Math.sin(t * 1.3 + ph);
-  pose.yaw += live * .035 * Math.sin(t * .9 + ph);
+  pose.breath = (pose.breath || 0) + live * .5 * Math.sin(t * 2.4 * tempo + ph);
+  pose.lift = (pose.lift || 0) + live * .035 * Math.sin(t * 2.4 * tempo + ph - .4);
+  pose.roll = (pose.roll || 0) + live * .03 * sway * Math.sin(t * 1.3 * tempo + ph);
+  pose.yaw += live * .035 * sway * Math.sin(t * .9 * tempo + ph);
+  if (M.scan) { const w = live * (mouth ? .3 : 1), q = Math.sin(t * .8 * tempo + ph); pose.yaw += w * M.scan * q; pose.look = clamp(pose.look + w * M.scan * 2 * q, -1, 1); }
+  if (M.nod) pose.pitch = (pose.pitch || 0) + live * M.nod * Math.sin(t * 3.1 + ph);
   const every = k ? 3.3 : 2.7, c = (t + k * 1.3 + .9) % every;
   pose.blink = Math.max(pose.blink || 0, still > .5 ? 0 : clamp(Puppets.blink(c, [every / 2])));
   for (const [cue, u, o] of cues) pose = Acting.apply(pose, cue, u, o);
@@ -146,8 +154,9 @@ function poseAt(lines, cast, k, t) {
 
 // ---------------------------------------------------------------- staging, in pixels
 /** Whom the camera favours: 'two', or the id of an actor. By default the only speaker of the shot. */
-function focusOf(p, cast) {
+function focusOf(p, cast, says = false) {
   if (p.frame && p.frame !== 'auto') return p.frame;
+  if (says && SETS[p.set] && SETS[p.set].whole) return 'wide';                               // the statement needs the room over the place
   const who = new Set((p.lines || []).map(l => l.who));
   return who.size === 1 && cast.some(c => who.has(c.id)) ? [...who][0] : 'two';
 }
@@ -212,32 +221,44 @@ function bubble(st, k, w, h, pad, u = 1) {
 
 // ---------------------------------------------------------------- Three.js: one renderer for the page, one scene per cast, set and theme
 let renderer = null; const scenes = new Map();
-function sceneOf(T3, cast, p, T, font) {
-  const key = JSON.stringify([cast.map(c => c.profile), p.set, p.prop || '', p.light, p.finish, p.weather, p.sign || '', T.bg, T.ink, T.muted, T.accent, T.card, T.ok]);
-  if (scenes.has(key)) return scenes.get(key);
-  const scene = new T3.Scene(), finish = Finish.create(T3, p.finish), kit = Puppets.kit(T3, finish), c = paletteOf(T), set = SETS[p.set], shine = 1 + .9 * Light.MOODS[p.light].lamp, skip = [];
+/** The renderer of the page, at this size. */
+function rendererOf(T3, W, H) {
+  if (!renderer) { renderer = new T3.WebGLRenderer({ antialias: false /* light.js smooths the edges in a target of its own */, alpha: true, preserveDrawingBuffer: true }); renderer.shadowMap.enabled = true; renderer.shadowMap.type = T3.PCFSoftShadowMap; renderer.setClearColor(0, 0); }
+  if (renderer.domElement.width !== W || renderer.domElement.height !== H) renderer.setSize(W, H, false);
+  return renderer;
+}
+/** An empty scene and everything a place is built with: the tools of sets.js. skip: what the finishing pass does not see. */
+function workshop(T3, p, T, font) {
+  const scene = new T3.Scene(), finish = Finish.create(T3, p.finish), kit = Puppets.kit(T3, finish), c = paletteOf(T), shine = 1 + .9 * Light.MOODS[p.light].lamp, skip = [];
   // what shines in a set shines harder the darker the room is: above 1.45 the finishing pass lets it glow (light.js)
   const box = (...a) => { const m = kit.box(...a); if (a[8]) { m.material = m.material.clone(); m.material.color.multiplyScalar(shine); } return m; };
   const shapes = new Map(), stuff = new Map(), shape = (k, make) => { if (!shapes.has(k)) shapes.set(k, make()); return shapes.get(k); };
   const solid = (parent, geometry, color, x, y, z, unlit) => { const k = color + unlit; if (!stuff.has(k)) { const m = finish.material(color, unlit); if (unlit) m.color.multiplyScalar(shine); stuff.set(k, m); } const m = new T3.Mesh(geometry, stuff.get(k)); m.position.set(x, y, z); m.castShadow = m.receiveShadow = !unlit; parent.add(m); return m; };
-  const tools = { ...kit, box, scene, c, n: Sets.natural(T, c.dark),
+  const tools = { ...kit, box, scene, c, n: Sets.natural(T, c.dark), w: Sets.wallOf(T, c.dark),
     cyl: (g, color, x, y, z, r, h, unlit = false, sides = 14) => solid(g, shape(`c${r}|${h}|${sides}`, () => new T3.CylinderGeometry(r, r, h, sides)), color, x, y, z, unlit),
     ball: (g, color, x, y, z, r, unlit = false) => solid(g, shape('b' + r, () => new T3.IcosahedronGeometry(r, 3)), color, x, y, z, unlit),
     // glass, rays of light: no shadow, and the finishing pass does not see them
     clear: (g, color, x, y, z, w, h, d, opacity) => { const m = new T3.Mesh(shape('q', () => new T3.BoxGeometry()), new T3.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false })); m.position.set(x, y, z); m.scale.set(w, h, d); g.add(m); skip.push(m); return m; },
     // a lit sign with a word on it: `sign` of the picture, or the set's own
-    sign(g, text, x, y, z, w, h) {
-      const cv = Object.assign(document.createElement('canvas'), { width: 1024, height: Math.round(1024 * h / w) }), q = cv.getContext('2d'), word = String(p.sign || text), m = new T3.Mesh(new T3.PlaneGeometry(w, h), new T3.MeshBasicMaterial({ color: '#ffffff', map: null }));
+    sign(g, text, x, y, z, w, h, { color = T.accent, fixed = false } = {}) {
+      const cv = Object.assign(document.createElement('canvas'), { width: 1024, height: Math.round(1024 * h / w) }), q = cv.getContext('2d'), word = String(fixed ? text : p.sign || text), m = new T3.Mesh(new T3.PlaneGeometry(w, h), new T3.MeshBasicMaterial({ color: '#ffffff', map: null }));
       let size = cv.height * .78; const set = () => { q.font = `700 ${size}px ${font || 'sans-serif'}`; }; set(); size *= Math.min(1, cv.width * .88 / q.measureText(word).width); set();
-      q.fillStyle = T.accent; q.fillRect(0, 0, cv.width, cv.height); q.fillStyle = Light.contrast('#ffffff', T.accent) >= Light.contrast(T.ink, T.accent) ? '#ffffff' : T.ink; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText(word, cv.width / 2, cv.height * .54);
+      q.fillStyle = color; q.fillRect(0, 0, cv.width, cv.height); q.fillStyle = Light.contrast('#ffffff', color) >= Light.contrast('#20242c', color) ? '#ffffff' : '#20242c'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText(word, cv.width / 2, cv.height * .54);
       const map = new T3.CanvasTexture(cv); map.colorSpace = T3.SRGBColorSpace; map.anisotropy = 4; m.material.map = map; m.position.set(x, y, z); g.add(m); return Object.assign(m, { lit(on) { m.material.color.setScalar(lerp(.5, 1 + .28 * Light.MOODS[p.light].lamp, on)); } });
     } };
+  return { scene, finish, kit, tools, c, skip };
+}
+function sceneOf(T3, cast, p, T, font) {
+  const key = JSON.stringify([cast.map(c => [c.profile, c.holds]), p.set, p.prop || '', p.light, p.finish, p.weather, p.sign || '', T.bg, T.ink, T.muted, T.accent, T.card, T.ok]);
+  if (scenes.has(key)) return scenes.get(key);
+  const { scene, finish, kit, tools, c, skip } = workshop(T3, p, T, font), set = SETS[p.set];
   const lamps = (set.lamps || []).map(l => ({ ...l, color: c.glow })), rig = Light.rig(T3, scene, { mood: p.light, theme: T, lamps, studio: finish.studio, wall: set.wall, span: set.span });
   if (finish.studio) scene.environment = Light.studio(T3, renderer, p.light);
   if (set.front) set.front(tools); else Sets.counter(tools, c.wood, c.line, c.deep, c.line);      // the counter hides what a puppet has not: legs
   const move = set.build(tools), sky = Sets.weather(T3, scene, p.weather); if (sky) skip.push(sky.mesh);
   if (p.prop) PROPS[p.prop](tools, kit.group(scene, 0, 0, 1.55));
   const actors = cast.map((a, i) => kit.actor(scene, a.profile, i ? PLACE : -PLACE));
+  cast.forEach((a, i) => { if (a.holds) Cast.HOLDS[a.holds](tools, actors[i].root.getObjectByName(i ? 'rightHand' : 'leftHand'), i ? 1 : -1); });      // the outer hand: the other one talks to the partner
   Object.assign(rig, { skip, round: finish.round, soft: set.far || 0, mirror: (([near, far, from]) => [near, Math.max(near, far), from])([Math.max(p.weather === 'rain' ? .8 : 0, finish.mirror), ...(set.water || [0, 0])]) });
   const made = { scene, move, sky, actors, rig, camera: new T3.PerspectiveCamera() };
   made.camera.matrixAutoUpdate = true; scenes.set(key, made);
@@ -245,8 +266,7 @@ function sceneOf(T3, cast, p, T, font) {
 }
 function render3d(W, H, cast, p, T, st, lines, t, g, font) {
   const T3 = globalThis.THREE; if (!T3) throw new Error('sketch: Three.js is not loaded (build the page with render/make.mjs)');
-  if (!renderer) { renderer = new T3.WebGLRenderer({ antialias: false /* light.js smooths the edges in a target of its own */, alpha: true, preserveDrawingBuffer: true }); renderer.shadowMap.enabled = true; renderer.shadowMap.type = T3.PCFSoftShadowMap; renderer.setClearColor(0, 0); }
-  if (renderer.domElement.width !== W || renderer.domElement.height !== H) renderer.setSize(W, H, false);
+  rendererOf(T3, W, H);
   const S = sceneOf(T3, cast, p, T, font), q = FAR * st.scale, cam = S.camera;
   S.actors.forEach((a, k) => a(poseAt(lines, cast, k, t)));
   const on = onAt(p, lines, t), aim = aimAt(p, lines, cast, t);
@@ -305,23 +325,23 @@ function frameOf(f, p, area, shot, cast, lines, t, dur) {
   const B = f.band, full = !p.area && (!area || (area.x === B.x && area.y === B.y && area.w === B.w && area.h === B.h));
   const rect = full ? { x: 0, y: 0, w: f.W, h: f.H } : area, u = f.u || 1, top = full ? sayBottom(shot, f.margin.y) + (shot && (shot.says || []).length ? 10 * u : 0) : area.y;
   const zone = full ? { x: f.margin.x, y: top + 4 * u, w: f.W - f.margin.x * 2, h: 0 } : { x: area.x + 6 * u, y: top + 6 * u, w: area.w - 12 * u, h: 0 };
-  return { ...stage({ W: f.W, H: f.H, rect, zone, full, cast, focus: focusOf(p, cast), lines, t, dur }), rect, full };
+  return { ...stage({ W: f.W, H: f.H, rect, zone, full, cast, focus: focusOf(p, cast, !!(shot && (shot.says || []).length)), lines, t, dur }), rect, full };
 }
 
 Blocks.register('sketch', {
   claim: 'identity, change',
   doc: 'Two block puppets play a joke in one scene. The spec gives the cast, the set and the lines; the block stages them: speech bubbles over the speaker, the listener reacting, a still beat before the punchline, a framing per shot. Fills the whole frame unless it gets an area.',
   params: {
-    cast: { type: 'object', required: true, doc: '{ id: design, id: design }: the left actor, then the right one. A design is a preset of puppets.js (nika, lika, kai, sora, beep, tiko, uno, pico) or { preset, ...fields of a profile }' },
+    cast: { type: 'object', required: true, doc: `{ id: design, id: design }: the left actor, then the right one. A design is a ready character of cast.js (${Object.keys(Cast.CAST).join(', ')}: 47-cast.md), a preset of puppets.js (nika, lika, kai, sora, beep, tiko, uno, pico) or { preset, holds?, ...fields of a profile }` },
     lines: { type: 'array', doc: 'required, except in a shot with frame wide. [{ who, text, at?: seconds, act?, react?, punch?: true, cue?: "on" | "off" }] in order. at: when the bubble appears (default: when the line before it has been read); act: what the speaker does; react: what the listener does; punch: this is the punchline; cue: the moving part of the set' },
     set: { type: 'string', default: 'plain', doc: `the place: ${Object.entries(SETS).map(([k, v]) => `${k} (${v.doc})`).join(', ')}` },
     on: { type: 'boolean', default: false, doc: 'the state of the moving part of the set when the shot starts: the door is open, the screen or the lamps are on' },
     finish: { type: 'string', default: 'blocks', doc: `what everything is made of: ${Object.entries(Finish.FINISHES).map(([k, v]) => `${k} (${v.doc})`).join(', ')} (45-places.md)` },
     weather: { type: 'string', default: 'none', doc: `in the air: ${Object.keys(WEATHER).join(', ')}` },
-    sign: { type: 'string', doc: 'the word on the big sign of the mall (default SALE)' },
+    sign: { type: 'string', doc: 'the word on the sign of the place: the mall (SALE), the shutter of the post office (13:00–14:00)' },
     prop: { type: 'string', doc: `an object on the counter between the actors: ${Object.keys(PROPS).join(', ')}` },
     light: { type: 'string', default: 'day', doc: `the light of the scene: ${Object.entries(Light.MOODS).map(([k, v]) => `${k} (${v.doc})`).join(', ')}. In every mood it closes in on the speaker of the punchline (44-light.md)` },
-    frame: { type: 'string', default: 'auto', doc: "'two', 'wide' (the place around the actors: open a sketch with it), or the id of the actor the camera favours. auto: the only speaker of the shot, else two" },
+    frame: { type: 'string', default: 'auto', doc: "'two', 'wide' (the place around the actors: open a sketch with it), or the id of the actor the camera favours. auto: wide when a statement stands over a whole place, else the only speaker of the shot, else two" },
   },
   sample: { block: 'sketch', cast: { sora: 'sora', kai: 'kai' }, set: 'office', prop: 'plant', lines: [{ who: 'sora', text: 'I talk to my plant every day.' }, { who: 'kai', text: 'Does it help?' }, { who: 'sora', text: 'It asked for a transfer.', punch: true }] },
   draw(ctx, s, f, p, area) {
@@ -342,7 +362,7 @@ const TODO = s => typeof s === 'string' && s.includes('TODO');
 function problems(p) {
   const out = [], add = (message, fix) => out.push({ message, fix });
   let ids = null;
-  try { ids = castOf(p.cast).map(c => c.id); } catch (e) { add(`the cast: ${e.message.replace(/^sketch: /, '')}`, `designs: ${Object.keys(Puppets.presets).join(', ')}, or { "preset": "kai", "outfit": "#335577" }`); }
+  try { ids = castOf(p.cast).map(c => c.id); } catch (e) { add(`the cast: ${e.message.replace(/^sketch: /, '')}`, `ready characters: ${Object.keys(Cast.CAST).join(', ')}; designs: ${Object.keys(Puppets.presets).join(', ')}; or { "preset": "kai", "outfit": "#335577" }`); }
   if (p.set !== undefined && !SETS[p.set]) add(`unknown set "${p.set}"`, `one of: ${Object.keys(SETS).join(', ')}`);
   if (p.light !== undefined && !Light.MOODS[p.light]) add(`unknown light "${p.light}"`, `one of: ${Object.keys(Light.MOODS).join(', ')}`);
   if (p.finish !== undefined && !Finish.FINISHES[p.finish]) add(`unknown finish "${p.finish}"`, `one of: ${Object.keys(Finish.FINISHES).join(', ')}`);
@@ -395,5 +415,5 @@ function review(shots, durs = null) {
   return out;
 }
 
-return { plan, stage, wrap, bubble, poseAt, castOf, focusOf, frameOf, onAt, need, mouthTrack, review, problems, ACTS, SETS, PROPS, BEAT };
+return { workshop, rendererOf, actOf, inferActs, readyOf, headTopOf, words, plan, stage, wrap, bubble, poseAt, castOf, focusOf, frameOf, onAt, need, mouthTrack, review, problems, ACTS, SETS, PROPS, BEAT };
 });

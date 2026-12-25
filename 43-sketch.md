@@ -6,6 +6,8 @@ A sketch is a short comic scene: two characters, one place, one joke. The [short
 
 The film is silent. The lines are read, not heard, so the joke has to work on paper.
 
+This chapter is about a talk: two of them behind a counter. If something has to happen with the whole body (they walk in, sit on a bench, slip and fall, and the camera shows it again), read [48-scene.md](48-scene.md). The advice about jokes here holds for both.
+
 ## From a topic to a film
 
 1. Take the topic and find one absurd rule in it. "Smart locks" gives: *the lock judges everything you say as a password*.
@@ -51,9 +53,9 @@ Four shots are enough when the joke is small: drop the escalation or the button.
 
 | Parameter | Meaning |
 |---|---|
-| `cast` | two characters, `id: design`. The first stands on the left. A design is a preset, or `{ "preset": "kai", "outfit": "#335577" }` with any field of a [profile](30-character-factory.md) |
+| `cast` | two characters, `id: design`. The first stands on the left. A design is a [ready character](47-cast.md) like `cashier` or `janitor`, a preset, or `{ "preset": "kai", "outfit": "#335577" }` with any field of a [profile](30-character-factory.md) |
 | `lines` | what they say, in order. See below |
-| `set` | a small set: `plain`, `door`, `office`, `cafe`; or a whole place: `mall`, `street`, `metro`, `forest`, `fishing`, `beach`, `kitchen`, `gym`, `school`. See [45-places.md](45-places.md) |
+| `set` | a small set: `plain`, `door`, `office`, `cafe`; or a whole place, from `supermarket` and `yard` to `fishing`: sixteen of them. See [45-places.md](45-places.md) |
 | `finish` | what everything is made of: `blocks`, `clay`, `vinyl`, `felt`, `paper`, `wood` |
 | `weather` | `rain`, `snow`, `leaves`, `dust` |
 | `on` | the moving part of the set is already on when the shot starts |

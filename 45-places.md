@@ -1,6 +1,6 @@
 # Places and materials for a sketch
 
-A joke is funnier in a place. The [sketch](43-sketch.md) has thirteen of them, and each can be built of six materials, in any light and in any style pack. [sets.js](runtime/sets.js) holds the places, [finish.js](runtime/finish.js) the materials.
+A joke is funnier in a place. The [sketch](43-sketch.md) and the [scene](48-scene.md) have twenty of them, and each can be built of six materials, in any light and in any style pack. [sets.js](runtime/sets.js) holds the places, [finish.js](runtime/finish.js) the materials.
 
 [![Nine places of the sketch in different materials and lights](examples/fishing/places.jpg)](examples/fishing/spec.json)
 
@@ -22,9 +22,18 @@ A joke is funnier in a place. The [sketch](43-sketch.md) has thirteen of them, a
 | `kitchen` | tiles, a stove with a steaming pan, a window, a fridge | the fridge opens and shines |
 | `gym` | a mirror, a rack, a runner on a treadmill | somebody lifts a huge barbell behind them |
 | `school` | a blackboard, a map, a skeleton, a clock | the skeleton waves |
+| `supermarket` | long shelves, yellow price tags, a till with a belt, people with trolleys | the pyramid of cans falls, and there is somebody behind it |
+| `yard` | the yard of a block of flats: an entrance, a bench with two grannies, a car | the neighbours look out of every window |
+| `housing` | the office of a housing company: old pipes, a drip and a bucket, folders | the pipe under the ceiling bursts |
+| `services` | a public service centre: numbered windows, a board with the queue | the board calls a number and the whole queue jumps |
+| `post` | a post office: a glass window, shelves of parcels | the shutter comes down: a break |
+| `clinic` | a corridor, a door with a number, an eye chart, patients | a nurse comes out with a huge syringe |
+| `gas` | pumps under a lit roof, a shop, a board with the prices | the prices jump up |
 | `door`, `office`, `cafe`, `plain` | the small sets of [43-sketch.md](43-sketch.md) | the door, the screen, the lamps |
 
 **The moving part is a second comedian.** The two talk, and the thing behind them does the joke. The strongest places for the cue are the still beat before the punchline and the line "Behind you."
+
+In a [scene](48-scene.md) every place also brings its own staging: a till in the supermarket, a bench in the yard, a boat on the lake. The characters stand, sit and fall there with their whole body.
 
 The people, the cars and the water move by themselves. They are a function of the film's time, so a cut inside the scene does not make them jump.
 
@@ -72,7 +81,7 @@ bench: {
 - **The numbers.** The actors stand at x −1.9 and 1.9, z 0, up to y 4.75. The camera is at y 3.4, z 15. The counter ends at y 0, the ground outdoors is y −1.2.
 - **What can be seen.** The heads hide the middle. A thing that matters is higher than y 5, or between the heads, or at the side in the wide frame. The bubble takes the room over the heads while somebody speaks.
 - **Depth.** Three distances are enough: something at z −5, the middle at z −12, a pale far row at z −25. `n('#5b9a4b', .5)` fades a colour into the page, as air does. `far` is the distance from the camera on which the picture gets soft.
-- **The front.** A puppet has no legs. `front(tools)` builds what hides that: a counter, a log, the side of a boat. Without it the place gets a counter.
+- **The front.** In a sketch a puppet has no legs. `front(tools)` builds what hides that: a counter, a log, the side of a boat. Without it the place gets a counter.
 - **Everything from `g`.** No clock and no `Math.random()`: use `rnd(i, k)`.
 
 Look at it in the wide frame and in the `two` frame, with the moving part off and on, on a light and on a dark pack. Then run the check, which draws every place and every material:

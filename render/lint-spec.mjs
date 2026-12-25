@@ -36,6 +36,7 @@ if (spec && spec.voice) {
   if (fs.existsSync(f)) voiceText = fs.readFileSync(f, 'utf8');
 }
 
+// (one scene for the whole film is spread over the shots by lintSpec itself)
 // a spec that names a style pack is checked as it will be drawn: in the pack's fonts and sizes
 const packs = loadPacks(path.join(specDir, 'styles'));
 if (spec && spec.style && spec.style.pack && packs[spec.style.pack]) spec = Styles.apply(spec, packs[spec.style.pack]);

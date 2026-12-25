@@ -80,6 +80,7 @@ async function make(specFile) {
   const t00 = Date.now(), specPath = path.resolve(specFile), dir = path.dirname(specPath);
   let spec = JSON.parse(fs.readFileSync(specPath, 'utf8'));
   for (const k of ['id', 'title', 'genre', 'shots']) if (!spec[k]) { console.error(`${specFile}: the spec has no "${k}"`); return 2; }
+  spec = Timing.staged(spec);                                                                 // one scene for the whole film: every shot gets its place, cast and acts
   // ---- the look: a style pack replaces the themes and the fonts of the spec, shot by shot nothing changes
   // a mixture (46-looks.md) names the pack, the finish of the film, the light and the material at once: what the spec says itself stays, --mix goes over it
   const mixId = mixOpt || (spec.style && spec.style.mix), mix = mixId && Styles.MIXES[mixId];

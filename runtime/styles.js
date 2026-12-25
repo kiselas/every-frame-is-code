@@ -81,7 +81,7 @@
     'plasticine': { title: 'Plasticine', use: 'the whole frame is modelled, with its letters', pack: 'riso', look: 'clay', light: 'day', finish: 'clay' },
     'pool-party': { title: 'Pool party', use: 'summer, music, light sketches', pack: 'swiss', look: 'film', light: 'evening', finish: 'vinyl', backdrop: 'water' },
   };
-  const LIT = ['sketch', 'teardown', 'voxel'];
+  const LIT = ['sketch', 'scene', 'teardown', 'voxel'];
   /** A copy of the spec with another look, backdrop, light, finish and weather. keep: what the spec itself says stays. 'none' takes a thing away. */
   function vary(spec, v = {}, keep = false) {
     const out = JSON.parse(JSON.stringify(spec)), put = (o, k, x) => { if (x === undefined || x === null || (keep && o[k] !== undefined)) return; if (x === 'none') delete o[k]; else o[k] = x; };
@@ -89,7 +89,7 @@
     if (!keep && v.backdrop !== undefined) for (const s of out.shots || []) if (s.backdrop) delete s.backdrop;
     (function walk(p) {
       if (Array.isArray(p)) return p.forEach(walk); if (!p || typeof p !== 'object') return;
-      if (LIT.includes(p.block)) put(p, 'light', v.light); if (p.block === 'sketch') { put(p, 'finish', v.finish); put(p, 'weather', v.weather); }
+      if (LIT.includes(p.block)) put(p, 'light', v.light); if (p.block === 'sketch' || p.block === 'scene') { put(p, 'finish', v.finish); put(p, 'weather', v.weather); }
       for (const x of Object.values(p)) if (x && typeof x === 'object') walk(x);
     })((out.shots || []).map(s => s && s.picture));
     return out;

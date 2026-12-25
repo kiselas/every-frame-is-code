@@ -116,5 +116,25 @@
     const firstWord = i => out[i].words ? W[out[i].words[0]].start - out[i].start : 0.1;
     return { duration, bpm, beat, grid: G, shots: out, anchor, resolveDeep, wordTime, firstWord, words: W, phrases: P, norm };
   }
-  return { resolve, pace, norm, isAnchor };
+  // ---------------------------------------------------------------- one scene for the whole film (48-scene.md)
+  // "scene" of the spec holds what every picture of it shares: the place, the staging, the cast, the acts, the light. A picture says only what is its own.
+  const SHARED = { sketch: ['cast', 'set', 'light', 'finish', 'weather', 'sign', 'prop'] };
+  /** A copy of the spec whose pictures know the scene. A picture without a block, { "camera": "close" }, is a shot of the scene. */
+  function staged(spec) {
+    const S = spec && spec.scene; if (!S || typeof S !== 'object' || Array.isArray(S) || !Array.isArray(spec.shots)) return spec;
+    const one = p => {
+      if (!p || typeof p !== 'object') return p; const block = p.block || 'scene'; if (block !== 'scene' && !SHARED[block]) return p;
+      const from = SHARED[block] ? Object.fromEntries(Object.entries(S).filter(([k]) => SHARED[block].includes(k))) : S; return { block, ...from, ...p };
+    };
+    return { ...spec, shots: spec.shots.map(s => !s || typeof s !== 'object' ? s : { ...s, picture: s.picture === undefined ? one({}) : Array.isArray(s.picture) ? s.picture.map(one) : one(s.picture) }) };
+  }
+  /** Where every shot of a scene starts when it does not say: where the one before it has stopped. A replay, a shot that goes back, does not move the clock.
+   *  pictures: per shot, a picture or a list, with the anchors resolved -> copies with "from" */
+  function follow(pictures, durs) {
+    let clock = 0; return pictures.map((pic, i) => {
+      const many = Array.isArray(pic), list = (many ? pic : [pic]).map(p => { if (!p || p.block !== 'scene') return p; const from = p.from ?? clock, speed = p.speed ?? 1, held = p.freeze && p.freeze.at >= from ? (p.freeze.hold ?? 1) * speed : 0; if (from >= clock - .01) clock = from + Math.max(0, durs[i] * speed - held); return { ...p, from }; });
+      return many ? list : list[0];
+    });
+  }
+  return { resolve, pace, norm, isAnchor, staged, follow };
 });

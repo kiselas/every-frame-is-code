@@ -155,6 +155,7 @@ export function lintSpec(spec, { voice = null, blocks = null, voiceText = null, 
   if (!spec.genre) err('required', null, '"genre" is missing', `one of: ${GENRES.map(g => g.name).join(', ')}`);
   else if (!genre) err('genre', null, `unknown genre "${spec.genre}"`, `one of: ${GENRES.map(g => g.name).join(', ')}`);
   if (!Array.isArray(spec.shots) || !spec.shots.length) { err('required', null, '"shots" is missing or empty', 'add the shots: node render/new.mjs shows a skeleton'); return result(); }
+  const written = spec; spec = Timing.staged(spec);                                            // "scene" of the spec belongs to every shot (48-scene.md)
   const shots = spec.shots;
   const voiced = !!spec.voice;
   const name = (s, i) => (s && typeof s.id === 'string' && s.id) || `#${i}`;
@@ -481,12 +482,17 @@ export function lintSpec(spec, { voice = null, blocks = null, voiceText = null, 
         all.forEach((s, i) => { if (statementsOf(s).length) err('genre-card', where(i), 'loop: the shot has text (a loop has no say, or a single line that stays)', 'remove "say"'); });
         break;
       case 'sketch': {                                                         // the rules live next to the block: runtime/blocks-sketch.js, 43-sketch.md
-        blockFiles();
+        blockFiles(); if (shots.some(s => isObj(s) && blocksOf(s).some(b => b.block === 'scene')) && !shots.some(s => isObj(s) && blocksOf(s).some(b => b.block === 'sketch'))) break;      // whole characters: checked below, in every genre
         const shown = shots.map((s, i) => ({ id: name(s, i), says: isObj(s) ? statementsOf(s).reduce((k, st) => k + wordsOf(st.text).length, 0) : 0, pictures: isObj(s) ? blocksOf(s).filter(b => b.block === 'sketch').map(b => { try { return T ? T.resolveDeep(i, b) : b; } catch { return b; } }) : [] }));
         for (const r of require('../runtime/blocks-sketch.js').review(shown, T && T.shots.map(x => x.dur))) (r.level === 'error' ? err : warn)(r.rule, r.shot, r.message, r.fix);
         break;
       }
       default: break;
+    }
+    // the scenes (48-scene.md): the script, the reading times and the falls, on the clock the shots give them
+    if (shots.some(s => isObj(s) && blocksOf(s).some(b => b.block === 'scene'))) {
+      blockFiles(); const local = shots.map((s, i) => isObj(s) ? blocksOf(s).filter(b => b.block === 'scene').map(b => { try { return T ? T.resolveDeep(i, b) : b; } catch { return b; } }) : []), timed = T ? Timing.follow(local, T.shots.map(x => x.dur)) : local, told = new Set();
+      for (const r of require('../runtime/blocks-stage.js').review(shots.map((s, i) => ({ id: name(s, i), pictures: timed[i] })), T && T.shots.map(x => x.dur))) { if (told.has(r.message)) continue; told.add(r.message); (r.level === 'error' ? err : warn)(r.rule, r.shot, r.message, r.fix); }
     }
     // a light that does not exist (44-light.md); the sketch checks its own
     { const { MOODS } = require('../runtime/light.js'), moods = Object.keys(MOODS);
@@ -504,7 +510,7 @@ export function lintSpec(spec, { voice = null, blocks = null, voiceText = null, 
 
   // ---- TODO
   const todo = new Map();
-  for (const p of todosIn(spec)) {
+  for (const p of todosIn(written)) {
     const m = /^shots\[(\d+)\]/.exec(p), key = m ? name(shots[+m[1]], +m[1]) : p.split(/[.[]/)[0];
     if (!todo.has(key)) todo.set(key, { shot: !!m, paths: [] });
     todo.get(key).paths.push(m ? p.replace(/^shots\[\d+\]\.?/, '') : p);

@@ -3,10 +3,11 @@
 'use strict';
 const clamp = (x, a=0, b=1) => Math.min(b, Math.max(a, x));
 const ink='#251c32', cream='#fff5d5', aqua='#1a9f99', gold='#ffc049';
-const costumes=Object.freeze(['classic','suit','apron','jacket']);
+const costumes=Object.freeze(['classic','suit','apron','jacket','vest','uniform','coat','cardigan','courier']);
 const options=Object.freeze({
-  host:Object.freeze({ haircut:Object.freeze(['bob','sweep','quiff','puffs']), costume:costumes,
-    accessory:Object.freeze(['none','headphones','star','studs']) }),
+  host:Object.freeze({ haircut:Object.freeze(['bob','sweep','quiff','puffs','crop','bun','bald']), costume:costumes,
+    accessory:Object.freeze(['none','headphones','star','studs','cap','snapback','ushanka','headscarf','helmet','medcap']),
+    face:Object.freeze(['none','glasses','moustache','beard']) }),
   bot:Object.freeze({ haircut:Object.freeze(['none']), costume:costumes,
     accessory:Object.freeze(['none','antenna','beret','visor','beanie']) }),
 });
@@ -42,6 +43,7 @@ function profile(spec) {
   if (!spec || !Object.hasOwn(options,spec.type)) throw new TypeError('Expected host or bot');
   const p={...(spec.type==='host'?nika:beep),...spec};
   for (const [key,allowed] of Object.entries(options[p.type])) {
+    if (key==='face' && p.face===undefined) continue;
     if (!allowed.includes(p[key])) throw new RangeError('Invalid '+key+' for '+p.type);
   }
   for (const key of ['skin','hair','outfit','accent','trim','iris']) {
@@ -172,8 +174,10 @@ function kit(T, finish = null) {                          // finish: { geometry,
       m.scale.set(w,dir.length()+.085,w);
       m.quaternion.setFromUnitVectors(y,dir.normalize());
     }
-    return function gesture(p=0,reach=0,inward=0) {
-      const goal=[s*(.89+.94*p-.75*inward),.303+p*1.35,1.18-.53*p+.68*reach];
+    // free 0..1: how much the hand is where `own` says and not where the gesture puts it (figure.js: a whole body has arms that hang and swing)
+    return function gesture(p=0,reach=0,inward=0,free=0,own=null) {
+      let goal=[s*(.89+.94*p-.75*inward),.303+p*1.35,1.18-.53*p+.68*reach];
+      if(free && own) goal=goal.map((v,i)=>v+(own[i]-v)*free);
       const {elbow,wrist}=solve(start,goal,[s*.85,-1,-.28],bot?.83:1,bot?.79:.94);
       link(upper,start,elbow,bot?.345:.55);link(lower,elbow,wrist,bot?.41:.535);
       joint.position.set(...elbow);hand.position.set(...wrist);hand.rotation.z=s*p*.72;
@@ -234,6 +238,69 @@ function kit(T, finish = null) {                          // finish: { geometry,
       box(coat,cream,.248,.875,.694,.165,.146,.043);
       box(coat,trim,.246,.883,.72,.083,.061,.017);
       box(coat,accent,0,.631,.692,.674,.066,.048);
+    } else if (costume==='vest') {
+      // A work vest over the clothes: two bright bands around, two over the shoulders.
+      box(coat,accent,0,.76,0,1.87,1.72,1.29);
+      box(coat,outfit,0,1.34,.62,.52,.66,.1);
+      for (const y of [.36,.8]) box(coat,'#e6eef0',0,y,0,1.9,.15,1.32);
+      for (const s of [-1,1]) {
+        box(coat,'#e6eef0',s*.6,1.02,0,.17,1.24,1.32);
+        box(coat,shade(accent,.72),s*.32,1.34,.66,.12,.68,.06).rotation.z=-s*.2;
+      }
+      box(coat,trim,0,.52,.675,.05,1.06,.02);
+      box(coat,trim,0,1.66,0,1.5,.2,1.24);
+    } else if (costume==='uniform') {
+      for (const s of [-1,1]) {
+        box(coat,cream,s*.27,1.58,.62,.5,.26,.12).rotation.z=s*.34;
+        box(coat,trim,s*.72,1.69,0,.4,.1,1.1);
+        box(coat,accent,s*.72,1.75,.32,.3,.04,.12);
+        box(coat,shade(outfit,.8),s*.52,1.02,.6,.44,.4,.06);
+        box(coat,trim,s*.52,1.2,.64,.46,.09,.05);
+      }
+      box(coat,trim,0,1.02,.64,.24,1.02,.07);
+      box(coat,trim,0,1.52,.67,.3,.2,.1);
+      box(coat,accent,0,.98,.685,.26,.1,.03);
+      box(coat,'#ffffff',.52,1.34,.63,.44,.16,.05);
+      box(coat,accent,-.52,1.38,.63,.24,.24,.05);
+      box(coat,shade(trim,.7),0,-.02,0,1.82,.26,1.24);
+    } else if (costume==='coat') {
+      // A white coat, a shirt of the accent colour under it, a stethoscope around the neck.
+      box(coat,accent,0,1.32,.6,.62,.74,.06);
+      for (const s of [-1,1]) {
+        box(coat,shade(outfit,.9),s*.4,1.3,.64,.3,.82,.08).rotation.z=-s*.3;
+        box(coat,trim,s*.44,1.34,.71,.09,.8,.07).rotation.z=-s*.16;
+        box(coat,shade(outfit,.86),s*.55,.36,.61,.5,.46,.06);
+      }
+      box(coat,trim,0,1.72,0,1.02,.12,1.1);
+      box(coat,trim,.24,.93,.72,.44,.08,.07);
+      box(coat,'#c3ccd2',.02,.84,.74,.24,.24,.09);
+      box(coat,shade(outfit,.7),0,.42,.62,.04,1,.05);
+      box(coat,accent,-.62,.66,.65,.08,.26,.04);
+      box(coat,'#d9574a',-.48,.66,.65,.08,.22,.04);
+    } else if (costume==='cardigan') {
+      box(coat,trim,0,1.1,.58,.5,1,.08);
+      for (const s of [-1,1]) {
+        box(coat,cream,s*.3,1.6,.6,.52,.24,.14).rotation.z=s*.2;
+        box(coat,shade(outfit,.78),s*.31,.78,.63,.13,1.72,.09);
+        box(coat,shade(outfit,.84),s*.62,.4,.61,.42,.42,.06);
+        box(coat,accent,s*.62,.58,.65,.44,.07,.04);
+      }
+      for (let i=0;i<4;i++) box(coat,accent,.31,1.34-.36*i,.69,.12,.12,.05);
+      box(coat,'#ffffff',-.56,1.26,.62,.42,.22,.05);
+      box(coat,accent,-.56,1.26,.65,.28,.06,.03);
+    } else if (costume==='courier') {
+      // The box on the back is wider than the shoulders: it is the silhouette.
+      box(coat,outfit,0,1.05,-1.34,2.9,2.7,1.5);
+      box(coat,shade(outfit,.8),0,2.42,-1.34,2.96,.12,1.56);
+      box(coat,accent,0,1.05,-.57,2.92,.24,.06);
+      for (const s of [-1,1]) {
+        box(coat,accent,s*.5,1.02,.61,.26,1.4,.07);
+        box(coat,'#e6eef0',s*.5,.72,.65,.27,.14,.04);
+        box(coat,accent,s*1.47,1.05,-1.34,.04,.24,1.5);
+      }
+      box(coat,trim,0,1.58,0,1.5,.32,1.3);
+      box(coat,trim,0,.7,.61,.07,1.5,.05);
+      box(coat,cream,0,1.02,.63,.56,.12,.05);
     } else {
       box(coat,trim,0,.785,.593,.56,1.51,.101);
       box(coat,trim,0,1.521,-.37,1.666,.48,.786);
@@ -248,7 +315,7 @@ function kit(T, finish = null) {                          // finish: { geometry,
   }
 
   function human(head,p) {
-    const {skin,hair,haircut,accessory,accent,trim}=p;
+    const {skin,hair,haircut,accessory,accent,trim,outfit}=p;
     const light=hair===nika.hair?'#57293b':shade(hair,1.65);
     const shadow=shade(hair,.63);
     box(head,skin,0,0,0,2.39,2.055,1.94);
@@ -288,6 +355,32 @@ function kit(T, finish = null) {                          // finish: { geometry,
         box(head,i%2?light:hair,(i-2)*.478,.79+h/2,.699,.48,h,1.022);
       }
       box(head,light,.816,.872,1.087,.363,.261,.242);
+    } else if (haircut==='crop') {
+      box(head,hair,0,.22,-.72,2.53,1.7,.7);
+      box(head,hair,0,1.03,-.05,2.5,.4,2.03);
+      box(head,light,-.2,1.2,.1,1.7,.16,1.5);
+      for(const s of [-1,1]) box(head,shadow,s*1.2,.46,.12,.13,.92,1.2);
+      for(let i=0;i<6;i++) box(head,i%2?light:hair,(i-2.5)*.39,.96+.05*(i%3),1,.4,.3,.18);
+    } else if (haircut==='bun') {
+      box(head,hair,0,.25,-.68,2.62,1.92,.9);
+      box(head,hair,0,1.03,-.02,2.58,.42,2.14);
+      for(const s of [-1,1]){
+        box(head,hair,s*1.22,.36,.2,.17,1.14,1.38);
+        box(head,s<0?light:hair,s*.62,.94,1,1.26,.34,.2).rotation.z=-s*.16;
+      }
+      const knot=group(head,0,1.48,-.34);
+      box(knot,hair,0,0,0,1.02,.68,.98);
+      box(knot,light,0,.28,0,.74,.18,.7);
+      box(knot,accent,0,-.24,0,1.08,.13,1.04);
+    } else if (haircut==='bald') {
+      box(head,hair,0,.05,-.92,2.46,1.1,.24);
+      for(const s of [-1,1]){
+        box(head,hair,s*1.22,.12,-.3,.17,.86,1.2);
+        box(head,skin,s*1.25,-.12,.36,.2,.5,.42);
+      }
+      box(head,shade(skin,1.12),-.34,1.03,.3,.9,.05,.7);
+      box(head,hair,.1,1.1,-.1,.08,.2,.08).rotation.z=.5;
+      box(head,hair,-.12,1.08,-.2,.08,.18,.08).rotation.z=-.4;
     } else {
       box(head,hair,0,.422,-.683,2.658,1.851,1.222);
       box(head,hair,0,.997,.14,2.593,.497,1.86);
@@ -323,6 +416,81 @@ function kit(T, finish = null) {                          // finish: { geometry,
       for (const s of [-1,1]) {
         box(head,skin,s*1.231,-.158,.213,.233,.615,.525);
         box(head,accent,s*1.305,-.416,.396,.211,.207,.22);
+      }
+    } else if (accessory==='cap') {
+      box(head,shade(trim,.72),0,1.13,0,2.78,.36,2.36);
+      box(head,trim,0,1.46,-.04,3.06,.42,2.62);
+      box(head,shade(trim,1.25),0,1.7,-.1,2.7,.12,2.2);
+      box(head,'#20222a',0,1.02,1.4,2.26,.12,.66);
+      box(head,accent,0,1.2,1.2,2.5,.07,.05);
+      box(head,accent,0,1.42,1.3,.44,.4,.08);
+    } else if (accessory==='snapback') {
+      box(head,outfit,0,1.2,-.05,2.72,.6,2.28);
+      box(head,outfit,0,1.54,-.1,2.3,.24,1.9);
+      box(head,trim,0,1.28,1.1,1.1,.46,.06);
+      box(head,accent,0,1.28,1.14,.5,.24,.04);
+      box(head,accent,0,.98,1.5,2.1,.12,.9);
+      box(head,accent,0,1.7,-.1,.26,.1,.26);
+    } else if (accessory==='ushanka') {
+      // One ear is tied up, the other one does what it wants.
+      const fur=trim, tuft=shade(trim,1.3);
+      box(head,outfit,0,1.5,-.06,2.5,.56,2.1);
+      box(head,fur,0,1.12,-.04,2.92,.5,2.44);
+      box(head,tuft,0,1.36,1.18,2.3,.74,.3);
+      box(head,accent,0,1.4,1.35,.3,.3,.05);
+      const up=group(head,-1.5,1.2,-.1), down=group(head,1.42,1.02,-.1);
+      up.rotation.z=.95;down.rotation.z=.42;
+      box(up,fur,-.02,.42,0,.3,1.06,1.2);box(up,tuft,.14,.42,0,.08,.9,1.02);
+      box(down,fur,.04,-.5,0,.3,1.16,1.2);box(down,tuft,.2,-.5,0,.06,.96,1);
+      box(down,cream,.04,-1.26,.1,.06,.5,.06);
+    } else if (accessory==='headscarf') {
+      const cloth=accent, fold=shade(accent,.76);
+      box(head,cloth,0,.12,-.76,2.86,2.36,1.1);
+      box(head,cloth,0,1.16,-.06,2.82,.5,2.3);
+      box(head,fold,0,1.1,1.06,2.8,.3,.16);
+      for (const s of [-1,1]) {
+        box(head,cloth,s*1.34,-.1,.16,.22,2.3,1.6);
+        box(head,fold,s*1.3,-.1,.94,.26,2.2,.14);
+        box(head,cloth,s*.32,-1.3,1.06,.5,.34,.16).rotation.z=s*.5;
+      }
+      box(head,fold,0,-1.12,1.02,.42,.34,.3);
+      for (let i=0;i<5;i++) box(head,cream,-1+i*.5,1.3+.06*(i%2),1.1,.15,.15,.03);
+      for (const s of [-1,1]) for (let i=0;i<3;i++) box(head,cream,s*1.46,.6-i*.62,.1+.3*(i%2),.03,.16,.16);
+    } else if (accessory==='helmet') {
+      box(head,accent,0,1.26,0,2.86,.56,2.46);
+      box(head,accent,0,1.6,0,2.24,.3,1.9);
+      box(head,shade(accent,.8),0,1.66,0,.42,.32,2.2);
+      box(head,shade(accent,.88),0,.98,.16,3.12,.13,2.86);
+      box(head,trim,0,1.34,1.3,.56,.44,.2);
+      box(head,'#fff6cf',0,1.34,1.42,.36,.28,.04,true);
+    } else if (accessory==='medcap') {
+      box(head,'#f7f9f8',0,1.28,-.02,2.7,.6,2.26);
+      box(head,'#dfe6e3',0,1.04,-.02,2.76,.16,2.32);
+      box(head,accent,0,1.34,1.13,.42,.13,.04);
+      box(head,accent,0,1.34,1.13,.13,.42,.04);
+    }
+    if (p.face==='glasses') {
+      for (const s of [-1,1]) {
+        for (const k of [-1,1]) {
+          box(head,'#2b2a33',s*.51,.09+k*.3,1.17,.68,.07,.06);
+          box(head,'#2b2a33',s*.51+k*.32,.09,1.17,.07,.6,.06);
+        }
+        box(head,'#2b2a33',s*1.04,.2,1.1,.44,.07,.08);
+        box(head,'#2b2a33',s*1.22,.2,.62,.06,.08,1);
+      }
+      box(head,'#2b2a33',0,.14,1.17,.36,.07,.06);
+    } else if (p.face==='moustache') {
+      for (const s of [-1,1]) {
+        box(head,hair,s*.24,-.27,1.09,.5,.17,.16).rotation.z=-s*.14;
+        box(head,shadow,s*.5,-.35,1.08,.18,.2,.13).rotation.z=-s*.3;
+      }
+    } else if (p.face==='beard') {
+      box(head,hair,0,-.88,.8,2.3,.46,.62);
+      box(head,light,0,-.72,1.06,1.3,.18,.1);
+      for (const s of [-1,1]) {
+        box(head,hair,s*1.1,-.52,.7,.28,.8,.74);
+        box(head,hair,s*.24,-.27,1.06,.5,.11,.1);
+        box(head,hair,s*.5,-.42,1.04,.13,.36,.09);
       }
     }
     box(head,skin===nika.skin?'#de885f':shade(skin,.704),0,-.096,1.007,.172,.12,.148);
@@ -391,8 +559,8 @@ function kit(T, finish = null) {                          // finish: { geometry,
       pivot.position.y=(bot?1.43:1.73)+(state.lift||0);
       if(headwear)headwear(state.droop||0);
       animateFace(state);
-      arms[0](state.left,state.leftReach,state.leftIn);
-      arms[1](state.right,state.rightReach,state.rightIn);
+      arms[0](state.left,state.leftReach,state.leftIn,state.leftFree,state.leftGoal);
+      arms[1](state.right,state.rightReach,state.rightIn,state.rightFree,state.rightGoal);
     }
     pose();
     return Object.assign(pose,{root,head,config:p});

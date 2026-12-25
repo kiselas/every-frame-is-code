@@ -51,6 +51,9 @@ function create(T3, name = 'blocks') {
         .replace('#include <beginnormal_vertex>', `vec3 sz=${SIZE};vec3 objectNormal=dot(corner,corner)<.5?normal:normal*sz;`)
         .replace('#include <begin_vertex>', `S=${SIZE};float rr=min(${F.round.toFixed(3)},.42*min(S.x,min(S.y,S.z)));vec3 transformed=dot(corner,corner)<.5?position:corner*.5-corner*rr/S+normal*rr/S;P=transformed*S;`);
       if (unlit || name === 'blocks') return;
+      // a wall is not a toy: however glossy the scene is, it does not mirror the lamps
+      s.fragmentShader = s.fragmentShader.replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nfloat wall=smoothstep(9.,14.,min(S.x,S.y));roughnessFactor=mix(roughnessFactor,1.,wall);')
+        .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n#ifdef USE_CLEARCOAT\nmaterial.clearcoat*=1.-wall;\n#endif');
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 P;varying vec3 S;${NOISE}`)
         .replace('#include <color_fragment>', `#include <color_fragment>\n{vec3 c=diffuseColor.rgb;${F.tint || ''}diffuseColor.rgb=c;}`)
         .replace('#include <normal_fragment_maps>', F.height ? `#include <normal_fragment_maps>
