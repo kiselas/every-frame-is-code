@@ -7,7 +7,7 @@
 // Writes outdir/ (default music-report/): report.md, lint.json, piano-roll.png, and with audio audio.wav (film.html only),
 // spectrogram.png (ffmpeg showspectrumpic, log frequency, section boundaries and loudness on top). Exit code 1 when the
 // lint has error findings, 2 when the tool itself failed, otherwise 0. Chrome: CHROME_PATH or the installed Chrome; ffmpeg on PATH.
-import { chromium } from 'playwright-core';
+import { launchBrowser, openTab } from './browser.mjs';
 import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
@@ -295,12 +295,11 @@ async function ebur(wav, t0, dur) {
 // ---------------------------------------------------------------- main
 let browser;
 try {
-  const launchOpts = process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' };
   let score, wav = wavArg ? path.resolve(wavArg) : null, name = path.basename(input);
   const isHtml = /\.html?$/i.test(input);
-  browser = await chromium.launch({ ...launchOpts, args: ['--force-color-profile=srgb', '--hide-scrollbars', '--autoplay-policy=no-user-gesture-required'] });
+  browser = await launchBrowser(['--hide-scrollbars', '--autoplay-policy=no-user-gesture-required']);
   if (isHtml) {
-    const page = await browser.newPage();
+    const page = await openTab(browser);
     page.on('pageerror', e => console.error('[page]', e.message));
     await page.goto(pathToFileURL(path.resolve(input)).href + '?render');
     await page.waitForFunction(() => window.__ready === true || window.__score, null, { timeout: 120000 });
@@ -351,7 +350,7 @@ try {
   }
 
   // pictures
-  const page = await browser.newPage({ viewport: { width: 1920, height: 1200 }, deviceScaleFactor: 1 });
+  const page = await openTab(browser, { viewport: { width: 1920, height: 1200 }, deviceScaleFactor: 1 });
   page.on('pageerror', e => console.error('[page]', e.message));
   await page.setContent('<!doctype html><meta charset="utf-8"><body></body>');
   const ok = lint.stats.counts;

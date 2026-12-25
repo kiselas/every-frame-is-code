@@ -1,0 +1,136 @@
+// Light and shaders for the Three.js scenes of the kit (44-light.md): a mood instead of a list of lamps, and one finishing pass that a bare Three.js
+// render lacks: contact shade where things meet, crisp edges, glow around what shines, light and shadow on the page behind the scene.
+//
+//   const rig = Light.rig(THREE, scene, { mood: 'evening', theme: T, lamps: [{ at: [2, 4, -2], color: '#ffd9a0', power: 1 }] })
+//   rig.set({ on: 1, focus: .5, x: -2 })            every frame: how far the lamps are on, how much the light closes in, and on whom
+//   const canvas = Light.render(renderer, scene, camera, rig, { x, y, r })     the pool of light on the wall, in pixels
+//
+// The scene stays transparent: the page (paper, grid, chalk) shows behind it, and the wall only gets shade and light laid over it, as strong as the
+// text of the theme can bear (Light.bounds). Everything is a pure function of what rig.set() was given: no clock, no random. WebGL 2, Three.js r160.
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(); else root.Light = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+'use strict';
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k;
+const rgb = h => { let s = String(h).replace('#', ''); if (s.length === 3) s = [...s].map(c => c + c).join(''); return [0, 2, 4].map(i => parseInt(s.slice(i, i + 2), 16) / 255); };
+const lum = c => { const [r, g, b] = c.map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b; };
+const contrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+const mix = (a, b, k) => a.map((v, i) => lerp(v, b[i], k));
+
+// key: [colour, power, from]; sky / ground / fill: the light from everywhere; rim: from behind ('accent' takes the theme's colour);
+// face: a soft light from the camera, because a face has to be read in every mood and in every skin;
+// wall: the shade laid over the page [colour, amount]; pool: the light on the wall [colour, amount, size]; lamp: how much the set's own lamps count
+const MOODS = {
+  day: { doc: 'a clear room, soft shadows: the default', key: ['#fff3df', 2.1, [-4.5, 9, 8]], sky: '#ffffff', ground: '#c9c4cf', fill: 1.6, rim: ['accent', 1.1], wall: ['#2a2440', .05], pool: ['#fff6e2', .3, 1], lamp: .5, shade: .2, face: ['#ffffff', .35] },
+  evening: { doc: 'a low warm sun from the side, long shadows, cool shade', key: ['#ffb877', 2.8, [-7, 5, 6.5]], sky: '#b9b4e6', ground: '#8a6f86', fill: 1.15, rim: ['#ff8a5c', 1.5], wall: ['#5a2f5e', .2], pool: ['#ffc98a', .5, .95], lamp: 1, shade: .34, face: ['#ffe9d6', 1.15] },
+  night: { doc: 'moonlight, and the lamps of the set do the rest', key: ['#9db8ff', 1.35, [-5, 9, 6]], sky: '#8fa4e8', ground: '#3d3a63', fill: .95, rim: ['#8fb4ff', 1.6], wall: ['#0d1230', .5], pool: ['#8ea6f2', .16, .8], lamp: 2, shade: .4, face: ['#f1ecff', 1.25] },
+  neon: { doc: 'two coloured lights from the sides, dark between them', key: ['#ff5fa8', 1.9, [-7, 5, 5]], sky: '#a79bff', ground: '#3a2a66', fill: .95, rim: ['#38e0ff', 3.2], wall: ['#1c0f3c', .42], pool: ['#ff6fb4', .28, .8], lamp: 1.4, shade: .34, face: ['#fff0f4', 1.35] },
+  stage: { doc: 'a theatre spot on the one who matters, the room falls away', key: ['#fff0d2', 2.7, [-1.5, 11, 7]], sky: '#c3bfe0', ground: '#5b5470', fill: .75, rim: ['#ffe2b0', 1.3], wall: ['#120e1f', .46], pool: ['#ffeccb', .55, .62], lamp: .7, shade: .46, face: ['#fff4e4', .7] },
+};
+
+/** How strong the shade and the light on the wall may be before the text of the theme gets hard to read: ink at 5:1, the accent (large type) at 3:1, or as close to
+ *  what the bare theme gives. -> { wall, pool } */
+function bounds(mood, T) {
+  const m = MOODS[mood], bg = rgb(T.bg), texts = [[rgb(T.ink), 5], [rgb(T.accent), 3]];
+  const most = (color, want, under) => { for (let k = want; k > .01; k -= .01) if (texts.every(([c, need]) => contrast(c, mix(under, color, k)) >= Math.min(need, contrast(c, bg) * .92))) return k; return 0; };
+  const wall = most(rgb(m.wall[0]), m.wall[1], bg);
+  return { wall, pool: most(rgb(m.pool[0]), m.pool[1], bg) };
+}
+
+/** The lights of a scene. theme needs bg, ink, accent. lamps: what shines in the set, each { at, color, power }. */
+function rig(T3, scene, { mood = 'day', theme, lamps = [], span = 9 } = {}) {
+  const m = MOODS[mood]; if (!m) throw new Error(`light: no mood "${mood}" (${Object.keys(MOODS).join(', ')})`);
+  const colour = c => c === 'accent' ? theme.accent : c, dark = lum(rgb(theme.bg)) < .16;
+  const tint = (c, k) => new T3.Color(c).lerp(new T3.Color(dark ? theme.ink : theme.bg), k);              // the room takes a little of the page's colour
+  const hemi = new T3.HemisphereLight(tint(m.sky, .25), tint(m.ground, .25), m.fill); scene.add(hemi);
+  const key = new T3.DirectionalLight(m.key[0], m.key[1]); key.position.set(...m.key[2]); key.castShadow = true;
+  Object.assign(key.shadow.camera, { left: -span, right: span, top: span, bottom: -span * .75, near: .5, far: 34 }); key.shadow.mapSize.set(2048, 2048); key.shadow.normalBias = .03; key.shadow.radius = 5; scene.add(key);
+  const rim = new T3.DirectionalLight(colour(m.rim[0]), m.rim[1]); rim.position.set(5, 5, -5); scene.add(rim);
+  const side = new T3.DirectionalLight(colour(m.rim[0]), m.rim[1] * .45); side.position.set(8, 3, 3); scene.add(side);
+  const face = new T3.DirectionalLight(m.face[0], m.face[1]); face.position.set(1.5, 4.5, 14); scene.add(face);
+  const spot = new T3.SpotLight(m.key[0], 0, 40, .34, .7, 0); spot.position.set(0, 13, 10); scene.add(spot, spot.target);
+  const points = lamps.map(l => { const p = new T3.PointLight(l.color, 0, l.reach || 14, 1.6); p.position.set(...l.at); scene.add(p); return { p, power: (l.power || 1) * 16 * m.lamp }; });
+  const cap = bounds(mood, theme), state = { on: 0, focus: 0, x: 0 };
+  // the page behind the scene takes the shadow of the key light
+  const wall = new T3.Mesh(new T3.PlaneGeometry(80, 60), new T3.ShadowMaterial({ color: m.wall[0], opacity: m.shade * (dark ? 1.5 : 1) })); wall.position.z = -3.46; wall.receiveShadow = true; scene.add(wall);
+  return {
+    mood, m, cap, state, wall, dark,
+    set({ on = 0, focus = 0, x = 0 } = {}) {
+      Object.assign(state, { on, focus, x });
+      const k = 1 - .34 * focus;
+      hemi.intensity = m.fill * k; key.intensity = m.key[1] * k; rim.intensity = m.rim[1] * (1 + .35 * focus); face.intensity = m.face[1] * (1 - .15 * focus);
+      spot.intensity = 1.5 * focus; spot.position.x = x * .55; spot.target.position.set(x, 1.8, 0);
+      for (const { p, power } of points) p.intensity = power * on;
+    },
+  };
+}
+
+// ---------------------------------------------------------------- the finishing pass
+const VERT = 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}';
+const GBUF = { v: 'varying vec3 n;varying float d;void main(){vec4 p=modelViewMatrix*vec4(position,1.);n=normalMatrix*normal;d=-p.z;gl_Position=projectionMatrix*p;}', f: 'varying vec3 n;varying float d;void main(){gl_FragColor=vec4(normalize(n),d);}' };
+// contact shade: 14 points on a spiral over the surface; the spiral turns from pixel to pixel in a 4x4 pattern, and the blur takes the pattern out
+const AO = `varying vec2 u;uniform sampler2D g;uniform mat4 P,I;uniform vec2 px;uniform float R;
+vec3 at(vec2 q,float d){vec4 r=I*vec4(q*2.-1.,-1.,1.);vec3 v=r.xyz/r.w;return v*(d/-v.z);}
+void main(){vec4 c=texture2D(g,u);if(c.w<=0.){gl_FragColor=vec4(1.);return;}
+vec3 p=at(u,c.w),n=c.xyz;vec2 q=mod(floor(gl_FragCoord.xy),4.);float turn=(q.x*4.+q.y+mod(q.x+q.y,2.)*7.)*.3927,sum=0.;
+vec2 size=vec2(P[0][0],P[1][1])*.5*R/c.w;
+for(int i=0;i<14;i++){float k=(float(i)+.5)/14.,a=turn+k*21.;vec2 s=u+vec2(cos(a),sin(a))*size*k;float d=texture2D(g,s).w;if(d<=0.)continue;
+vec3 v=at(s,d)-p;float l=length(v);sum+=max(0.,dot(n,v)/(l+1e-4)-.12)*smoothstep(R*1.35,R*.25,l);}
+gl_FragColor=vec4(clamp(1.-sum/14.*2.5,0.,1.));}`;
+const AOBLUR = `varying vec2 u;uniform sampler2D a,g;uniform vec2 px;void main(){float d=texture2D(g,u).w,s=0.,w=0.;for(int y=0;y<4;y++)for(int x=0;x<4;x++){vec2 q=u+(vec2(float(x),float(y))-1.5)*px;float k=1./(1.+60.*abs(texture2D(g,q).w-d));s+=texture2D(a,q).x*k;w+=k;}gl_FragColor=vec4(s/w);}`;
+const BRIGHT = 'varying vec2 u;uniform sampler2D c;void main(){vec4 s=texture2D(c,u);float m=max(s.r,max(s.g,s.b));gl_FragColor=vec4(min(s.rgb,vec3(4.))*smoothstep(1.45,2.1,m),1.);}';
+const BLUR = 'varying vec2 u;uniform sampler2D c;uniform vec2 d;void main(){vec3 s=texture2D(c,u).rgb*.1964;s+=(texture2D(c,u+d*1.41).rgb+texture2D(c,u-d*1.41).rgb)*.2969;s+=(texture2D(c,u+d*3.29).rgb+texture2D(c,u-d*3.29).rgb)*.0945;s+=(texture2D(c,u+d*5.18).rgb+texture2D(c,u-d*5.18).rgb)*.0104;gl_FragColor=vec4(s,1.);}';
+const FINAL = `varying vec2 u;uniform sampler2D c,g,a,b;uniform vec2 px,size;uniform vec3 pool,poolC,shadeC,aoC;uniform float poolK,shadeK,edge,glow,aoK;
+vec3 enc(vec3 x){x=max(x,0.);return mix(x*12.92,1.055*pow(x,vec3(1./2.4))-.055,step(.0031308,x));}
+float hash(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+void main(){vec4 s=texture2D(c,u);float ao=texture2D(a,u).x,al=clamp(s.a,0.,1.);
+vec4 n=texture2D(g,u),l=texture2D(g,u-vec2(px.x,0.)),r=texture2D(g,u+vec2(px.x,0.)),d=texture2D(g,u-vec2(0.,px.y)),t=texture2D(g,u+vec2(0.,px.y));
+float same=step(abs(l.w-n.w)+abs(r.w-n.w)+abs(d.w-n.w)+abs(t.w-n.w),.5),bend=clamp((r.x-l.x)+(t.y-d.y),-1.,1.)*same;
+vec3 x=al>0.?s.rgb/al:vec3(0.);x*=mix(aoC,vec3(1.),mix(1.,ao,aoK));x*=1.+edge*bend;x/=max(1.,max(x.r,max(x.g,x.b)));
+x=enc(x);x=mix(x,x*x*(3.-2.*x),.22);
+vec4 o=vec4(x*al,al);
+float open=1.-al;vec2 q=(vec2(u.x,1.-u.y)*size-pool.xy)/pool.z;float k=exp(-dot(q,q));
+float sh=shadeK*(1.-k*.85)+(1.-ao)*.34*aoK;o+=vec4(shadeC*sh,sh)*open;
+float li=poolK*k;o=vec4(o.rgb*(1.-li*open)+poolC*li*open,o.a+li*open*(1.-o.a));
+vec3 w=enc(texture2D(b,u).rgb)*glow;float m=max(w.r,max(w.g,w.b));if(m>.002){vec3 h=w/m;m=min(m,.8);o=vec4(o.rgb*(1.-m)+h*m,o.a+m*(1.-o.a));}
+o.rgb+=(hash(gl_FragCoord.xy)-.5)/255.*o.a;o.rgb=clamp(o.rgb,0.,o.a);gl_FragColor=o;}`;
+
+const benches = new WeakMap();
+function bench(T3, renderer, W, H) {
+  let b = benches.get(renderer); if (b && b.W === W && b.H === H) return b;
+  if (b) b.free();
+  const target = (w, h, o = {}) => new T3.WebGLRenderTarget(Math.max(1, Math.round(w)), Math.max(1, Math.round(h)), { type: T3.HalfFloatType, minFilter: T3.LinearFilter, magFilter: T3.LinearFilter, depthBuffer: false, generateMipmaps: false, ...o });
+  const near = { minFilter: T3.NearestFilter, magFilter: T3.NearestFilter };
+  const t = { color: target(W, H, { depthBuffer: true, samples: 4 }), g: target(W, H, { depthBuffer: true, ...near }), ao: target(W / 2, H / 2), aob: target(W / 2, H / 2), b1: target(W / 4, H / 4), b2: target(W / 4, H / 4) };
+  const pass = (f, uniforms) => new T3.ShaderMaterial({ vertexShader: VERT, fragmentShader: f, depthTest: false, depthWrite: false, blending: T3.NoBlending, toneMapped: false, uniforms: Object.fromEntries(Object.entries(uniforms).map(([k, value]) => [k, { value }])) });
+  const V = (x, y) => new T3.Vector2(x, y), C = () => new T3.Vector3();
+  const m = {
+    ao: pass(AO, { g: t.g.texture, P: null, I: null, px: V(2 / W, 2 / H), R: .95 }), aob: pass(AOBLUR, { a: t.ao.texture, g: t.g.texture, px: V(2 / W, 2 / H) }),
+    bright: pass(BRIGHT, { c: t.color.texture }), blur: pass(BLUR, { c: null, d: V(0, 0) }),
+    final: pass(FINAL, { c: t.color.texture, g: t.g.texture, a: t.aob.texture, b: t.b1.texture, px: V(1.6 / W, 1.6 / H), size: V(W, H), pool: C(), poolC: C(), shadeC: C(), aoC: C(), poolK: 0, shadeK: 0, edge: .2, glow: .55, aoK: 1 }),
+  };
+  const quad = new T3.Mesh(new T3.PlaneGeometry(2, 2), m.final), stage = new T3.Scene(), eye = new T3.OrthographicCamera(-1, 1, 1, -1, 0, 1); quad.frustumCulled = false; stage.add(quad);
+  const gbuf = new T3.ShaderMaterial({ vertexShader: GBUF.v, fragmentShader: GBUF.f, blending: T3.NoBlending });
+  const run = (material, to) => { quad.material = material; renderer.setRenderTarget(to); renderer.render(stage, eye); };
+  b = { W, H, t, m, run, gbuf, free() { Object.values(t).forEach(x => x.dispose()); Object.values(m).forEach(x => x.dispose()); gbuf.dispose(); quad.geometry.dispose(); } };
+  benches.set(renderer, b); return b;
+}
+
+/** Draw the scene with its rig and finish it. pool: { x, y, r } in pixels. Returns the renderer's canvas (transparent, premultiplied). */
+function render(T3, renderer, scene, camera, rig, pool, { ao = 1, edge = .2, glow = .55 } = {}) {
+  const W = renderer.domElement.width, H = renderer.domElement.height, B = bench(T3, renderer, W, H), { t, m, run } = B, U = m.final.uniforms;
+  renderer.setRenderTarget(t.color); renderer.clear(); renderer.render(scene, camera);
+  const shadows = renderer.shadowMap.autoUpdate; renderer.shadowMap.autoUpdate = false;                                  // the light has not moved since the pass above
+  scene.overrideMaterial = B.gbuf; renderer.setRenderTarget(t.g); renderer.clear(); renderer.render(scene, camera); scene.overrideMaterial = null; renderer.shadowMap.autoUpdate = shadows;
+  m.ao.uniforms.P.value = camera.projectionMatrix; m.ao.uniforms.I.value = camera.projectionMatrixInverse;
+  run(m.ao, t.ao); run(m.aob, t.aob); run(m.bright, t.b1);
+  for (const k of [1, 2.4]) { m.blur.uniforms.c.value = t.b1.texture; m.blur.uniforms.d.value.set(k * 4 / W, 0); run(m.blur, t.b2); m.blur.uniforms.c.value = t.b2.texture; m.blur.uniforms.d.value.set(0, k * 4 / H); run(m.blur, t.b1); }
+  const f = rig.state.focus, L = rig.m;
+  U.pool.value.set(pool.x, pool.y, pool.r * L.pool[2] * (1 - .22 * f)); U.poolC.value.set(...rgb(L.pool[0])); U.shadeC.value.set(...rgb(L.wall[0])); U.aoC.value.set(...mix(rgb(L.wall[0]), [.1, .08, .16], .4).map(v => v * v * .6));
+  U.poolK.value = rig.cap.pool; U.shadeK.value = rig.cap.wall; U.aoK.value = ao; U.edge.value = edge; U.glow.value = glow;
+  run(m.final, null);
+  return renderer.domElement;
+}
+
+return { MOODS, bounds, rig, render, contrast: (a, b) => contrast(rgb(a), rgb(b)) };
+});

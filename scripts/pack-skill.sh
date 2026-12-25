@@ -29,7 +29,7 @@ git archive --prefix=motion-kit/ -o "$OUT" HEAD \
   examples/paint/film.html examples/paint/SCRIPT.md examples/paint/preview.jpg \
   examples/craft/film.html examples/craft/SCRIPT.md examples/craft/preview.jpg \
   render/README.md render/package.json render/package-lock.json render/render.mjs render/contact-sheet.sh \
-  render/still.mjs render/page-url.mjs render/raw-capture.mjs render/test/capture.check.mjs \
+  render/still.mjs render/page-url.mjs render/browser.mjs render/preflight.mjs render/test/preflight.check.mjs render/raw-capture.mjs render/test/capture.check.mjs \
   render/analyze.mjs render/beatmap.mjs render/audio-analysis.mjs \
   examples/paper/film.html examples/paper/SCRIPT.md examples/paper/AUDIT.md runtime/test/paper.test.mjs \
   examples/gps/film.html examples/gps/SCRIPT.md examples/pixel/film.html examples/pixel/SCRIPT.md \
@@ -46,6 +46,7 @@ git archive --prefix=motion-kit/ -o "$OUT" HEAD \
   .env.example \
   styles runtime/styles.js render/styles.mjs runtime/test/styles.test.mjs examples/styles/spec.json \
   40-teardown.md runtime/blocks-teardown.js runtime/test/teardown.test.mjs runtime/test/teardown.check.mjs examples/teardown/spec.json \
+  44-light.md runtime/light.js runtime/test/light.test.mjs \
   43-sketch.md runtime/blocks-sketch.js runtime/three-classic.js runtime/test/sketch.test.mjs runtime/test/sketch.check.mjs \
   examples/sketch/spec.json examples/sketch/preview.jpg \
   41-beat-sync.md render/beat-sync.mjs examples/beat/spec.json examples/beat/track.mjs examples/beat/track.mp3 \

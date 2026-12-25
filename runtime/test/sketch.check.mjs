@@ -12,6 +12,7 @@ const recipe = blockFiles().find(r => r.file === 'blocks-sketch.js'), Blocks = r
 const spec = JSON.parse(fs.readFileSync(path.join(root, 'examples/sketch/spec.json'), 'utf8')), T = Timing.resolve(spec, null);
 const sample = Blocks.list().find(b => b.name === 'sketch').sample;
 const pictures = [{ name: 'sample', pic: sample, dur: 10 }, ...['door', 'cafe', 'plain'].map(set => ({ name: 'set:' + set, pic: { ...sample, set, on: true, prop: 'cup' }, dur: 10 })),
+  ...['evening', 'night', 'neon', 'stage'].map(light => ({ name: 'light:' + light, pic: { ...sample, set: 'plain', prop: undefined, light }, dur: 10, wall: true })),
   { name: 'area', pic: { ...sample, area: { x: 119, y: 760, w: 842, h: 720 } }, dur: 10 },
   ...spec.shots.map((s, i) => ({ name: 'example:' + s.id, pic: T.resolveDeep(i, s.picture), dur: T.shots[i].dur }))];
 
@@ -26,7 +27,7 @@ const res = await page.evaluate(pictures => {
   const themes = { light: { bg: '#e9e1cd', ink: '#17150f', muted: '#756d5b', accent: '#b3261e', card: '#f7f2e4', ok: '#1d6b4b', texture: 'none' }, dark: { bg: '#06140c', ink: '#8dffbf', muted: '#4fa377', accent: '#ff7a1a', card: '#06140c', ok: '#8dffbf', texture: 'none' } };
   const cv = document.createElement('canvas'); cv.width = 1080; cv.height = 1920; const ctx = cv.getContext('2d', { willReadFrequently: true });
   const hash = () => { const d = new Uint32Array(ctx.getImageData(0, 0, 1080, 1920).data.buffer); let h = 2166136261; for (let i = 0; i < d.length; i += 3) h = Math.imul(h ^ d[i], 16777619); return h >>> 0; };
-  return pictures.map(({ name, pic, dur }) => {
+  return pictures.map(({ name, pic, dur, wall }) => {
     const f = Film.create({ W: 1080, H: 1920, FPS: 30, tempo: 120, canvas: document.createElement('canvas'), themes, shots: [{ id: 'a', beats: dur * 2 }] }), sh = f.shots[0];
     const r = { name, bad: [], texts: new Set(), hashes: {} }, cast = Sketch.castOf(pic.cast), lines = Sketch.plan(pic, dur), Z = pic.area ? { x: pic.area.x, y: pic.area.y, w: pic.area.w, h: pic.area.h } : { x: f.margin.x, y: f.margin.y, w: 1080 - 2 * f.margin.x, h: 1920 };
     const frame = (th, t) => { f.boxes.length = 0; const s = f.state(sh, t, themes[th]); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = themes[th].bg; ctx.fillRect(0, 0, 1080, 1920); Blocks.draw(ctx, s, f, pic); return hash(); };
@@ -34,6 +35,8 @@ const res = await page.evaluate(pictures => {
     for (const th of ['light', 'dark']) {
       for (const t of times) {
         r.hashes[th + t] = frame(th, t);
+        // the wall behind the statement, as it was drawn: the ink of the theme has to be readable on it
+        if (wall) for (const x of [90, 330, 540, 750, 980]) { const d = ctx.getImageData(x, f.margin.y + 40, 1, 1).data, hex = '#' + [...d].slice(0, 3).map(v => v.toString(16).padStart(2, '0')).join(''), c = Light.contrast(themes[th].ink, hex); if (c < 4.5) r.bad.push(`${th} at ${t.toFixed(2)}: ink on the lit wall ${hex} is ${c.toFixed(1)}:1`); }
         const st = Sketch.frameOf(f, pic, pic.area || f.band, sh, cast, lines, t, dur);
         for (const b of f.boxes) {
           r.texts.add(b.text);
