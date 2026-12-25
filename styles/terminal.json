@@ -1,0 +1,23 @@
+{
+  "id": "terminal",
+  "title": "Phosphor terminal",
+  "use": "Software, security, computing history, logs and numbers: green phosphor with scanlines, amber for the one value that matters.",
+  "avoid": "People stories and anything warm.",
+  "scripts": [
+    "latin",
+    "cyrillic"
+  ],
+  "fonts": {
+    "display": "JetBrains Mono",
+    "mono": "JetBrains Mono",
+    "scale": 0.68
+  },
+  "themes": {
+    "main": { "bg": "#06140c", "ink": "#8dffbf", "muted": "#4fa377", "accent": "#ff7a1a", "card": "#06140c", "ok": "#8dffbf", "hud": "#8dffbf", "texture": "scan", "grain": 0.04, "vignette": 0.5 },
+    "alt": { "bg": "#171003", "ink": "#ffcf70", "muted": "#b08a3e", "accent": "#7df9ff", "card": "#171003", "ok": "#8dffbf", "hud": "#ffcf70", "texture": "scan", "grain": 0.04, "vignette": 0.5 }
+  },
+  "sound": {
+    "music": "dark ambient techno, slow arpeggio, sub bass, sparse hats",
+    "voice": "assertive"
+  }
+}

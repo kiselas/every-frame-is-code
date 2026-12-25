@@ -1,0 +1,23 @@
+{
+  "id": "report",
+  "title": "Company report",
+  "use": "Business updates, metrics, product news, hiring: a clean sheet with ruled lines, navy ink and one orange.",
+  "avoid": "Stories about people: it is a slide, on purpose.",
+  "scripts": [
+    "latin",
+    "cyrillic"
+  ],
+  "fonts": {
+    "display": "Manrope",
+    "mono": "Roboto Mono",
+    "scale": 0.8
+  },
+  "themes": {
+    "main": { "bg": "#f6f6f3", "ink": "#14213d", "muted": "#667085", "accent": "#c2410c", "card": "#ffffff", "ok": "#1f8a70", "hud": "#14213d", "texture": "ruled", "grain": 0.02, "vignette": 0.08 },
+    "alt": { "bg": "#14213d", "ink": "#f6f6f3", "muted": "#9aa6c0", "accent": "#fca311", "card": "#14213d", "ok": "#6fd6bd", "hud": "#f6f6f3", "texture": "none", "grain": 0.02, "vignette": 0.2 }
+  },
+  "sound": {
+    "music": "light corporate electronica, plucked synth, soft four on the floor",
+    "voice": "explainer"
+  }
+}

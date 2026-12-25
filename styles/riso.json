@@ -1,0 +1,23 @@
+{
+  "id": "riso",
+  "title": "Risograph print",
+  "use": "Culture, education, zines, friendly data stories: two inks on warm stock, a halftone screen, a pink that carries the point.",
+  "avoid": "Finance, medicine, anything that must look exact: it reads as handmade.",
+  "scripts": [
+    "latin",
+    "cyrillic"
+  ],
+  "fonts": {
+    "display": "Rubik",
+    "mono": "Martian Mono",
+    "scale": 0.8
+  },
+  "themes": {
+    "main": { "bg": "#f1e9d6", "ink": "#20307a", "muted": "#6a7197", "accent": "#d81e5b", "card": "#faf5e8", "ok": "#0b7f63", "hud": "#20307a", "texture": "dots", "grain": 0.1, "vignette": 0.12 },
+    "alt": { "bg": "#20307a", "ink": "#f6efdc", "muted": "#a9b2de", "accent": "#ffd23f", "card": "#20307a", "ok": "#7fe0b8", "hud": "#f6efdc", "texture": "dots", "grain": 0.1, "vignette": 0.2 }
+  },
+  "sound": {
+    "music": "lo-fi house, dusty drums, warm Rhodes chords, tape wobble",
+    "voice": "warm"
+  }
+}

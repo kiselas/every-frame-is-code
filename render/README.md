@@ -160,9 +160,10 @@ The report gives the shot count and lengths, cuts per 10 s, tempo over time (8 s
 
 ```bash
 node beatmap.mjs ../track.mp3 ../track.beats.json --trim ../track.wav
+node beatmap.mjs ../track.mp3 --bars          # every bar: its time, tempo and loudness, and where the track lifts
 ```
 
-Tempo map for `Film.create({ tempo })`, beats, downbeats, quiet stretches, strong hits; `--trim` cuts the track so the first downbeat is at 0:00. `audio-analysis.mjs` holds the shared code: decoding through ffmpeg, spectral flux, local tempo, a dynamic-programming beat tracker.
+Tempo map for `Film.create({ tempo })`, beats, downbeats, quiet stretches, strong hits; `--trim` cuts the track so the first downbeat is at 0:00. A spec of the short factory takes the track directly (`"music": { "file": "track.mp3", "sync": "beats" }`): `beat-sync.mjs` lays the film on its beats and measures the finished video, see [41-beat-sync.md](../41-beat-sync.md). `audio-analysis.mjs` holds the shared code: decoding through ffmpeg, spectral flux, local tempo, a dynamic-programming beat tracker.
 
 ## Speed
 

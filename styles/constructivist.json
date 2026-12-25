@@ -1,0 +1,23 @@
+{
+  "id": "constructivist",
+  "title": "Constructivist poster",
+  "use": "Manifestos, countdowns, versus, sport, labour and industry: aged paper, black and red, a condensed shout.",
+  "avoid": "Quiet subjects, and long captions.",
+  "scripts": [
+    "latin",
+    "cyrillic"
+  ],
+  "fonts": {
+    "display": "Fira Sans Extra Condensed",
+    "mono": "IBM Plex Mono",
+    "scale": 1.08
+  },
+  "themes": {
+    "main": { "bg": "#e6d9bb", "ink": "#171717", "muted": "#6e6450", "accent": "#c4201a", "card": "#f0e6cd", "ok": "#2c5e3f", "hud": "#171717", "texture": "paper", "grain": 0.1, "vignette": 0.3 },
+    "alt": { "bg": "#1b1b1b", "ink": "#eadfc4", "muted": "#a2977f", "accent": "#f0402f", "card": "#1b1b1b", "ok": "#9fc7a5", "hud": "#eadfc4", "texture": "paper", "grain": 0.1, "vignette": 0.35 }
+  },
+  "sound": {
+    "music": "industrial march, heavy toms, brass stabs, mechanical rhythm",
+    "voice": "energetic"
+  }
+}

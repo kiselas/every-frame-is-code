@@ -1,11 +1,12 @@
 # Publishes the films to GitHub Pages: each page draws every frame live in the browser.
 # / is examples/demo/demo.html, /music-lab/ is the audition page for generated music, /gps/, /pixel/ and /lyapunov/ are examples/gps/film.html, examples/pixel/film.html and examples/lyapunov/film.html folded
-# into one file by runtime/inline.mjs; social preview tags are added at build time.
+# into one file by runtime/inline.mjs; social preview tags are added at build time. /styles/ is the gallery of style packs: examples/styles/index.html,
+# its stills, and the film it plays, built here from examples/styles/spec.json by render/make.mjs.
 name: pages
 on:
   push:
     branches: [main]
-    paths: ['examples/**', 'render/review.html', 'render/voice-studio.py', '33-voice-studio.md', 'runtime/**', '.github/workflows/pages.yml']
+    paths: ['examples/**', 'styles/**', 'render/review.html', 'render/voice-studio.py', 'render/make.mjs', 'render/spec-lib.mjs', '33-voice-studio.md', 'runtime/**', '.github/workflows/pages.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -89,6 +90,28 @@ jobs:
           rm _site/lyapunov/film.html _site/lyapunov/meta.html
           grep -q 'og:image' _site/lyapunov/index.html
           grep -q 'inlined: ../../../runtime/compose.js' _site/lyapunov/index.html
+          # the style packs: the gallery page, a still per pack, and the film it plays in every pack (film.html?pack=id)
+          mkdir -p _site/styles/out
+          node render/make.mjs examples/styles/spec.json --no-render --no-qa --no-post --inline
+          cp examples/styles/out/film.inline.html _site/styles/out/film.html
+          grep -q 'inlined: ../../../runtime/styles.js' _site/styles/out/film.html
+          cp -r examples/styles/stills _site/styles/stills
+          cp examples/styles/preview.jpg _site/styles/preview.jpg
+          styles_url="${SITE_URL}styles/"
+          styles_desc="One short film in ten style packs: the same shots, drawn live by code in your browser. A style pack is one JSON file. Made with motion-kit."
+          cat > _site/styles/meta.html <<'META'
+          <meta name="description" content="@DESC@">
+          <meta property="og:title" content="One film, ten looks · motion-kit style packs">
+          <meta property="og:description" content="@DESC@">
+          <meta property="og:image" content="@URL@preview.jpg">
+          <meta property="og:url" content="@URL@">
+          <meta name="twitter:card" content="summary_large_image">
+          META
+          sed -i "s|@DESC@|$styles_desc|; s|@URL@|$styles_url|" _site/styles/meta.html
+          sed '/<\/title>/r _site/styles/meta.html' examples/styles/index.html > _site/styles/index.html
+          rm _site/styles/meta.html
+          grep -q 'og:image' _site/styles/index.html
+          for still in _site/styles/stills/*.jpg; do grep -q "stills/$(basename "$still")" _site/styles/index.html; done
           # the music lab: an audition page for generated scores
           mkdir -p _site/music-lab
           node runtime/inline.mjs examples/pixel/music-lab.html _site/music-lab/index.html

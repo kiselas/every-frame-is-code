@@ -555,10 +555,10 @@ function create(cfg) {
 
   function indexAt(t) { let lo = 0, hi = shots.length - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (shots[m].start <= t) lo = m; else hi = m - 1; } return lo; }
 
-  // --- backgrounds: theme.texture 'paper' | 'grid' | 'none', rendered once per theme
+  // --- backgrounds: theme.texture 'paper' | 'grid' | 'stars' | 'dots' | 'ruled' | 'scan' | 'none', rendered once per theme
   const bgCache = new Map();
   function background(c, T) {
-    const key = `${T.bg}|${T.texture}|${T.ink}`;
+    const key = `${T.bg}|${T.texture}|${T.ink}|${T.accent}`;
     let img = bgCache.get(key);
     if (!img) {
       const { c: cc, x } = canvas2d(W, H), r = mulberry32(5);
@@ -573,6 +573,18 @@ function create(cfg) {
         const step = Math.round(W / 48); x.lineWidth = 1;
         for (let gx = 0; gx <= W; gx += step) { x.strokeStyle = alpha(T.ink, (gx / step) % 4 ? .028 : .06); x.beginPath(); x.moveTo(gx + .5, 0); x.lineTo(gx + .5, H); x.stroke(); }
         for (let gy = 0; gy <= H; gy += step) { x.strokeStyle = alpha(T.ink, (gy / step) % 4 ? .028 : .06); x.beginPath(); x.moveTo(0, gy + .5); x.lineTo(W, gy + .5); x.stroke(); }
+      } else if (T.texture === 'dots') {         // a halftone screen: rows of dots, every other row shifted by half a step
+        const step = Math.max(6, Math.round(W / 120)), rad = step * .17; x.fillStyle = alpha(T.ink, .11);
+        for (let gy = 0, row = 0; gy <= H + step; gy += step * .866, row++) for (let gx = row % 2 ? step / 2 : 0; gx <= W + step; gx += step) { x.beginPath(); x.arc(gx, gy, rad, 0, TAU); x.fill(); }
+      } else if (T.texture === 'ruled') {        // a ruled sheet: horizontal lines and one margin line
+        const step = Math.round(H / (H > W ? 34 : 20)); x.lineWidth = Math.max(1, Math.round(W / 1080));
+        x.strokeStyle = alpha(T.ink, .07);
+        for (let gy = step; gy < H; gy += step) { x.beginPath(); x.moveTo(0, gy + .5); x.lineTo(W, gy + .5); x.stroke(); }
+        x.strokeStyle = alpha(T.accent || T.ink, .22); x.beginPath(); x.moveTo(Math.round(W * .045) + .5, 0); x.lineTo(Math.round(W * .045) + .5, H); x.stroke();
+      } else if (T.texture === 'scan') {         // scanlines of a tube, and a faint glow in the middle of the screen
+        const g = x.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, Math.hypot(W, H) * .55); g.addColorStop(0, alpha(T.ink, .07)); g.addColorStop(1, alpha(T.ink, 0)); x.fillStyle = g; x.fillRect(0, 0, W, H);
+        const step = Math.max(3, Math.round(H / 480)); x.fillStyle = 'rgba(0,0,0,.22)';
+        for (let gy = 0; gy < H; gy += step) x.fillRect(0, gy, W, Math.max(1, Math.floor(step / 3)));
       }
       bgCache.set(key, img = cc);
     }

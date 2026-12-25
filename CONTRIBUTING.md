@@ -19,8 +19,12 @@ Run them from the repository root. GitHub runs the same checks on every pull req
 ```bash
 node scripts/check-links.mjs                # links and images in the docs
 node --test runtime/test/*.test.mjs         # the runtime, no browser needed
+node --test bench/test/*.test.mjs           # the benchmark harness, no agent needed
 node runtime/test/browser.check.mjs         # the runtime in Chrome
 node runtime/test/blocks.check.mjs          # the picture blocks of the short factory
+node runtime/test/teardown.check.mjs        # the teardown block
+node runtime/test/voxel.check.mjs           # the voxel block: pixels, labels, frame time
+node runtime/test/sketch.check.mjs          # the sketch block: bubbles, staging, the same pixels at the same time
 node render/test/studies.check.mjs          # the gallery examples
 node render/test/dialogue.check.mjs
 node render/test/moon.check.mjs
@@ -40,6 +44,10 @@ If Chrome is not in the default place, set `CHROME_PATH`.
 - No pixel readbacks in the frame loop. See [13-performance.md](13-performance.md).
 
 The full list is in [00-agent-brief.md](00-agent-brief.md).
+
+## Adding a style pack
+
+A look for the short factory is one JSON file in `styles/`. [39-style-packs.md](39-style-packs.md) has the format and the rules. Run `node render/styles.mjs lint <id> --fonts`, then add the pack to [the gallery](https://kiselas.github.io/every-frame-is-code/styles/): `node render/make.mjs examples/styles/spec.json --no-render` and `node render/styles.mjs gallery examples/styles/out/film.html`. Commit the still and the page it writes with your pack.
 
 ## Adding a style or an example
 

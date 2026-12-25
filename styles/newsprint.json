@@ -1,0 +1,23 @@
+{
+  "id": "newsprint",
+  "title": "Newsprint",
+  "use": "News, myth versus fact, timelines, quotes: a serif headline, a halftone page, one red.",
+  "avoid": "Playful or technical subjects.",
+  "scripts": [
+    "latin",
+    "cyrillic"
+  ],
+  "fonts": {
+    "display": "Playfair Display",
+    "mono": "IBM Plex Mono",
+    "scale": 0.82
+  },
+  "themes": {
+    "main": { "bg": "#eceae2", "ink": "#121212", "muted": "#66645d", "accent": "#b5121b", "card": "#f6f4ee", "ok": "#1f6b45", "hud": "#121212", "texture": "dots", "grain": 0.09, "vignette": 0.15 },
+    "alt": { "bg": "#161616", "ink": "#eceae2", "muted": "#9a978e", "accent": "#ff5a4f", "card": "#161616", "ok": "#6fd39a", "hud": "#eceae2", "texture": "dots", "grain": 0.09, "vignette": 0.3 }
+  },
+  "sound": {
+    "music": "tense minimal strings, ticking pulse, no melody",
+    "voice": "assertive"
+  }
+}

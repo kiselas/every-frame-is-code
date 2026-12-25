@@ -10,7 +10,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  GENRES, altText, buildCues, buildPostMd, coverTime, formatJson, formatTime, groupsOf, lintSpec, loadBlocksMeta, scaffoldSpec, sourcesOf, toSrt, toVtt,
+  GENRES, altText, blockFiles, buildCues, buildPostMd, coverTime, formatJson, formatTime, groupsOf, lintSpec, loadBlocksMeta, scaffoldSpec, sourcesOf, toSrt, toVtt,
 } from '../../render/spec-lib.mjs';
 
 const Timing = createRequire(import.meta.url)('../timing.js');
@@ -28,14 +28,14 @@ const BLOCKS = [
   { name: 'counter', claim: 'magnitude', params: P('value from unit format log ref label', ['value']) },
   { name: 'rail', claim: 'change, location in time', params: P('span marks spans cursor title', ['span']) },
   { name: 'tree', claim: 'structure', params: P('root levels names countLabel grow', ['root', 'levels']) },
-  { name: 'units', claim: 'part of a whole, magnitude', params: P('n perRow icon groups unit', ['n']) },
+  { name: 'units', claim: 'part of a whole, magnitude', params: P('n perRow icon groups unit counts', ['n']) },
   { name: 'split', claim: 'comparison', params: P('left right dead deadAt divider', ['left', 'right']) },
   { name: 'flow', claim: 'mechanism', params: P('nodes edges token counters', ['nodes', 'edges']) },
   { name: 'columns', claim: 'identity', params: P('cols rows base digits scroll glitch label') },
   { name: 'map', claim: 'location', params: P('from to km ref curve', ['from', 'to']) },
   { name: 'card', claim: 'identity', params: P('layers', ['layers']) },
   { name: 'plate', claim: 'identity', params: P('title sub years facts', ['title']) },
-  { name: 'type', claim: 'typographic', params: P('lines', ['lines']) },
+  { name: 'type', claim: 'typographic', params: P('lines align', ['lines']) },
 ];
 
 const lint = (spec, o = {}) => lintSpec(spec, { voice: VOICE, ...o });
@@ -273,8 +273,11 @@ const fakeVoice = spec => {
 const only = (list, rule) => list.filter(f => f.rule !== rule);
 const todoOnly = r => assert.deepEqual(only(r.errors, 'todo').map(f => `${f.rule}${f.shot ? '@' + f.shot : ''}: ${f.message}`), []);
 
-test('there are 11 genres and each has a template and (unless silent) a voice skeleton', () => {
-  assert.equal(GENRES.length, 11);
+// the genres whose films are made without a voice: a loop, a sketch (its lines are read in speech bubbles), a film cut to a track
+const SILENT_GENRES = ['loop', 'sketch', 'beat-cut'];
+test('every genre has a template and (unless silent) a voice skeleton', () => {
+  assert.ok(GENRES.length >= 14);
+  assert.equal(new Set(GENRES.map(g => g.name)).size, GENRES.length, 'no genre is listed twice');
   for (const g of GENRES) {
     const f = path.join(GENRE_DIR, g.name + '.json');
     assert.ok(fs.existsSync(f), `${g.name}.json`);
@@ -284,7 +287,7 @@ test('there are 11 genres and each has a template and (unless silent) a voice sk
       const txt = fs.readFileSync(path.join(GENRE_DIR, g.name + '.voice.txt'), 'utf8'), paragraphs = txt.split(/\r?\n\s*\r?\n/).map(p => p.trim()).filter(Boolean);
       assert.equal(paragraphs.length, 1 + Math.max(...t.shots.flatMap(s => s.phrases || [])), `${g.name}: one paragraph per phrase`);
       assert.ok(paragraphs.every(p => /^\[TODO: .*\]$/.test(p)), `${g.name}: bracketed instructions`);
-    } else assert.equal(g.name, 'loop', 'only the loop is silent');
+    } else assert.ok(SILENT_GENRES.includes(g.name), `${g.name} has no voice in its template: a genre is voiced unless it is one of ${SILENT_GENRES.join(', ')}`);
   }
 });
 for (const g of GENRES) {
@@ -295,7 +298,8 @@ for (const g of GENRES) {
     todoOnly(plain);
     assert.ok(plain.errors.some(f => f.rule === 'todo'), 'TODO placeholders are errors');
     assert.deepEqual(plain.warnings, [], `no warnings without a voice: ${JSON.stringify(plain.warnings)}`);
-    const withMeta = lintSpec(t, { blocks: BLOCKS, voice: t.voice ? fakeVoice(t) : null });
+    // the real library, so that a genre built on a recipe block (runtime/blocks-<name>.js) is checked against that block
+    const withMeta = lintSpec(t, { blocks: loadBlocksMeta(), voice: t.voice ? fakeVoice(t) : null });
     todoOnly(withMeta);
     assert.deepEqual(withMeta.warnings.filter(f => !['genre-length', 'budget', 'budget-voice', 'voice-pace', 'hook-length', 'anchor-range', 'timeline-pace', 'countdown-items'].includes(f.rule)), [], `no structural warnings against the blocks metadata: ${JSON.stringify(withMeta.warnings)}`);
     // transition vocabulary, shot count, the through-line
@@ -344,7 +348,7 @@ test('formatJson is JSON: it parses back to the same value and drops undefined',
 });
 
 function runNode(script, args, cwd) { return spawnSync(process.execPath, [path.join(root, 'render', script), ...args], { cwd, encoding: 'utf8' }); }
-test('new.mjs --genres lists the 11 genres; an unknown genre prints the list and fails', () => {
+test('new.mjs --genres lists the genres; an unknown genre prints the list and fails', () => {
   const r = runNode('new.mjs', ['--genres']);
   assert.equal(r.status, 0);
   for (const g of GENRES) assert.ok(r.stdout.includes(g.name) && r.stdout.includes(g.promise), g.name);
@@ -390,4 +394,13 @@ test('lint-spec.mjs: exit 0 and a clean report for the fixture, --json prints th
     assert.match(bad.stdout, /fix: /);
     assert.equal(runNode('lint-spec.mjs', [path.join(dir, 'nope.json')]).status, 2);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('every recipe file (runtime/blocks-<name>.js) loads in Node and adds blocks the linter knows', () => {
+  const known = new Set(loadBlocksMeta().map(b => b.name));
+  for (const r of blockFiles()) {
+    assert.ok(r.blocks.length, `runtime/${r.file} registers no block`);
+    for (const n of r.blocks) assert.ok(known.has(n), `${n} of runtime/${r.file} is not in the blocks metadata`);
+    for (const n of r.needs) assert.ok(fs.existsSync(path.join(here, '..', n)), `runtime/${r.file} needs ${n}`);
+  }
 });

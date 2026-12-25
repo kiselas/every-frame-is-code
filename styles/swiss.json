@@ -1,0 +1,23 @@
+{
+  "id": "swiss",
+  "title": "Swiss grid",
+  "use": "Brands, design, statements, a single number: white, black, one red, no texture. The type does the work.",
+  "avoid": "Subjects that need warmth or a sense of age.",
+  "scripts": [
+    "latin",
+    "cyrillic"
+  ],
+  "fonts": {
+    "display": "Inter",
+    "mono": "Roboto Mono",
+    "scale": 0.8
+  },
+  "themes": {
+    "main": { "bg": "#f3f3ee", "ink": "#0b0b0b", "muted": "#70706a", "accent": "#d90b16", "card": "#ffffff", "ok": "#0b7a43", "hud": "#0b0b0b", "texture": "none", "grain": 0.02, "vignette": 0 },
+    "alt": { "bg": "#0b0b0b", "ink": "#f3f3ee", "muted": "#9a9a94", "accent": "#ff3b30", "card": "#0b0b0b", "ok": "#4ad18a", "hud": "#f3f3ee", "texture": "none", "grain": 0.02, "vignette": 0 }
+  },
+  "sound": {
+    "music": "minimal techno, dry kick, one synth stab, lots of space",
+    "voice": "assertive"
+  }
+}

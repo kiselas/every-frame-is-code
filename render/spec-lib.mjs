@@ -1,14 +1,19 @@
 // The pure parts of the short factory's tools (37-short-factory.md): the spec linter, the caption cues (SRT/VTT), the cover time, the post text.
-// Used by lint-spec.mjs, post.mjs, new.mjs, make.mjs and the tests. Nothing here touches the filesystem, except loadBlocksMeta (it loads runtime/blocks.js).
+// Used by lint-spec.mjs, post.mjs, new.mjs, make.mjs and the tests. Nothing here touches the filesystem, except loadBlocksMeta and blockFiles (they load runtime/blocks.js and runtime/blocks-*.js).
 //
-//   lintSpec(spec, { voice, blocks, voiceText }) -> { errors, warnings, info }     entries { rule, shot?, message, fix }
+//   lintSpec(spec, { voice, blocks, voiceText, packs }) -> { errors, warnings, info }     entries { rule, shot?, message, fix }
+//       packs: { id: pack } of styles/ (39-style-packs.md), to check "style": { "pack": id }
 //     voice      { words, phrases } from render/voice.mjs, or null/undefined when it is not synthesized yet (the timing checks are skipped, with an info)
 //     blocks     Blocks.list() metadata [{ name, claim, params: { name: { type, required } } }], or null (the block checks are skipped, with an info)
 //     voiceText  the text of voice.txt, optional: TODO in it is an error, and its paragraph count stands in for the phrase count when there is no voice
 import { createRequire } from 'node:module';
+import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { ENGINES } from './voice-engines.mjs';
+import { parseSync, syncReport } from './beat-sync.mjs';
 
 const require = createRequire(import.meta.url);
+const Styles = require('../runtime/styles.js');
 const Timing = require('../runtime/timing.js');
 
 // ---------------------------------------------------------------- vocabulary
@@ -29,7 +34,10 @@ export const GENRES = [
   { name: 'process', promise: 'Do X in N steps', length: [20, 45], words: [32, 70], shots: [5, 8] },
   { name: 'statement', promise: 'Read this', length: [10, 25], words: [20, 50], shots: [3, 6] },
   { name: 'teaser', promise: 'There is a longer thing', length: [10, 20], words: [15, 30], shots: [4, 6] },
+  { name: 'teardown', promise: 'See what is inside X', length: [20, 45], words: [16, 60], shots: [3, 6] },
+  { name: 'beat-cut', promise: 'Feel this', length: [12, 30], words: [5, 40], shots: [6, 14] },
   { name: 'loop', promise: 'Watch this turn', length: [5, 15], words: [0, 6], shots: [1, 3] },
+  { name: 'sketch', promise: 'Two characters, one joke', length: [15, 30], words: [4, 65], shots: [4, 6] },
 ];
 export const genreByName = name => GENRES.find(g => g.name === name);
 
@@ -68,8 +76,29 @@ export function statementsOf(shot) {
 export const captionsOf = shot => [...arr(shot.say).filter(isObj).map(s => s.caption), shot.caption].filter(c => typeof c === 'string' && c.trim());
 
 // ---------------------------------------------------------------- the blocks library
-/** Blocks.list() of runtime/blocks.js, or null when the library cannot be loaded (it may not exist yet). */
+/** The recipe blocks of the kit: every runtime/blocks-<name>.js. Such a file registers its blocks into runtime/blocks.js when it is loaded, in
+ *  Node (without a DOM) and in a page. A line `// needs: anatomy.js, diorama.js` near its top names the runtime files a page has to load before it.
+ *  -> [{ file, needs, blocks }], the blocks being the names the file added. A file that does not load is an error, not a missing block. */
+let recipeFiles = null;
+export function blockFiles() {
+  if (recipeFiles) return recipeFiles;
+  const dir = fileURLToPath(new URL('../runtime/', import.meta.url)), out = [];
+  let B; try { B = require('../runtime/blocks.js'); } catch { return (recipeFiles = out); }
+  for (const file of fs.readdirSync(dir).filter(f => /^blocks-[a-z0-9-]+\.js$/.test(f)).sort()) {
+    const needs = (fs.readFileSync(dir + file, 'utf8').slice(0, 3000).match(/^\/\/\s*needs:\s*(.+)$/m) || [, ''])[1].split(',').map(s => s.trim()).filter(Boolean);
+    for (const n of needs) if (!fs.existsSync(dir + n)) throw new Error(`runtime/${file} needs runtime/${n}, which does not exist`);
+    const src = fs.readFileSync(dir + file, 'utf8'), before = new Set(B.names());
+    try { require('../runtime/' + file); } catch (e) { throw new Error(`runtime/${file} does not load in Node: ${e.message}`); }
+    // the names the file added now, and those it registers by name in its source: the second holds when something loaded the file before us
+    const named = [...src.matchAll(/\bregister\(\s*['"]([a-z][a-z0-9-]*)['"]/g)].map(m => m[1]).filter(n => B.get(n));
+    out.push({ file, needs, blocks: [...new Set([...B.names().filter(n => !before.has(n)), ...named])] });
+  }
+  return (recipeFiles = out);
+}
+
+/** Blocks.list() of runtime/blocks.js and of the recipe blocks, or null when the library cannot be loaded (it may not exist yet). */
 export function loadBlocksMeta() {
+  blockFiles();
   try {
     const B = require('../runtime/blocks.js');
     const lib = B && typeof B.list === 'function' ? B : B && B.Blocks;
@@ -81,9 +110,9 @@ export function loadBlocksMeta() {
 // ---------------------------------------------------------------- anchors
 function anchorSyntax(a) {
   const keys = Object.keys(a).filter(k => k[0] === '$');
-  if (keys.length !== 1) return 'an anchor has exactly one of $word, $phrase, $beat, $shot';
-  const k = keys[0], allowed = { $word: ['$word', 'n', 'off'], $phrase: ['$phrase', 'at', 'off'], $beat: ['$beat', 'off'], $shot: ['$shot', 'off'] }[k];
-  if (!allowed) return `unknown anchor "${k}" (use $word, $phrase, $beat, $shot)`;
+  if (keys.length !== 1) return 'an anchor has exactly one of $word, $phrase, $beat, $bar, $hit, $shot';
+  const k = keys[0], allowed = { $word: ['$word', 'n', 'off'], $phrase: ['$phrase', 'at', 'off'], $beat: ['$beat', 'off'], $bar: ['$bar', 'off'], $hit: ['$hit', 'off'], $shot: ['$shot', 'off'] }[k];
+  if (!allowed) return `unknown anchor "${k}" (use $word, $phrase, $beat, $bar, $hit, $shot)`;
   const extra = Object.keys(a).filter(x => !allowed.includes(x));
   if (extra.length) return `${k} anchor: unexpected key "${extra[0]}" (allowed: ${allowed.slice(1).join(', ')})`;
   if (a.off !== undefined && !isNum(a.off)) return `${k} anchor: "off" must be a number of seconds`;
@@ -92,6 +121,8 @@ function anchorSyntax(a) {
   if (k === '$phrase' && !(Number.isInteger(a.$phrase) && a.$phrase >= 0)) return '$phrase needs a phrase index (an integer >= 0)';
   if (k === '$phrase' && a.at !== undefined && !(a.at === 'start' || a.at === 'end' || isNum(a.at))) return '$phrase anchor: "at" is "start", "end" or seconds';
   if (k === '$beat' && !isNum(a.$beat)) return '$beat needs a beat number';
+  if (k === '$bar' && !(Number.isInteger(a.$bar) && a.$bar >= 0)) return '$bar needs a bar number (an integer >= 0: 0 is the first downbeat of the shot)';
+  if (k === '$hit' && !(Number.isInteger(a.$hit) && a.$hit >= 1)) return '$hit needs a rank (an integer >= 1: 1 is the strongest hit in the shot)';
   if (k === '$shot' && !(a.$shot === 'start' || a.$shot === 'end')) return '$shot is "start" or "end"';
   return null;
 }
@@ -107,7 +138,7 @@ function* todosIn(o, p = '') {
 }
 
 // ---------------------------------------------------------------- the linter
-export function lintSpec(spec, { voice = null, blocks = null, voiceText = null } = {}) {
+export function lintSpec(spec, { voice = null, blocks = null, voiceText = null, packs = null } = {}) {
   const errors = [], warnings = [], info = [];
   const put = (list, rule, shot, message, fix = '') => list.push({ rule, ...(shot ? { shot } : {}), message, fix });
   const err = (rule, shot, message, fix) => put(errors, rule, shot, message, fix);
@@ -216,6 +247,7 @@ export function lintSpec(spec, { voice = null, blocks = null, voiceText = null }
         if (bad) { err('anchor-syntax', id, `${p}: ${bad}`, 'see "Anchors" in 37-short-factory.md'); continue; }
         if (hasTodo(a.$word)) continue;                                       // a placeholder: the TODO finding covers it
         if (!voiced && ('$word' in a || '$phrase' in a)) { err('anchor', id, `${p}: ${('$word' in a) ? '$word "' + a.$word + '"' : '$phrase'} in a silent film (no voice to anchor on)`, 'use seconds, $beat or $shot'); continue; }
+        if ('$hit' in a && isObj(spec.music) && spec.music.sync && !spec.music.grid) continue;      // the track was not analysed: beat-sync says so
         if (!T) { if (voiced && ('$word' in a || '$phrase' in a)) missedVoice = true; continue; }
         let t; try { t = T.anchor(i, a); } catch (e) { err('anchor', id, `${p}: ${e.message}`, '$word must be a word the voice says (case, punctuation, e/yo ignored); write numbers as in voice.txt, or anchor on a neighbouring word'); continue; }
         const key = p.split('.').pop();
@@ -224,6 +256,29 @@ export function lintSpec(spec, { voice = null, blocks = null, voiceText = null }
     }
   });
   if (missedVoice) note('anchor', null, 'the $word and $phrase anchors were not resolved (no voice timings)', 'lint again with the voice');
+
+  // ---- the track the film follows (41-beat-sync.md): the form of music.sync, then every cut and accent against its beat
+  if (isObj(spec.music) && spec.music.sync) {
+    const mu = spec.music; let ok = true;
+    try { parseSync(mu.sync); } catch (e) { ok = false; err('music-sync', null, e.message, '"music": { "file": "track.mp3", "sync": "beats" }'); }
+    if (!mu.file && !mu.ace) { ok = false; err('music-sync', null, '"sync" without a track: the generated score already plays on the spec\'s tempo', 'give music.file, or remove "sync"'); }
+    if (mu.start !== undefined) { ok = false; err('music-sync', null, 'music.start and music.sync both say where the track begins', 'remove "start" and give the bar: "sync": { "bar": 8 }'); }
+    const r = ok && T && syncReport(spec, T);
+    if (r) {
+      const late = c => `${Math.abs(c.ms)} ms ${c.ms > 0 ? 'after' : 'before'} its beat`, tol = 1.5 * r.frame;
+      if (T.duration > T.grid.end + .05) err('beat-sync', null, `the film runs ${round(T.duration, 1)} s, the track has ${round(T.grid.end, 1)} s from where the film starts in it`, 'start at an earlier bar (sync.bar), shorten the film, or take a longer track');
+      for (const c of r.cuts) if (Math.abs(c.ms) > tol) (c.spoken ? note : warn)('beat-sync', c.shot, `the cut at ${round(c.t)} s is ${late(c)}${c.spoken ? ': the pause between the phrases holds no beat' : ''}`, c.spoken ? 'the words decide this cut; a longer pause (voice.gap) gives the beat room' : 'give the shots "beats"');
+      for (const a of r.accents) if (Math.abs(a.ms) > tol) warn('beat-sync', a.shot, `${a.what} at ${round(a.t)} s is ${late(a)}`, 'anchor it with $beat, $bar or $hit and no "off"; a payoff needs its statement to start earlier');
+    } else if (ok && !mu.grid) note('beat-sync', null, 'the track was not analysed: the timing below is on the spec\'s "tempo", not on the beats of the track', 'node render/lint-spec.mjs spec.json analyses music.file when it is there');
+  }
+
+  // ---- the style pack: it exists, and its fonts have the letters of the film's language
+  const packId = isObj(spec.style) ? spec.style.pack : null;
+  if (packId && packs) {
+    const pack = packs[packId], script = Styles.scriptOf(spec.lang);
+    if (!pack) err('style-pack', null, `no style pack "${packId}"`, `one of: ${Object.keys(packs).join(', ')} (node render/styles.mjs describes them)`);
+    else if (!(pack.scripts || []).includes(script)) err('style-pack', null, `the style pack "${packId}" has no ${script} letters and the film is in "${spec.lang}"`, 'choose another pack, or copy this one into styles/ next to the spec with fonts that have them');
+  }
 
   // ---- statements
   const defSize = Math.round(((spec.format && spec.format.W) || 1080) * 0.087), size = (spec.style && spec.style.statementSize) || defSize;
@@ -325,6 +380,8 @@ export function lintSpec(spec, { voice = null, blocks = null, voiceText = null }
       if (!meta) { err('block', id, `unknown block "${p.block}"`, `one of: ${[...byName.keys()].join(', ')}`); continue; }
       const params = isObj(meta.params) ? meta.params : {};
       for (const [k, def] of Object.entries(params)) if (def && def.required && p[k] === undefined) err('block-params', id, `block "${p.block}" needs "${k}"`, `add "${k}"${def.type ? ' (' + def.type + ')' : ''}`);
+      // a world named by a string is one of the spec's own "worlds" (42-voxel.md): a wrong name would only show when the page draws
+      if (p.block === 'voxel' && typeof p.world === 'string' && !hasTodo(p.world) && !(isObj(spec.worlds) && isObj(spec.worlds[p.world]))) err('block-params', id, `block "voxel": the spec has no world "${p.world}" in "worlds"`, isObj(spec.worlds) && Object.keys(spec.worlds).length ? `one of: ${Object.keys(spec.worlds).join(', ')}` : 'add "worlds": { "' + p.world + '": { "parts": [...] } } to the spec, or give the block the world itself');
       const common = new Set(['block', 'at', 'dur', 'area', 'tone']);
       if (Object.keys(params).length) for (const k of Object.keys(p)) if (!common.has(k) && !(k in params)) warn('block-param', id, `block "${p.block}" has no parameter "${k}"`, `known: ${Object.keys(params).join(', ')}`);
     }
@@ -388,10 +445,47 @@ export function lintSpec(spec, { voice = null, blocks = null, voiceText = null }
       case 'teaser':
         if (typeof spec.hook === 'string' && !hasTodo(spec.hook) && !spec.hook.includes('?')) warn('genre-card', null, 'teaser: the hook is not a question (ask the long film\'s question)', 'end the hook with ?');
         break;
+      case 'teardown': {
+        blockFiles();                                                         // first: it notes which file registers which block
+        const { plan } = require('../runtime/blocks-teardown.js');
+        const views = all.flatMap((s, i) => blocksOf(s).filter(b => b.block === 'teardown').map(b => ({ b, i })));
+        if (!views.length) { err('genre-card', null, 'teardown: no teardown block (the object, drawn as parts on one axis)', 'picture: { "block": "teardown", "parts": [...] } (40-teardown.md)'); break; }
+        for (const { b, i } of views) if (Array.isArray(b.parts)) try { plan(b.parts); } catch (e) { err('teardown-parts', where(i), e.message, 'the parts are listed from the top to the bottom, all sizes in one unit (40-teardown.md)'); }
+        const apart = views.filter(v => v.b.open !== false), named = arr(views[0].b.parts).filter(q => isObj(q) && q.name), ids = new Set(arr(views[0].b.parts).map(q => isObj(q) && q.id));
+        if (!apart.length) err('genre-card', null, 'teardown: the object never comes apart ("open": false in every shot)', 'give one shot "open": a time');
+        if (views[0].b.open !== false) warn('genre-card', where(views[0].i), 'teardown: the first picture of the object is not the closed one (the viewer has to recognise it first)', '"open": false in the hook');
+        if (new Set(views.map(v => JSON.stringify(v.b.parts))).size > 1) warn('genre-card', null, 'teardown: the parts differ between the shots, so the object changes at a cut', 'copy "parts" unchanged from the first shot');
+        if (named.length < 4 || named.length > 9) warn('genre-card', null, `teardown: ${named.length} named parts (4-9)`, 'fewer is a label on a photo, more is a manual: leave the name off the parts that do not matter');
+        const called = new Set(apart.flatMap(v => Array.isArray(v.b.calls) ? v.b.calls.map(c => isObj(c) ? c.part : c) : named.map(q => q.id)));
+        for (const q of named) if (!called.has(q.id)) err('teardown-calls', null, `teardown: the part "${q.id}" has a name and is never called out`, `add { "part": "${q.id}", "at": ... } to "calls", or remove its name`);
+        for (const id of called) if (!ids.has(id)) err('teardown-calls', null, `teardown: "calls" names the part ${JSON.stringify(id)}, which is not in "parts"`, `one of: ${[...ids].join(', ')}`);
+        if (T) for (const { b, i } of apart) {
+          const time = a => hasTodo(JSON.stringify(a)) ? null : safeAnchor(T, i, a), ats = arr(b.calls).filter(isObj).map(c => c.at === undefined ? null : time(c.at)).filter(x => isNum(x) && x >= 0).sort((x, y) => x - y), open = b.open === undefined ? (b.at === undefined ? 0 : time(b.at)) : time(b.open);
+          if (ats.length && isNum(open) && open >= 0 && ats[0] < open + (b.dur ?? 1.8) - 0.3) warn('teardown-calls', where(i), `teardown: the first part is named at ${round(ats[0])} s, before the object is open (${round(open + (b.dur ?? 1.8))} s)`, 'open it earlier, or name the first part later');
+          for (let k = 1; k < ats.length; k++) if (ats[k] - ats[k - 1] < 1.2) { warn('teardown-calls', where(i), `teardown: two parts are named ${round(ats[k] - ats[k - 1])} s apart (at least 1.2 s to find and read one)`, 'spread the calls, or name fewer parts'); break; }
+        }
+        break;
+      }
+      case 'beat-cut': {
+        if (!(isObj(spec.music) && (spec.music.file || spec.music.ace) && spec.music.sync)) err('genre-card', null, 'beat-cut: the film does not follow a track', '"music": { "file": "track.mp3", "sync": "beats" }');
+        if (voiced) warn('genre-card', null, 'beat-cut: the film has a voice (the music is the narrator here)', '"voice": null, or another genre with "sync": the words then decide the cuts');
+        all.forEach((s, i) => {
+          for (const st of statementsOf(s)) if (st.kind === 'say' && wordsOf(st.text).length > 5) warn('genre-card', where(i), `beat-cut: the statement has ${wordsOf(st.text).length} words (at most 5: the shot is short)`, 'shorten it');
+          if (!voiced && s.beats > 12) warn('genre-card', where(i), `beat-cut: the shot holds for ${s.beats} beats (at most 12)`, 'cut it: the viewer waits for the next beat to mean something');
+        });
+        if (!voiced && n > 3 && new Set(all.map(s => s.beats ?? s.dur)).size === 1) warn('genre-card', null, 'beat-cut: every shot has the same length (a metronome, not an edit)', 'halve the shots toward the lift, and let the last one rest');
+        break;
+      }
       case 'loop':
         if (voiced) err('genre-card', null, 'loop: the film has a voice (a loop is silent)', '"voice": null');
         all.forEach((s, i) => { if (statementsOf(s).length) err('genre-card', where(i), 'loop: the shot has text (a loop has no say, or a single line that stays)', 'remove "say"'); });
         break;
+      case 'sketch': {                                                         // the rules live next to the block: runtime/blocks-sketch.js, 43-sketch.md
+        blockFiles();
+        const shown = shots.map((s, i) => ({ id: name(s, i), says: isObj(s) ? statementsOf(s).reduce((k, st) => k + wordsOf(st.text).length, 0) : 0, pictures: isObj(s) ? blocksOf(s).filter(b => b.block === 'sketch').map(b => { try { return T ? T.resolveDeep(i, b) : b; } catch { return b; } }) : [] }));
+        for (const r of require('../runtime/blocks-sketch.js').review(shown, T && T.shots.map(x => x.dur))) (r.level === 'error' ? err : warn)(r.rule, r.shot, r.message, r.fix);
+        break;
+      }
       default: break;
     }
     // the ending calls back to the first frame (rule 9)

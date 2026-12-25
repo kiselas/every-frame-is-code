@@ -1,5 +1,5 @@
-// Audio analysis shared by analyze.mjs and beatmap.mjs: decoding through ffmpeg, an onset envelope
-// (spectral flux), onset peaks, local tempo, a dynamic-programming beat tracker and loudness.
+// Audio analysis shared by analyze.mjs, beatmap.mjs and beat-sync.mjs: decoding through ffmpeg, an onset envelope
+// (spectral flux), onset peaks, local tempo, a dynamic-programming beat tracker, the beat map of a track and loudness.
 // No dependencies besides ffmpeg on PATH.
 import { spawn } from 'node:child_process';
 
@@ -33,7 +33,8 @@ function fft(re, im) {                       // in place, radix-2, length = powe
   }
 }
 
-// Spectral flux on a log-magnitude spectrum, 100 frames per second by default.
+// Spectral flux on a log-magnitude spectrum, about 100 frames per second by default: the hop is a whole number of samples, so the
+// true rate is returned as `fps` (100.23 at 11025 Hz). Use it for times: with 100 the beats slip 0.14 s in a minute.
 // Returns the full-band envelope and a low-band one (kicks, bass) used to find downbeats.
 export function onsetEnvelope(x, sr, { fps = 100, win = 1024 } = {}) {
   const hop = Math.round(sr / fps), n = Math.floor((x.length - win) / hop) + 1;
@@ -49,7 +50,15 @@ export function onsetEnvelope(x, sr, { fps = 100, win = 1024 } = {}) {
     for (let k = 1; k < win / 2; k++) { const m = Math.log1p(10 * Math.hypot(re[k], im[k])); cur[k] = m; const d = m - prev[k]; if (d > 0) { s += d; if (k <= lowBin) sl += d; } }
     env[f] = s; low[f] = sl; prev = cur;
   }
-  return { env, low, fps };
+  return { env, low, fps: sr / hop };
+}
+
+// The envelope the beat is tracked on: the full band and the low one, each on its own scale. Alone, the full band follows the loudest
+// cymbal, which often plays between the beats; the kick and the bass play on them.
+export function beatEnvelope({ env, low }, k = 1.5) {
+  const sd = a => { let m = 0, v = 0; for (const x of a) m += x; m /= a.length || 1; for (const x of a) v += (x - m) ** 2; return Math.sqrt(v / (a.length || 1)) || 1; };
+  const a = sd(env), b = sd(low);
+  return Float32Array.from(env, (v, i) => v / a + k * low[i] / b);
 }
 
 // Local peaks above a moving threshold, at least minGap seconds apart
@@ -65,17 +74,20 @@ export function onsetPeaks(env, fps, { k = 1.5, minGap = .08, span = .5 } = {}) 
   return out;
 }
 
-// Tempo of one stretch of the envelope by autocorrelation, folded into [lo, hi] BPM
+// Tempo of one stretch of the envelope, inside [lo, hi] BPM: a comb of 1, 2, 3 and 4 beats on the autocorrelation. The lags are not whole
+// frames (a beat of 123.4 BPM is 48.7 of them), so the autocorrelation is read between its points. Four teeth tell a beat from one and a half.
 export function tempoOf(env, fps, a = 0, b = env.length, { lo = 80, hi = 180 } = {}) {
   const seg = env.slice(a, b), n = seg.length; if (n < fps * 2) return null;
   let m = 0; for (const v of seg) m += v; m /= n;
-  const ac = lag => { let s = 0; for (let i = lag; i < n; i++) s += (seg[i] - m) * (seg[i - lag] - m); return s / (n - lag); };
-  const L0 = Math.floor(60 / hi * fps), L1 = Math.ceil(60 / lo * fps);
-  let best = L0, bv = -Infinity;
-  for (let L = L0; L <= L1; L++) { const v = ac(L) + .5 * ac(2 * L) + .25 * (L % 2 ? 0 : ac(L / 2)); if (v > bv) { bv = v; best = L; } }
-  // parabolic refinement of the peak
-  const y0 = ac(best - 1), y1 = ac(best), y2 = ac(best + 1), d = (y0 - y2) / (2 * (y0 - 2 * y1 + y2) || 1);
-  return 60 * fps / (best + (Math.abs(d) < 1 ? d : 0));
+  const cache = new Map(), at = lag => { if (!cache.has(lag)) { let s = 0; for (let i = lag; i < n; i++) s += (seg[i] - m) * (seg[i - lag] - m); cache.set(lag, lag < n * .8 ? s / (n - lag) : 0); } return cache.get(lag); };
+  const ac = x => { const i = Math.floor(x), p = x - i; return Math.max(at(i), at(i + 1)) * .5 + (at(i) * (1 - p) + at(i + 1) * p) * .5; };
+  const score = bpm => { const L = 60 / bpm * fps; let s = 0; for (let k = 1; k <= 4; k++) s += ac(L * k); return s - Math.abs(s) * .1 * Math.log2(bpm / 120) ** 2; };
+  let best = lo, bv = -Infinity;
+  for (let q = lo; q <= hi; q += .25) { const v = score(q); if (v > bv) { bv = v; best = q; } }
+  // the fourth tooth is the sharpest measure of the period: the centre of its peak
+  const L4 = 240 / best * fps, i = Math.round(L4); let p = i; for (let j = i - 2; j <= i + 2; j++) if (at(j) > at(p)) p = j;
+  const y0 = at(p - 1), y1 = at(p), y2 = at(p + 1), d = (y0 - y2) / (2 * (y0 - 2 * y1 + y2) || 1);
+  return at(p) > 0 ? 240 * fps / (p + (Math.abs(d) < 1 ? d : 0)) : best;
 }
 
 export function localTempo(env, fps, { win = 8, step = 4, lo = 80, hi = 180 } = {}) {
@@ -129,6 +141,79 @@ export function trackBeats(env, fps, tempoAt, { tight = 100 } = {}) {
   let i = tailFrom; for (let k = tailFrom; k < n; k++) if (score[k] > score[i]) i = k;
   const beats = []; while (i >= 0) { beats.push(i / fps); i = back[i]; }
   return beats.reverse();
+}
+
+// The beat map of a track: tracked beats made exact, the downbeats, the strong hits, how loud each bar is and where the track lifts.
+// x: mono samples. Times are seconds of the track. null when no pulse was found.
+//   { duration, bpb, phase, beats: [t], bars: [{ t, bpm, db }], hits: [{ t, s }], lift: bar number | null }
+//   phase: which beat is the first "one"; bar n starts at beats[phase + n * bpb]. s: the strength of a hit, 1 = a usual beat of this track.
+export const MAP_VERSION = 1;                    // part of the key of a cached map: raise it when the analysis changes
+const LATENCY = .033;                            // the flux peaks when a sound has entered most of the 46 ms window: this much before its attack
+export function beatMap(x, sr, { bpb = 4 } = {}) {
+  const on = onsetEnvelope(x, sr, { win: 512 }), { low, fps } = on, env = beatEnvelope(on), duration = x.length / sr;
+  if (env.length < fps * 4) return null;
+  const db = (t0, t1) => { const p = Math.max(0, Math.round(t0 * sr)), q = Math.min(x.length, Math.round(t1 * sr)); let e = 0; for (let i = p; i < q; i++) e += x[i] * x[i]; return 10 * Math.log10(e / Math.max(1, q - p) + 1e-12); };
+  const raw = trackBeats(env, fps, tempoCurve(localTempo(env, fps)));
+  // the tracker always finds something: in noise and in speech its steps differ by 40 ms and more from one to the next, in music by 10
+  const steps = raw.slice(1).map((t, i) => t - raw[i]);
+  if (steps.length < bpb * 2 || median(steps.slice(1).map((v, i) => Math.abs(v - steps[i]))) > .025) return null;
+  let beats = straighten(raw.map(t => peakNear(env, fps, t))).map(t => t + LATENCY);
+  // the tracker also counts through silence: the grid starts and ends with the sound
+  const floor = Math.max(-65, db(0, duration) - 30), heard = t => db(t, t + .25) > floor;
+  while (beats.length && (beats[0] < -.02 || !heard(beats[0]))) beats.shift();
+  while (beats.length && !heard(beats[beats.length - 1])) beats.pop();
+  beats = beats.map(t => Math.max(0, t));
+  if (beats.length < bpb * 2) return null;
+  const top = (e, t) => { const i = Math.round((t - LATENCY) * fps); let m = 0; for (let j = Math.max(0, i - 3); j <= Math.min(e.length - 1, i + 3); j++) m = Math.max(m, e[j]); return m; };
+
+  // the downbeat: the phase of the bar with the most low-end attack (the kick and the bass land on "one")
+  let phase = 0, bv = -1;
+  for (let k = 0; k < bpb; k++) { let v = 0, n = 0; for (let i = k; i < beats.length; i += bpb) { v += top(low, beats[i]); n++; } if (v / n > bv) { bv = v / n; phase = k; } }
+  const bars = [];
+  for (let i = phase; i + bpb < beats.length; i += bpb) bars.push({ t: beats[i], bpm: 60 * bpb / (beats[i + bpb] - beats[i]), db: db(beats[i], beats[i + bpb]) });
+
+  // the lift: the bar from which the track is fuller than before it, over up to four bars on each side. Fuller is louder and busier: a mastered
+  // track hides its drop from the loudness alone.
+  const busy = b => { const p = Math.round(b.t * fps), q = Math.min(env.length, Math.round((b.t + 60 * bpb / b.bpm) * fps)); let v = 0; for (let j = p; j < q; j++) v += env[j]; return 10 * Math.log10(v / Math.max(1, q - p) + 1e-6); };
+  const full = bars.map(b => b.db + busy(b)), mean = (p, q) => full.slice(p, q).reduce((v, w) => v + w, 0) / (q - p);
+  let lift = null, rise = 2.5;
+  for (let i = 2; i + 2 <= bars.length; i++) { const v = mean(i, Math.min(bars.length, i + 4)) - mean(Math.max(0, i - 4), i); if (v > rise && full[i] > full[i - 1]) { rise = v; lift = i; } }
+
+  // strong hits: the peaks that stand above a usual beat
+  const usual = median(beats.map(t => top(env, t))) || 1, peaks = [];
+  for (let i = 1; i < env.length - 1; i++) if (env[i] >= env[i - 1] && env[i] > env[i + 1] && env[i] > usual * 1.1) peaks.push({ t: Math.max(0, peakNear(env, fps, i / fps) + LATENCY), s: env[i] / usual });
+  const hits = []; for (const p of peaks.sort((p, q) => q.s - p.s)) if (hits.every(h => Math.abs(h.t - p.t) >= .2)) hits.push(p);
+  return { duration, bpb, phase, beats, bars, hits: hits.sort((p, q) => p.t - q.t), lift };
+}
+// the top of the envelope's peak next to t, between its frames
+function peakNear(env, fps, t) {
+  const i = Math.round(t * fps); let p = i; for (let j = Math.max(1, i - 1); j <= Math.min(env.length - 2, i + 1); j++) if (env[j] > env[p]) p = j;
+  const y0 = env[p - 1], y1 = env[p], y2 = env[p + 1], d = (y0 - y2) / (2 * (y0 - 2 * y1 + y2) || 1);
+  return (p + (y1 >= y0 && y1 >= y2 && Math.abs(d) < 1 ? d : 0)) / fps;
+}
+// Takes the jitter out of tracked beats (they sit on 10 ms frames, and a beat nobody plays is a guess): each beat is read off a straight
+// line through its neighbours. Of the lines through the beats before, around and after it the best fitting one counts, so a change of tempo
+// stays sharp. A line that leaves the beat itself out has to fit much better: it corrects a beat that was guessed wrong.
+function straighten(b, r = 6) {
+  return b.map((t, i) => {
+    let best = null;
+    for (const [p, q, w] of [[i - r, i, 1], [i - r / 2, i + r / 2, 1], [i, i + r, 1], [i - r - 1, i - 1, 1.5], [i + 1, i + r + 1, 1.5]]) {
+      if (p < 0 || q >= b.length) continue;
+      let sk = 0, st = 0, skk = 0, skt = 0; const n = q - p + 1;
+      for (let j = p; j <= q; j++) { const k = j - i; sk += k; st += b[j]; skk += k * k; skt += k * b[j]; }
+      const v = (n * skt - sk * st) / (n * skk - sk * sk), c = (st - v * sk) / n; let e = .004;
+      for (let j = p; j <= q; j++) e += Math.abs(b[j] - c - v * (j - i));
+      if (!best || e * w < best.e) best = { e: e * w, c };
+    }
+    // a tempo that glides bends the line: a parabola through the four beats on each side, when it fits much better
+    if (i >= 4 && i + 4 < b.length) {
+      let s0 = 0, s1 = 0, s2 = 0; for (let k = -4; k <= 4; k++) { s0 += b[i + k]; s1 += k * b[i + k]; s2 += k * k * b[i + k]; }
+      const c = (59 * s0 - 5 * s2) / 231, v = s1 / 60, a = (s2 - 60 * c) / 708; let e = .004;
+      for (let k = -4; k <= 4; k++) e += Math.abs(b[i + k] - c - v * k - a * k * k);
+      if (e * 7 / 9 * 1.3 < best.e) return c;
+    }
+    return best ? best.c : t;
+  });
 }
 
 // RMS loudness in dBFS per window

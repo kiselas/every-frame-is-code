@@ -1,0 +1,70 @@
+{
+  "id": "new-video",
+  "title": "TODO: working title",
+  "lang": "en",
+  "genre": "sketch",
+  "note": [
+    "SKETCH (15-30 s, 4-6 shots): two characters, one place, one joke. Read 43-sketch.md.",
+    "Write the punchline first, then the shortest road to it. Every line that does not lead there goes.",
+    "Repeat the same cast, in the same order, and the same set in every shot. Left is the first name of the cast.",
+    "Designs: nika, lika, kai, sora (people), beep, tiko, uno, pico (robots). Sets: plain, door, office, cafe. Props: cup, plant, laptop, box, phone.",
+    "A line has at most 10 words; the punchline and the last line at most 7. Leave out \"at\" and a line waits until the one before it has been read.",
+    "The film is silent: read the lines aloud once, then only look at them. A joke that needs a tone of voice is the wrong joke.",
+    "Replace every TODO, then: node render/lint-spec.mjs spec.json."
+  ],
+  "thesis": "TODO: one concrete sentence: who wants what, and what is absurd about the answer",
+  "hook": "TODO: the question the first 2 seconds ask",
+  "format": { "W": 1080, "H": 1920, "FPS": 30 },
+  "tempo": 120,
+  "voice": null,
+  "style": { "themes": ["paper", "blueprint"], "display": "Oswald", "mono": "IBM Plex Mono", "statementSize": 94 },
+  "music": { "seed": 1, "key": "F major", "style": "chill", "gain": 0.4 },
+  "hud": { "kind": "none" },
+  "shots": [
+    {
+      "id": "setup", "beats": 7, "claim": "identity", "energy": 0.3,
+      "say": { "text": "TODO: premise|*PAYOFF*", "start": 0.1, "payoff": { "$beat": 1.5 } },
+      "picture": { "block": "sketch", "cast": { "ann": "lika", "bob": "uno" }, "set": "office", "frame": "two", "lines": [
+        { "who": "bob", "text": "TODO: first line", "at": { "$beat": 3 } }
+      ] },
+      "note": "SETUP. The statement gives the situation in one look; the first line, at most 3 words, starts the talk. Who they are and what one of them wants."
+    },
+    {
+      "id": "escalation", "beats": 10, "claim": "change", "energy": 0.45, "in": "cut",
+      "picture": { "block": "sketch", "cast": { "ann": "lika", "bob": "uno" }, "set": "office", "lines": [
+        { "who": "ann", "text": "TODO: a normal answer", "at": { "$beat": 1 } },
+        { "who": "bob", "text": "TODO: the first odd reply" }
+      ] },
+      "note": "ESCALATION. The reasonable one answers normally; the odd one applies their own logic. The viewer learns the rule of the joke here."
+    },
+    {
+      "id": "turn", "beats": 13, "claim": "change", "energy": 0.9, "in": "cut",
+      "picture": { "block": "sketch", "cast": { "ann": "lika", "bob": "uno" }, "set": "office", "lines": [
+        { "who": "ann", "text": "TODO: tries harder", "at": { "$beat": 1 } },
+        { "who": "bob", "text": "TODO: the line that loads the joke" }
+      ] },
+      "note": "TURN. The same rule once more, stronger. The last line holds the word the punchline will twist."
+    },
+    {
+      "id": "punchline", "beats": 13, "claim": "change", "energy": 0.2, "in": "cut",
+      "picture": { "block": "sketch", "cast": { "ann": "lika", "bob": "uno" }, "set": "office", "lines": [
+        { "who": "ann", "text": "TODO: punchline", "punch": true, "at": { "$beat": 2 } },
+        { "who": "bob", "text": "TODO: accepts it", "cue": "on" }
+      ] },
+      "note": "PUNCHLINE. At most 7 words, the surprise at the end of the line. The block stops both actors before it and moves the camera in. The answer is 1-3 words, or cut it."
+    },
+    {
+      "id": "button", "beats": 9, "claim": "change", "energy": 0.5, "in": "cut",
+      "picture": { "block": "sketch", "cast": { "ann": "lika", "bob": "uno" }, "set": "office", "on": true, "frame": "two", "lines": [
+        { "who": "bob", "text": "TODO: the button", "at": { "$beat": 2 }, "act": "deadpan", "react": "viewer", "cue": "off" }
+      ] },
+      "note": "BUTTON. One more line that takes the victory back, and a look at the viewer. It returns to the first situation, so a replay feels like a loop."
+    }
+  ],
+  "post": {
+    "title": "TODO: post title (a promise, not a label)",
+    "description": "TODO: one or two sentences that do not tell the punchline",
+    "tags": ["TODO"],
+    "cover": { "shot": "setup", "at": 2.8 }
+  }
+}

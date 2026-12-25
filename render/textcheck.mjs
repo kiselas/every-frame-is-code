@@ -1,9 +1,9 @@
 // Sweeps a whole page and reports what its runtime warns about while drawing: statements and captions that were wider than their room
 // and had to shrink (runtime/film.js), and any page error or console error. Run it before rendering, especially for vertical films.
 // Usage: node textcheck.mjs <page.html> [step=0.5]        exit code 1 when there is anything to report
+//        node textcheck.mjs "out/film.html?pack=riso"     a short in another style pack (39-style-packs.md)
 import { chromium } from 'playwright-core';
-import { pathToFileURL } from 'node:url';
-import path from 'node:path';
+import { pageURL } from './page-url.mjs';
 
 const [input, stepArg] = process.argv.slice(2);
 if (!input) { console.error('usage: node textcheck.mjs <page.html> [step seconds]'); process.exit(2); }
@@ -14,7 +14,7 @@ const page = await browser.newPage();
 const found = new Set();
 page.on('pageerror', e => found.add(`page error: ${e.message}`));
 page.on('console', m => { if (m.type() === 'warning' || m.type() === 'error') found.add(`${m.type()}: ${m.text()}`); });
-await page.goto(pathToFileURL(path.resolve(input)).href + '?render');
+await page.goto(pageURL(input));
 await page.waitForFunction(() => window.__ready === true, null, { timeout: 120000 });
 const meta = await page.evaluate(() => window.__meta);
 await page.evaluate(({ D, step }) => { for (let t = 0; t < D; t += step) window.__draw(t); window.__draw(D - 1e-3); }, { D: meta.DURATION, step });

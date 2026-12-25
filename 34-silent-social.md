@@ -54,7 +54,7 @@ Numbered, to be cited in reviews.
 
 ## The genres
 
-Formats that need a person on camera (talking head, skit, reaction, vlog), a screen recording or found footage are outside this kit. What a code-drawn film can be:
+Formats that need a person on camera (talking head, reaction, vlog), a screen recording or found footage are outside this kit. A skit played by drawn characters is inside it: [43-sketch.md](43-sketch.md). What a code-drawn film can be:
 
 | Genre | The promise to the viewer | Spine | The picture is... | Length | Text budget | Kills it |
 |---|---|---|---|---|---|---|
@@ -69,6 +69,8 @@ Formats that need a person on camera (talking head, skit, reaction, vlog), a scr
 | **Statement** (kinetic typography) | "Read this" | one text, built word by word, with one turn | the text itself: size, weight, color and motion are the picture | 10-25 s | 20-50 words | more than one typeface idea; motion that fights the reading |
 | **Teaser** | "There is a longer thing" | 3-5 peaks from the long film, a question, where to find it | the long film's best frames, re-composed vertically | 10-20 s | 15-30 words | telling the ending; no question |
 | **Loop** (ambient) | "Watch this turn" | a formula of time that returns to its start | a demoscene effect, a mechanism, a pattern | 5-15 s, seamless | 0-6 words | a visible seam; text that must be read |
+
+Three more genres are built on a recipe of their own, and their cards live in their chapters: **teardown** ("see what is inside X", [40-teardown.md](40-teardown.md)), **beat-cut** ("feel this": a film cut to a real track, [41-beat-sync.md](41-beat-sync.md)) and **sketch** ("two characters, one joke", [43-sketch.md](43-sketch.md)).
 
 ### Requirement cards
 
