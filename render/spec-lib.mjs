@@ -160,6 +160,9 @@ export function lintSpec(spec, { voice = null, blocks = null, voiceText = null, 
   const voiced = !!spec.voice;
   const name = (s, i) => (s && typeof s.id === 'string' && s.id) || `#${i}`;
 
+  // ---- the scene has a clock of its own: an anchor would mean another second in every shot
+  if (isObj(written.scene)) for (const [p, a] of anchorsIn(written.scene)) err('scene', null, `scene.${p}: ${JSON.stringify(a)} is an anchor of a shot, and the scene is one for all shots`, 'give seconds of the scene, or leave "at" out: the act follows the one before it');
+
   // ---- the voice engine
   if (voiced && spec.voice.engine !== undefined && !Object.hasOwn(ENGINES, spec.voice.engine)) err('voice', null, `unknown voice engine "${spec.voice.engine}"`, `one of ${Object.keys(ENGINES).join(', ')} (node render/voice.mjs --engines)`);
   if (voiced && spec.voice.engine === 'recording' && !spec.voice.recording) err('voice', null, 'the voice is a recording but voice.recording names no file', '"voice": { "recording": "voice.wav" }');

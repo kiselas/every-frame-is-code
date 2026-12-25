@@ -170,14 +170,14 @@ function timeline(start, acts) {
   function place(s, t) {
     const u = t - s.at; if (s.fixed !== undefined) return { x: s.x, z: s.z, y: s.y, face: s.face, way: 0 };
     if (s.to) { const k = clamp(u / s.dur), e = s.move === 'run' || s.long < 1 ? k : k < .12 ? k * k / .24 / .88 : k > .88 ? 1 - (1 - k) * (1 - k) / .24 / .88 : (k - .06) / .88; return { x: lerp(s.x, s.to[0], e), z: lerp(s.z, s.to[1], e), y: lerp(s.y, s.toY, smooth(k)), face: s.dir === undefined ? s.face : s.face + s.spin * smooth(u / .28), way: s.long * e }; }
-    const go = moveAt(s.move, u).go, f = s.face * RAD; return { x: s.x + Math.sin(f) * go * SIZE, z: s.z + Math.cos(f) * go * SIZE, y: s.y, face: s.face + (s.spin || 0) * smooth(u / .3), way: 0 };
+    const go = moveAt(s.move, u).go, f = s.face * RAD; return { x: s.x + Math.sin(f) * go * SIZE, z: s.z + Math.cos(f) * go * SIZE + (s.out || 0) * smooth(u / .4), y: s.y, face: s.face + (s.spin || 0) * smooth(u / .3), way: 0 };
   }
   const near = d => ((d + 180) % 360 + 360) % 360 - 180, hits = [];
   for (const a of [...acts].sort((p, q) => p.at - q.at)) {
     const M = MOVES[a.move]; if (!M) throw new Error(`figure: no move "${a.move}" (${Object.keys(MOVES).join(', ')})`);
     const was = place(segs[segs.length - 1], a.at), s = { at: a.at, move: a.move, x: was.x, z: was.z, y: was.y, face: was.face };
     if (a.to) { const dx = a.to[0] - was.x, dz = a.to[1] - was.z; Object.assign(s, { to: a.to, toY: a.y ?? was.y, long: Math.hypot(dx, dz) || 1e-6 }); s.dir = M.travel ? Math.atan2(dx, dz) / RAD : undefined; if (s.dir !== undefined) s.spin = near(s.dir - was.face); s.dur = a.dur || Math.max(.25, s.long / (M.travel || 3)); }
-    else { if (M.travel) throw new Error(`figure: "${a.move}" needs "to"`); s.dur = a.dur || M.dur; if (typeof a.face === 'number') s.spin = near(a.face - was.face); }
+    else { if (M.travel) throw new Error(`figure: "${a.move}" needs "to"`); s.dur = a.dur || M.dur; if (typeof a.face === 'number') s.spin = near(a.face - was.face); s.out = a.out; }
     segs.push(s); if (M.hit) hits.push(a.at + M.hit);
   }
   const poseOf = (s, t) => s.looping ? moveAt(s.move, t) : s.fixed !== undefined ? moveAt(s.move, s.fixed) : MOVES[s.move].travel && t > s.at + s.dur ? blend(moveAt(s.move, s.dur, place(s, s.at + s.dur).way), REST, smooth((t - s.at - s.dur) / .22)) : MOVES[s.move].loop ? moveAt(s.move, t - s.at, place(s, t).way) : moveAt(s.move, t - s.at);

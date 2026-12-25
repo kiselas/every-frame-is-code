@@ -2,6 +2,7 @@
 // a place has the one people expect there (HOME). Built with the tools of sets.js. Loads in plain Node.
 //
 //   STAGINGS[name] = { doc, spots, build(tools) -> { loose?: [groups that jump when somebody falls], move?(t) }, ride?(t), marks?, lamp?, solid? }
+//     middle: something stands between them, nobody falls through it; front: the first one stands at a counter
 //     many: the spots when there are three or four of them
 //     spots: where the cast stands, in the order of the cast: { x, z, face: degrees, 0 looks at the camera, 90 to the right, pose?: 'sit' | 'lounge' | ..., seat?: height over the floor, y? }
 //     ride(t) -> { x?, y?, z?, rz? }: the furniture and everybody who has not left their spot move together; on: the group that rides
@@ -64,7 +65,7 @@ const pair = more => [spot(-1.9, 0, 42, more), spot(1.9, 0, -42, more), spot(0, 
 const STAGINGS = {
   stand: { doc: 'nothing between them: they stand on the floor', spots: pair({}), many: [spot(-2.9, .3, 48), spot(2.9, .3, -48), spot(0, -.7, 0), spot(-5.4, -.9, 60)], build: () => ({}) },
   counter: {
-    doc: 'a counter with one of them behind it', spots: [spot(-2.3, 1.7, 118), spot(1.3, -1.35, -16), spot(-5, 1.4, 90), spot(3.8, -1.3, -20)],
+    doc: 'a counter with one of them behind it', front: true, spots: [spot(-2.3, 1.7, 118), spot(1.3, -1.35, -16), spot(-5, 1.4, 90), spot(3.8, -1.3, -20)],
     build(t) { const { box, scene, n, c } = t; box(scene, n('#e9e0d0'), 2.4, F + 1.78, .3, 7.4, .2, 1.7); box(scene, n('#8a6a50'), 2.4, F + .85, .25, 7.1, 1.7, 1.4); for (let i = 0; i < 4; i++) box(scene, n('#9d7b5e'), -.2 + i * 1.75, F + .85, .97, 1.55, 1.35, .06); box(scene, c.accent, 2.4, F + 1.62, 1.16, 7.4, .1, .04); return {}; },
   },
   bench: {
@@ -76,7 +77,7 @@ const STAGINGS = {
     },
   },
   checkout: {
-    doc: 'a supermarket till: a belt that carries the goods, a cashier behind it, a card terminal, baskets', spots: [spot(-2.5, 1.9, 108), spot(1.95, -1.7, -14), spot(-5.7, 2, 90), spot(4.6, 1.3, -80)], marks: { belt: [-1, 1.9], bags: [3.6, 1.9] },
+    doc: 'a supermarket till: a belt that carries the goods, a cashier behind it, a card terminal, baskets', front: true, spots: [spot(-2.5, 1.9, 108), spot(1.95, -1.7, -14), spot(-5.7, 2, 90), spot(4.6, 1.3, -80)], marks: { belt: [-1, 1.9], bags: [3.6, 1.9] },
     build(t) {
       const { group, box, cyl, scene, n, c, sign } = t, g = group(scene, 0, F, 0), red = n('#d3372e'), green = n('#3c9a56'), pale = n('#eceae4'), steel = n('#c3c9cf'), H = 1.55, loose = [];
       box(g, pale, -1.8, H / 2, .1, 6.6, H, 1.9); box(g, red, -1.8, H * .56, 1.07, 6.62, .5, .05); box(g, green, -1.8, H * .56 - .36, 1.07, 6.62, .14, .05); box(g, steel, -1.8, .12, 1.06, 6.62, .24, .06);
@@ -94,7 +95,7 @@ const STAGINGS = {
     },
   },
   aisle: {
-    doc: 'between the shelves with a trolley: tins that jump off when somebody falls', spots: [spot(-2.2, .4, 58), spot(2.4, -.2, -52), spot(0, -2, 0), spot(-5, 0, 80)],
+    doc: 'between the shelves with a trolley: tins that jump off when somebody falls', middle: true, spots: [spot(-2.2, .4, 58), spot(2.4, -.2, -52), spot(0, -2, 0), spot(-5, 0, 80)],
     build(t) {
       const { group, box, cyl, scene, n } = t, loose = []; loose.push(trolley(t, scene, .2, 1.3, 96, 6));
       for (const s of [-1, 1]) { const g = group(scene, s * 6.3, F, -1); g.rotation.y = -s * .85; box(g, n('#dfe3e0'), 0, 3.1, -.5, 5.6, 6.2, .3); box(g, n(s < 0 ? '#d3372e' : '#3c9a56'), 0, 6.4, .1, 5.7, .8, 1.3);
@@ -137,7 +138,7 @@ const STAGINGS = {
     build(t) { const { group, box, scene, n } = t; for (let i = -2; i <= 2; i++) chair(t, scene, i * 1.95, 0, 0, i % 2 ? '#3f7fb5' : '#3a72a6'); box(scene, n('#aeb6bf'), 0, F + .5, 0, 9.6, .12, .2); const p = group(scene, -6.2, F, -.6); box(p, n('#c8794a'), 0, .5, 0, 1.1, 1, 1.1); for (let i = 0; i < 7; i++) { const l = group(p, 0, 1, 0); l.rotation.set((rnd(i, 2) - .5) * 1.1, 0, (i - 3) * .24); box(l, n(i % 2 ? '#4f8a4a' : '#69a45c'), 0, .9, 0, .34, 1.8, .1); } return { loose: [p] }; },
   },
   table: {
-    doc: 'a table with cups, one at each side', spots: [spot(-2.55, -.15, 62, { pose: 'sit', seat: 1 }), spot(2.55, -.15, -62, { pose: 'sit', seat: 1 }), spot(0, -2.2, 0), spot(-5.4, 0, 80)],
+    doc: 'a table with cups, one at each side', middle: true, spots: [spot(-2.55, -.15, 62, { pose: 'sit', seat: 1 }), spot(2.55, -.15, -62, { pose: 'sit', seat: 1 }), spot(0, -2.2, 0), spot(-5.4, 0, 80)],
     build(t) {
       const { group, box, cyl, scene, n, c } = t, g = group(scene, 0, F, .2), top = 1.72, loose = []; cyl(g, n('#d9b98c'), 0, top, 0, 1.55, .16, false, 28); cyl(g, n('#4a4038'), 0, top / 2, 0, .16, top); cyl(g, n('#4a4038'), 0, .06, 0, .85, .12, false, 24);
       for (const s of [-1, 1]) { chair(t, scene, s * 2.65, -.2, -s * 62, '#a5673f', { high: 1, back: 1.7, legs: '#6b4430' }); const q = group(g, s * .75, top + .08, .1); cyl(q, n('#f4f0e6'), 0, .03, 0, .36, .06); cyl(q, s < 0 ? c.accent : n('#3f7fb5'), 0, .28, 0, .22, .42); box(q, s < 0 ? c.accent : n('#3f7fb5'), s * .27, .28, 0, .14, .22, .08); cyl(q, n('#5a3a28'), 0, .485, 0, .18, .02); loose.push(q); }
@@ -153,7 +154,7 @@ const STAGINGS = {
     },
   },
   campfire: {
-    doc: 'logs around a fire, sparks go up', always: { at: [0, F + 1.4, 1], color: '#ff9a3c', power: 1.5, reach: 12 }, spots: [spot(-2.6, -.2, 58, { pose: 'sit', seat: .85 }), spot(2.6, -.2, -58, { pose: 'sit', seat: .85 }), spot(0, -2.4, 0, { pose: 'sit', seat: .85 })],
+    doc: 'logs around a fire, sparks go up', middle: true, always: { at: [0, F + 1.4, 1], color: '#ff9a3c', power: 1.5, reach: 12 }, spots: [spot(-2.6, -.2, 58, { pose: 'sit', seat: .85 }), spot(2.6, -.2, -58, { pose: 'sit', seat: .85 }), spot(0, -2.4, 0, { pose: 'sit', seat: .85 })],
     build({ group, box, cyl, scene, n }) {
       const log = (x, z, r) => { const g = group(scene, x, F + .42, z); g.rotation.y = r; cyl(g, n('#7a5238'), 0, 0, 0, .44, 3.2).rotation.z = Math.PI / 2; for (const s of [-1, 1]) cyl(g, n('#d9b07a'), s * 1.6, 0, 0, .38, .04).rotation.z = Math.PI / 2; }; log(-2.7, -.25, 1.02); log(2.7, -.25, -1.02); log(0, -2.5, 0);
       const g = group(scene, 0, F, 1); for (let i = 0; i < 9; i++) { const a = i / 9 * TAU; box(g, n(i % 2 ? '#8d8a86' : '#a5a19b'), Math.cos(a) * 1.05, .16, Math.sin(a) * 1.05, .5, .36, .42).rotation.y = -a; } for (let i = 0; i < 3; i++) { const q = group(g); q.rotation.set(.9, i * 2.1, 0); box(q, n('#5a3a28'), 0, .55, 0, .22, 1.5, .22); }
@@ -172,7 +173,7 @@ const STAGINGS = {
     },
   },
   gym: {
-    doc: 'a treadmill with a runner on it, the other one watches', spots: [spot(-1.7, 0, 62, { y: .42, pose: 'jog' }), spot(2.6, .3, -58), spot(-5, -.6, 60)],
+    doc: 'a treadmill with a runner on it, the other one watches', middle: true, spots: [spot(-1.7, 0, 62, { y: .42, pose: 'jog' }), spot(2.6, .3, -58), spot(-5, -.6, 60)],
     build({ group, box, scene, n, c }) {
       const g = group(scene, -1.7, F, 0); g.rotation.y = -28 * Math.PI / 180; box(g, n('#2b2f38'), 0, .2, 0, 5.4, .4, 2.6); box(g, n('#454b56'), 0, .39, 0, 5, .06, 1.9); const ribs = Array.from({ length: 8 }, () => box(g, n('#5d6470'), 0, .425, 0, .08, .01, 1.86)); for (const s of [-1, 1]) { box(g, n('#c3c9cf'), 2.4, 1.9, s * 1.1, .16, 3.4, .16).rotation.z = -.14; box(g, n('#c3c9cf'), 1.8, 2.6, s * 1.1, 1.6, .14, .14); }
       const d = group(g, 2.75, 3.6, 0); d.rotation.z = .3; box(d, n('#2b2f38'), 0, 0, 0, .2, .9, 2.4); box(d, c.glow, -.11, 0, 0, .02, .6, 1.9, true); const b = group(scene, 4.9, F, -.6); for (const s of [-1, 1]) { box(b, n('#d9483b'), s * .6, .36, 0, .34, .7, .7); box(b, n('#2b2f38'), s * .9, .36, 0, .2, .5, .5); } box(b, n('#c3c9cf'), 0, .36, 0, 1.2, .14, .14); return { loose: [b], move(t) { ribs.forEach((m, i) => { m.position.x = 2.5 - mod(i * .62 + t * 4.4, 5); }); } };

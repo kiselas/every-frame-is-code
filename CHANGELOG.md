@@ -1,5 +1,29 @@
 # Motion Kit changelog
 
+## Unreleased
+
+Sketches are put together from ready pieces now: who, where, what they do, how it is filmed and what it is made of. Any piece goes with any other.
+
+### Scenes and sketches
+
+- Film whole characters who walk, sit, talk, slip and fall. The [scene](48-scene.md) is told once, and every shot films it with its own camera, speed and replay.
+- Take one of [10 ready characters](47-cast.md) with a manner of their own, [20 places](45-places.md) and 16 ways to stand, sit or ride.
+- Start from pieces: `node render/new.mjs my-film --genre sketch --look scene --cast granny,courier --set yard`. `--pieces` lists them all.
+
+### Looks
+
+- Pick one of 12 [ready mixtures](46-looks.md) of style, light and material, or see your film in several of them in one image.
+- Set the [light](44-light.md) with a word in sketches, teardowns and block worlds, and make things of clay, paper, felt, wood or vinyl.
+- Ten [style packs](39-style-packs.md) and a pack made of your brand's colours.
+
+### Recipes
+
+- [Take a thing apart](40-teardown.md), [cut to the beat](41-beat-sync.md), and [build block worlds](42-voxel.md).
+
+### Faster and safer
+
+- Renders are faster, take less memory, and are checked before they start.
+
 ## [1.4.0](https://github.com/kiselas/every-frame-is-code/releases/tag/v1.4.0) · 2026-12-23
 
 One `spec.json` and a script are now enough for a voiced vertical short. A single command checks the plan, speaks the text, renders the film and prepares the subtitles, the cover and the post. Cuts and stamps follow the spoken words, so the voice can change without redoing the film.

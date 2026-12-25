@@ -55,7 +55,8 @@ An act is `who` and `do`, or `say`, or both. The seconds are found by themselves
 | goes somewhere, needs `to` | `walk`, `run`, `sneak`, `push` (a trolley) |
 | falls | `slip` (feet first, on the back), `trip` (flat on the face), `topple` (faints like a tree), `launch` (thrown back, one turn in the air) |
 | after a fall | `situp`, `kneel`, `getup` |
-| on the spot | `jump`, `flinch`, `duck`, `wave`, `point`, `stomp`, `dance`, `shiver`, `turn` with `face` |
+| sits | `sit`, `lounge`, `drive`, where the staging has a seat |
+| on the spot | `jog`, `jump`, `flinch`, `duck`, `wave`, `point`, `stomp`, `dance`, `shiver`, `turn` with `face` |
 | a gesture | any act of [43-sketch.md](43-sketch.md): `shrug`, `facepalm`, `laugh` and the rest |
 
 `to` is `[x, z]`, the name of another character (they stop in front of them), or a mark: `left`, `right`, `centre`, `front`, `back`, `off-left`, `off-right`. x runs from −5 to 5, z grows towards the camera. `"start": { "boy": "off-left" }` keeps somebody out of the picture until the first step.
@@ -68,7 +69,9 @@ A line is written at the bottom of the frame word by word. `"talk": "bubbles"` p
 
 - **The landing.** Time stops for a moment when the body touches the floor, the camera shakes, dust flies, the goods jump, the held thing goes up in the air, and an impact is heard. `"shake": 0` and `"sounds": false` turn the last ones off.
 - **The witnesses.** The others look at whoever falls or speaks. The cashier looks too, and does not care: her manner says so.
-- **The faces.** Whoever speaks turns half round to the audience.
+- **The way of a fall.** Whoever trips, faints or flies back turns to the side with more room, away from the table and the neighbour. `"face"` in degrees decides it yourself.
+- **The faces.** Whoever speaks turns half round to the audience. When somebody stands between the camera and the face, the camera steps aside, unless you gave it `az`.
+- **The statement.** The place goes pale behind the words of `say`, so they are read over signs and shelves too.
 
 ## How they stand: the stagings
 
@@ -113,6 +116,8 @@ Any staging goes into any place: a sofa in the forest is a joke already. The fir
 
 `overlay`: `cctv` (the name of the camera, a clock, REC) or `replay` (a badge). `label` changes the words. `speed: 0.3` is slow motion. `"freeze": { "at": 2.4, "hold": 1 }` stops the picture at that second of the scene.
 
+In a wide film (16:9) use a scene, not a sketch: the places of a sketch are built for the tall frame and end at the sides of a wide one.
+
 ## How to make a fall funny
 
 1. **Dull first.** At least a second of normal life. A film that starts with the fall has no fall.
@@ -124,7 +129,7 @@ Any staging goes into any place: a sofa in the forest is a joke already. The fir
 
 ## The check before the render
 
-`lint-spec.mjs` knows the scene: an unknown name with the list of the right ones, a line that a cut takes away before it is read, a fall that no shot shows whole. When you have changed the acts, run it first: it says which shot to lengthen.
+`lint-spec.mjs` knows the scene: an unknown name with the list of the right ones, an anchor of a shot inside `scene` (the scene counts its own seconds), a line that a cut takes away before it is read, a fall that no shot shows whole. When you have changed the acts, run it first: it says which shot to lengthen.
 
 ## A move or a staging of your own
 

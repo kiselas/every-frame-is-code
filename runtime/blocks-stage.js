@@ -12,6 +12,8 @@
 const { GROUND, SETS, WEATHER, rnd } = Sets, { STAGINGS, HOME, MARKS } = Staging, { MOVES } = Figure, RAD = Math.PI / 180, TAU = Math.PI * 2;
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, smooth = x => (x = clamp(x), x * x * (3 - 2 * x)), near = d => ((d + 180) % 360 + 360) % 360 - 180;
 const PAUSE = .15, BEAT = .7, HOLD = .1, CATCH = .16;                    // between two acts; the stillness before a punchline; the stop on a landing, and how long the time takes to catch up
+const FALLS = { trip: 3.6, topple: 2.6, launch: -4.8 };                      // how far a fall carries the head, forwards or backwards
+const UPRIGHT = ['getup', 'jump', 'flinch', 'wave', 'stomp', 'shiver'];      // moves that end on the feet
 const gesture = name => name && !MOVES[name] && Sketch.ACTS[name] ? Sketch.ACTS[name] : null, isMove = name => !!MOVES[name] || name === 'turn';
 const stagingOf = p => STAGINGS[p.staging || HOME[p.set || 'plain'] || 'stand'];
 
@@ -44,12 +46,21 @@ function compile(p) {
       const angle = target && Math.atan2(target[0] - me.x, target[1] - me.z) / RAD;
       if (MOVES[a.move].travel && target) { const far = Math.hypot(target[0] - me.x, target[1] - me.z), stop = person ? Math.max(0, far - 2.7) / (far || 1) : 1; go.to = [lerp(me.x, target[0], stop), lerp(me.z, target[1], stop)]; if (!(me.seat && me.pose.seat > .5) && a.y === undefined) go.y = me.y; if (me.pose.seat > .5) go.y = 0; }
       else if (typeof a.face === 'number') go.face = a.face; else if (typeof a.face === 'string') { const q = placeOf(a.face, a.at, a.k); if (q) go.face = Math.atan2(q[0] - me.x, q[1] - me.z) / RAD; else if (a.face === 'camera') go.face = 0; } else if (target) go.face = angle;
+      // flat on the face towards the lens is a picture of a hat: a fall forwards or backwards turns to the side where there is more room. Whoever sat falls off the seat, not into its back
+      if (MOVES[a.move].hit > .5) {
+        const reach = FALLS[a.move], before = timelines[a.k].segs.filter(s => s.at <= a.at).pop(), running = before && (MOVES[before.move] || {}).travel;
+        if (reach && go.face === undefined && !(running && Math.abs(Math.sin(me.face * RAD)) > .8)) {
+          const bad = side => { const x = me.x + side * reach, z = me.z; return Math.max(0, Math.abs(x) - 3.6) + (S.middle && Math.min(me.x, x) < 0 && Math.max(me.x, x) > 0 ? 4 : 0) + spots.reduce((s, q, j) => { if (j === a.k) return s; const o = timelines[j].at(a.at + .5), d = Math.min(...[.5, 1].map(k => Math.hypot(o.x - lerp(me.x, x, k), o.z - z))); return s + Math.max(0, 2.4 - d); }, 0); };
+          const now = Math.sin(me.face * RAD) < 0 ? -1 : 1; go.face = (bad(now) <= bad(-now) + .2 ? now : -now) * 74; if (S.front && me.z > 0) go.out = .7;
+        }
+        if (me.seat && me.pose.seat > .5 && !S.water) go.out = 1.7;
+      }
       if (a.move === 'sit' && !me.seat) { /* there is no seat here: on the floor */ go.move = 'situp'; }
       if (MOVES[a.move].travel && !go.to) throw new Error(`scene: act ${a.i + 1} ("${a.do}") needs "to": a mark (${Object.keys(marks).join(', ')}), the id of another character or [x, z]`);
       lines[a.k].push(go); timelines[a.k] = Figure.timeline(spots[a.k], lines[a.k]); const seg = timelines[a.k].segs.find(s => s.at === a.at && s.move === go.move); a.span = Math.max(a.need, seg ? seg.dur : 0); if (MOVES[a.move].hit) a.hit = a.at + MOVES[a.move].hit;
     }
     // whoever speaks with the back to the audience turns half round: a line without a face is lost
-    if (a.says && !a.move && a.k >= 0 && a.face === undefined) { const me = timelines[a.k].at(a.at), was = near(me.face), seg = timelines[a.k].segs.filter(s => s.at <= a.at).pop(), upright = !seg || seg.move === 'stand' || MOVES[seg.move].travel; if (upright && Math.abs(was) > 66 && !(me.pose.seat > .5)) { lines[a.k].push({ at: a.at, move: 'stand', face: was < 0 ? -58 : 58 }); timelines[a.k] = Figure.timeline(spots[a.k], lines[a.k]); } }
+    if (a.says && !a.move && a.k >= 0 && a.face === undefined) { const me = timelines[a.k].at(a.at), was = near(me.face), seg = timelines[a.k].segs.filter(s => s.at <= a.at).pop(), upright = !seg || seg.move === 'stand' || MOVES[seg.move].travel || (UPRIGHT.includes(seg.move) && a.at >= seg.at + seg.dur - .01); if (upright && Math.abs(was) > 66 && !(me.pose.seat > .5)) { lines[a.k].push({ at: a.at, move: 'stand', face: was < 0 ? -58 : 58 }); timelines[a.k] = Figure.timeline(spots[a.k], lines[a.k]); } }
     last = a.at; end = Math.max(a.at + a.span + PAUSE, a.with ? end : 0); prev = a;
   }
   // what is said: until the next line, or until it has been read and a little more
@@ -140,6 +151,8 @@ function cameraAt(p, book, local, dur, u, aspect, hint = {}) {
     if (shot === 'auto') { shot = falls.length ? 'full' : hint.first || !talk.length ? 'wide' : only.size === 1 && on < 0 ? 'close' : on >= 0 ? 'close' : 'two'; if (falls.length && on < 0) on = falls[0].k; if (shot === 'close' && on < 0) on = [...only][0]; if (!move && talk.some(l => l.punch)) move = 'push'; }
     if (on < 0) on = falls.length ? falls[0].k : talk.length ? talk[talk.length - 1].k : 0;
     move = move || (['cctv', 'pov'].includes(shot) ? 'still' : 'drift'); const amount = c.amount ?? 1, k = clamp((now - t0) / Math.max(.1, t1 - t0)), e = smooth(k), all = ids.map((_, j) => j), group = ['wide', 'two', 'top', 'cctv'].includes(shot) && c.on === undefined ? all : [on];
+    // a fall is funnier with a witness: whoever stands near is in the picture whole, not cut by its edge
+    if (shot === 'full' && falls.length) for (const j of all) if (j !== on) { const A = bodyAt(book, on, first), B = bodyAt(book, j, first); if (Math.abs(B.x) < 5.4 && Math.hypot(A.x - B.x, A.z - B.z) < 6) group.push(j); }
     // the camera looks at where they are on average during the shot, and goes along with those who go somewhere
     const way = [0, .25, .5, .75, 1].map(q => lerp(first, last, q)), far = j => { const x = way.map(v => clamp(bodyAt(book, j, v).x, -5.2, 5.2)); return Math.max(...x) - Math.min(...x); };
     // a camera that stands still and sees the whole way shows a fall best; it goes along only when it is told to, or when the way does not fit
@@ -163,6 +176,12 @@ function cameraAt(p, book, local, dur, u, aspect, hint = {}) {
     }
     if (c.fov) fov = c.fov;
     const tv = Math.tan(fov * RAD / 2), room = hint.low ? 1.16 : 1; dist = Math.max(w / 2 / (tv * aspect), h / 2 / tv * room) / (c.zoom || 1);
+    // a picture of one face with the back of another in front of it: the camera steps aside until it sees the face
+    if (soft && c.az === undefined && all.length > 1) {
+      const others = way.flatMap(v => all.filter(j => j !== on && v >= book.enters[j]).flatMap(j => { const b = bodyAt(book, j, v), back = Math.min(...book.sizes[j].trunk.map(q => q[2])) * Figure.SIZE + .8, a = b.face * RAD; return back < -.4 ? [b, { head: [b.head[0] + Math.sin(a) * back, b.head[1], b.head[2] + Math.cos(a) * back] }] : [b]; }));
+      const hidden = a => { const d = turnTo(a, el), pos = plus(look, d, dist); return others.reduce((m, b) => { const s = (b.head[0] - look[0]) * d[0] + (b.head[1] - look[1]) * d[1] + (b.head[2] - look[2]) * d[2]; if (s < 1 || s > dist + 1.5) return m; const y = lerp(look[1], pos[1], s / dist); if (b.head[1] + 1.2 < y - 1) return m; return Math.max(m, 2.3 - Math.hypot(b.head[0] - look[0] - d[0] * s, b.head[2] - look[2] - d[2] * s)); }, 0); };
+      if (hidden(az) > 0) { const to = near(face.face) < 0 ? -1 : 1; let best = az, least = hidden(az); for (const step of [12, 24, 36, 48, 60]) for (const side of [to, -to]) { const a = az + side * step, h = Math.abs(a) > 70 ? 9 : hidden(a); if (h < least - .05) { best = a; least = h; } if (least <= 0) break; } az = best; }
+    }
     // a tall frame shows more than the figures: the room goes over their heads, not under their feet
     if (['wide', 'two', 'full'].includes(shot)) look[1] = Math.max(look[1], (base > GROUND + 3 ? base : GROUND) + (hint.low ? .62 : .5) * dist * tv);
     let near_ = 1; if (move === 'drift') near_ = 1 - .05 * k; if (move === 'push') near_ = lerp(1.12, 1 - .26 * amount, e); if (move === 'pull') near_ = lerp(1 - .22 * amount, 1.14, e);
@@ -203,7 +222,7 @@ function render3d(p, book, T, W, H, u, view, font, lift) {
   for (const [i, q] of S.loose.entries()) { let y = 0, a = 0; for (const h of hits) { const d = u - h.t - .02 - .03 * rnd(i, 1); if (d > 0) { const v = 3.4 + 2 * rnd(i, 2); y += Math.max(0, v * d - 12 * d * d); a += .16 * (rnd(i, 3) - .5) * Math.exp(-d * 5) * Math.sin(d * 24); } } q.g.position.y += y * h1(hits); q.g.rotation.z = q.r + a; }
   S.figures.forEach((f, k) => {
     const b = bodies[k], c = controlsAt(book, k, u, bodies), w = S.holds[k], fell = book.hits.find(h => h.k === k && h.big === 1 && u >= h.t - .34);
-    const pose = { ...b.pose, roll: b.pose.roll }; if (w && !fell) { const s = w.s < 0 ? 'al' : 'ar', q = clamp(1 - b.pose.own); pose[s + 'o'] = lerp(pose[s + 'o'], .42, q); pose[s + 'u'] = lerp(pose[s + 'u'], -.42, q); pose[s + 'f'] = lerp(pose[s + 'f'], .5, q); }
+    const pose = { ...b.pose, roll: b.pose.roll }; if (w && !fell) { const s = w.s < 0 ? 'al' : 'ar', q = b.seg.move === 'lounge' ? 1 : clamp(1 - b.pose.own); pose[s + 'o'] = lerp(pose[s + 'o'], .42, q); pose[s + 'u'] = lerp(pose[s + 'u'], -.42, q); pose[s + 'f'] = lerp(pose[s + 'f'], .5, q); }
     f.set(pose, b.x, GROUND + b.y, b.z, b.face, c, b.seat); f.place.rotation.z = b.tip || 0; f.place.visible = view.hide !== k && u >= book.enters[k];
     if (w) { w.inHand.forEach(o => { o.visible = !fell && view.empty !== k; }); w.air.visible = !!fell; if (fell) { const t0 = fell.t - .34, d = u - t0, a = bodyAt(book, k, t0), v = 7.4, floor = GROUND + .28, y0 = a.chest[1], land = (v + Math.sqrt(v * v + 4 * 11 * (y0 - floor))) / 22, e = Math.min(d, land), q = clamp(d / land); w.air.position.set(a.chest[0] + w.s * 1.3 * e + 1.2 * e * (rnd(k, 5) - .3), Math.max(floor, y0 + v * e - 11 * e * e), a.chest[2] + 1.5 * e); w.air.rotation.set(1.5 * q, 0, w.s * (q * 8.6 + .2)); } }
   });
@@ -279,6 +298,7 @@ Blocks.register('scene', {
     const book = compile(p), t = s.t, u = clock(p, book, t), says = (s.shot && s.shot.says) || [], view = cameraAt(p, book, t, s.dur, u, f.W / f.H, { first: !!says.length, low: says.length }), font = f.type && f.type.display;
     const made = render3d(p, book, s.T, f.W, f.H, u, view, font, says.length ? .13 : f.H > f.W && p.talk === 'captions' && book.says.length ? -.05 : 0);
     ctx.save(); if (p.area && area) { ctx.beginPath(); ctx.rect(area.x, area.y, area.w, area.h); ctx.clip(); } ctx.drawImage(made.image, 0, 0, f.W, f.H); ctx.restore();
+    Sketch.veil(ctx, f, s.T, s.shot);
     if (p.overlay !== 'none') overlay(ctx, f, p, book, u, t, made);
     const l = book.says.filter(l => u >= l.at && u < l.end).pop(); if (l && p.talk === 'captions') captions(ctx, f, s.T, l, u); if (l && p.talk === 'bubbles') { const h = made.bodies[l.k].head, q = made.project([h[0], h[1] + 1.5, h[2]]), top = says.length ? f.H * .3 : f.margin.y; bubble(ctx, f, s.T, l, u, q, { x: f.margin.x, y: top, w: f.W - f.margin.x * 2 }); }
   },
@@ -299,6 +319,14 @@ function problems(p) {
     if ((MOVES[a.do] || {}).travel && a.to === undefined) add(`${n}: "${a.do}" needs "to"`, `an id, [x, z] or a mark: ${marks.join(', ')}`); if (typeof a.to === 'string' && !marks.includes(a.to) && !(ids.includes(a.to) && a.to !== a.who)) add(`${n}: nobody knows where "${a.to}" is`, `an id, [x, z] or a mark: ${marks.join(', ')}`);
     if (a.at !== undefined && typeof a.at !== 'number') add(`${n}: "at" is a number: seconds of the scene`, 'or leave it out: the act follows the one before it'); if (a.cue !== undefined && !['on', 'off'].includes(a.cue)) add(`${n}: "cue" is "on" or "off"`, `it moves the place: ${(SETS[p.set] || { moves: 'nothing' }).moves}`);
   });
+  const point = (n, v) => { if (Array.isArray(v) && !(v.length === 2 && v.every(Number.isFinite))) add(`${n}: a place is [x, z], two numbers`, 'x from -5 to 5, z grows towards the camera'); };
+  if (ids && Array.isArray(p.acts)) p.acts.forEach((a, i) => { if (!a || typeof a !== 'object') return; const n = `act ${i + 1}`; point(n, a.to); for (const k of ['look', 'face']) if (typeof a[k] === 'string' && a[k] !== 'camera' && !ids.includes(a[k]) && !(k === 'look' && marks.includes(a[k]))) add(`${n}: "${k}" is "${a[k]}", and there is nobody of that name`, `"camera" or one of: ${ids.join(', ')}`); });
+  if (ids && p.start && typeof p.start === 'object') for (const [id, v] of Object.entries(p.start)) {
+    if (!ids.includes(id)) { add(`"start": "${id}" is not in the cast`, `one of: ${ids.join(', ')}`); continue; } if (typeof v === 'string' && !marks.includes(v)) add(`"start" of ${id}: no mark "${v}"`, `one of: ${marks.join(', ')}`);
+    if (v && typeof v === 'object') { point(`"start" of ${id}`, v); if (v.pose !== undefined && !MOVES[v.pose]) add(`"start" of ${id}: unknown pose "${v.pose}"`, `one of: ${Object.keys(MOVES).filter(k => !MOVES[k].travel).join(', ')}`); }
+  }
+  [].concat(p.camera ?? []).forEach((c, i, all) => { if (!c || typeof c !== 'object') return; for (const k of ['amount', 'az', 'el', 'roll', 'fov', 'zoom', 'at', 'glide']) if (c[k] !== undefined && typeof c[k] !== 'number') add(`camera "${k}" is a number`, k === 'amount' ? '1 is the usual strength of the move, .5 is half of it' : 'degrees, or seconds of the shot for "at" and "glide"'); if (i && !((c.at || 0) > ((all[i - 1] || {}).at || 0))) add('the cameras of a shot follow one another: every next "at" is later', '[{ "shot": "wide" }, { "shot": "close", "at": 1.5 }]'); });
+  if (p.freeze !== undefined && !(p.freeze && typeof p.freeze.at === 'number')) add('"freeze" is { "at": second of the scene, "hold": seconds }', '"freeze": { "at": 2.4, "hold": 1 }'); if (p.from !== undefined && !(p.from >= 0)) add('"from" is a second of the scene, 0 or later', 'leave it out: the shot goes on from the one before it');
   if (!out.length) try { compile(p); } catch (e) { add(e.message.replace(/^scene: /, ''), ''); }
   return out;
 }

@@ -70,6 +70,24 @@ test('shots go on from one another, and a replay does not move the clock', () =>
   const S = x => ({ block: 'scene', ...x }), f = Timing.follow([S({}), S({ from: 1, speed: .25 }), S({}), S({ speed: 2 }), S({})], [3, 4, 2, 1, 1]).map(p => p.from);
   assert.deepEqual(f, [0, 1, 3, 5, 7]);
 });
+test('a fall forwards or backwards goes to the side, and not into the neighbour or the table', () => {
+  for (const set of Object.keys(SETS)) for (const who of ['a', 'b']) for (const move of ['trip', 'topple', 'launch']) {
+    const b = Stage.compile({ cast: { a: 'courier', b: 'granny' }, set, acts: [{ who, do: move, at: .5 }] }), k = who === 'a' ? 0 : 1, f = Stage.bodyAt(b, k, 3).face;
+    assert.ok(Math.abs(Math.sin(f * Math.PI / 180)) > .75, `${set}, ${who} ${move}: ${f.toFixed(0)} degrees`);
+  }
+  const own = Stage.compile({ cast: { a: 'kai' }, acts: [{ who: 'a', do: 'topple', face: 0, at: .5 }] }); assert.ok(Math.abs(Stage.bodyAt(own, 0, 3).face) < 1);
+});
+test('a close picture sees the face: nobody stands in front of it, and who has got up turns round to speak', () => {
+  const p = { cast: { ann: 'granny', bob: 'courier' }, set: 'yard', start: { bob: 'off-right' }, acts: [{ who: 'bob', do: 'run', to: 'front' }, { who: 'bob', do: 'slip' }, { who: 'bob', do: 'getup' }, { who: 'bob', say: 'It is fine' }, { who: 'ann', say: 'Third today', punch: true }] };
+  const b = Stage.compile(p), l = b.says[1], bob = Stage.bodyAt(b, 1, b.says[0].at + .6), near = d => ((d + 180) % 360 + 360) % 360 - 180; assert.ok(Math.abs(near(bob.face)) < 62, `bob speaks at ${near(bob.face)}`);
+  const gap = camera => { const v = Stage.cameraAt({ ...p, camera, from: l.at }, b, .5, 2, l.at + .5, 9 / 16), q = Stage.bodyAt(b, 1, l.at + .5).head, d = [0, 2].map(i => v.look[i] - v.pos[i]), n = Math.hypot(...d); return Math.abs((q[0] - v.pos[0]) * d[1] - (q[2] - v.pos[2]) * d[0]) / n; };
+  assert.ok(gap({ shot: 'close', on: 'ann' }) > 2, 'the camera steps aside'); assert.ok(gap({ shot: 'close', on: 'ann', az: 5 }) < 2, 'an angle of your own is kept');
+});
+test('mistakes that drew a wrong picture in silence have a name', () => {
+  const said = f => { const s = copy(example); f(s); return lintSpec(s, { blocks }).errors.map(e => e.message).join(' | '); }, P = s => s.shots[1].picture;
+  for (const [re, f] of [[/anchor/, s => { s.scene.acts[0].at = { $beat: 2 }; }], [/two numbers/, s => { s.scene.acts[0].to = [1, 0, 2]; }], [/not in the cast/, s => { s.scene.start.bob = 'left'; }], [/unknown pose/, s => { s.scene.start.boy = { x: 1, z: 1, pose: 'zzz' }; }], [/no mark/, s => { s.scene.start.boy = 'left-off'; }],
+    [/nobody of that name/, s => { s.scene.acts[8].look = 'nobody'; }], [/"amount" is a number/, s => { P(s).camera = { shot: 'close', on: 'boy', amount: 'big' }; }], [/follow one another/, s => { P(s).camera = [{ shot: 'wide', at: 2 }, { shot: 'close', at: 1 }]; }], [/"freeze" is/, s => { P(s).freeze = true; }], [/"from" is/, s => { P(s).from = -3; }]]) assert.match(said(f), re);
+});
 test('the example is clean, and the linter sees a cut line and a hidden fall', () => {
   const lint = s => lintSpec(s, { blocks }), r = lint(example); assert.deepEqual([r.errors, r.warnings], [[], []]);
   const cut = copy(example); cut.shots.find(s => s.id === 'bag').beats = 2; assert.ok(lint(cut).errors.some(e => e.rule === 'scene-read'));

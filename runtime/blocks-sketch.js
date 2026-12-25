@@ -320,6 +320,12 @@ function sayBottom(shot, y) {
   for (const s of (shot && shot.says) || []) { if (typeof s.text !== 'string') continue; let h = 0; for (const l of s.text.split('|')) h += s.size * (/^\s*\*[^*]*\*\s*$/.test(l) ? 1.5 : 1) * 1.08; low = Math.max(low, y + h + s.size * .15 + (s.caption ? s.size * .7 : 0)); }
   return low;
 }
+/** The statement stands on the place, and a place is full of signs, pipes and leaves: the air behind the words goes pale. In a wide frame only the corner with the words does. */
+function veil(ctx, f, T, shot) {
+  if (!((shot && shot.says) || []).length) return; const low = sayBottom(shot, f.margin.y), c = Sets.mix(T.bg, T.bg, 0), wide = f.W > f.H, h = low * (wide ? 1.75 : 1.4), a = [[0, .9], [wide ? .5 : .66, .8], [1, 0]];
+  ctx.save(); if (wide) ctx.scale(f.W * .5 / h, 1); const g = wide ? ctx.createRadialGradient(0, 0, 0, 0, 0, h) : ctx.createLinearGradient(0, 0, 0, h); for (const [q, v] of a) g.addColorStop(q, c + Math.round(v * 255).toString(16).padStart(2, '0'));
+  ctx.fillStyle = g; ctx.fillRect(0, 0, wide ? h : f.W, h); ctx.restore();
+}
 /** The staging of a picture in a frame of film.js. */
 function frameOf(f, p, area, shot, cast, lines, t, dur) {
   const B = f.band, full = !p.area && (!area || (area.x === B.x && area.y === B.y && area.w === B.w && area.h === B.h));
@@ -351,7 +357,7 @@ Blocks.register('sketch', {
     const img = render3d(f.W, f.H, cast, p, s.T, st, lines, t, s.g ?? t, f.type && f.type.display);
     ctx.save();
     if (!st.full) { ctx.beginPath(); ctx.rect(st.rect.x, st.rect.y, st.rect.w, st.rect.h); ctx.clip(); }
-    ctx.drawImage(img, 0, 0, f.W, f.H); ctx.restore();
+    ctx.drawImage(img, 0, 0, f.W, f.H); ctx.restore(); if (st.full) veil(ctx, f, s.T, s.shot);
     const l = lineAt(lines, t); if (l) drawBubble(ctx, f, s.T, l, cast.findIndex(c => c.id === l.who), st, t);
   },
 });
@@ -415,5 +421,5 @@ function review(shots, durs = null) {
   return out;
 }
 
-return { workshop, rendererOf, actOf, inferActs, readyOf, headTopOf, words, plan, stage, wrap, bubble, poseAt, castOf, focusOf, frameOf, onAt, need, mouthTrack, review, problems, ACTS, SETS, PROPS, BEAT };
+return { workshop, rendererOf, veil, actOf, inferActs, readyOf, headTopOf, words, plan, stage, wrap, bubble, poseAt, castOf, focusOf, frameOf, onAt, need, mouthTrack, review, problems, ACTS, SETS, PROPS, BEAT };
 });
