@@ -126,6 +126,7 @@ function create(spec, voice) {
     else if (kind === 'ping') A.ping(ac, t, out, { g: g ?? .18 });
     else if (kind === 'tick') A.tick(ac, t, out, g ?? .12);
     else if (kind === 'print') for (let k = 0; k < (o.count ?? 20); k++) A.tick(ac, t + k * (o.every ?? .2), out, g ?? .1, 2200 + (k % 3) * 400);
+    else if (global.Foley && global.Foley.KINDS.includes(kind)) global.Foley.play(ac, t, out, kind, o);
     else throw new Error(`unknown sfx kind "${kind}"`);
   }
   const SFX = [];

@@ -6,7 +6,7 @@ A sketch is a short comic scene: two characters, one place, one joke. The [short
 
 The film is silent. The lines are read, not heard, so the joke has to work on paper.
 
-This chapter is about a talk: two of them behind a counter. If something has to happen with the whole body (they walk in, sit on a bench, slip and fall, and the camera shows it again), read [48-scene.md](48-scene.md). The advice about jokes here holds for both.
+This chapter is about a talk: two of them behind a counter. If something has to happen with the whole body (they walk in, sit on a bench, slip and fall, and the camera shows it again), or there is a cat in it, read [48-scene.md](48-scene.md). The advice about jokes here holds for both.
 
 ## From a topic to a film
 

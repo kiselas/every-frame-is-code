@@ -19,7 +19,7 @@ const Timing = require('../runtime/timing.js');
 // ---------------------------------------------------------------- vocabulary
 export const CLAIMS = ['magnitude', 'comparison', 'change', 'part', 'ranking', 'mechanism', 'structure', 'location', 'identity', 'typographic'];
 export const TRANSITIONS = ['cut', 'push-up', 'push-down', 'dip', 'flash', 'punch', 'fade', 'zoom', 'iris', 'wipe'];
-export const SFX_KINDS = ['stamp', 'impact', 'whoosh', 'tick', 'riser', 'ping', 'print'];
+export const SFX_KINDS = ['stamp', 'impact', 'whoosh', 'tick', 'riser', 'ping', 'print', ...createRequire(import.meta.url)('../runtime/foley.js').KINDS];
 export const HUD_KINDS = ['rail', 'counter', 'none'];
 
 // The table of chapter 34: the promise, the length in seconds, the text budget in words (statements and captions), and a plausible number of shots.

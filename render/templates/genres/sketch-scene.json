@@ -6,7 +6,8 @@
   "note": [
     "SKETCH, A SCENE (12-30 s, 4-7 shots): whole characters in a place, something physical happens, one line answers it. Read 48-scene.md.",
     "\"scene\" is told once: the place, the staging, the cast, what happens. The shots only film it: a camera, and if you want an overlay, slow motion, a replay.",
-    "node render/new.mjs --pieces lists the characters, the places, the stagings, the moves, the cameras and the mixtures.",
+    "node render/new.mjs --pieces lists the characters, the cats and dogs, the places, the stagings, the moves, the things, the ready jokes, the cameras and the mixtures.",
+    "A cat or a dog stands in \"cast\" by its name (49-pets.md). A thing changes hands with one act: \"do\": \"give\", \"what\": \"cake\", \"to\": \"ann\" (50-things.md). A whole joke is one line: \"gag\": \"knock-off\" (51-gags.md).",
     "First everything is dull and normal, then it happens, then one of them does not care. The fall is seen whole once, and once more in slow motion.",
     "Seconds are found by themselves: an act follows the one before it. Change the acts first, then the lengths of the shots: the linter says which line is cut.",
     "Replace every TODO, then: node render/lint-spec.mjs spec.json."

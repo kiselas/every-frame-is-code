@@ -244,7 +244,10 @@ node render.mjs ../examples/demo/demo.html ../examples/demo/demo.mp4
 | [45-places.md](45-places.md) | Places and materials for a sketch: a mall, a busy street, a metro train, a forest, a boat on a lake, a beach, a kitchen, a gym, a classroom, a supermarket, a yard, a clinic, a petrol station, each with a life of its own and one thing that joins the joke. Built of blocks, clay, vinyl, felt, paper or wood |
 | [46-looks.md](46-looks.md) | The finish of a whole film in one word (film, vhs, print, clay, neon), backgrounds that live on the beat, twelve ready mixtures, and a sheet that shows your film in them to choose by eye |
 | [47-cast.md](47-cast.md) | Ten ready characters for sketches: the cashier, the yard keeper, the guard, the plumber, the granny from the bench and others, each with a look, a thing in the hand, a line and a manner |
-| [48-scene.md](48-scene.md) | Scenes put together from pieces: whole characters who walk, sit, slip and fall, sixteen stagings from a bench to a rowing boat, eleven camera shots, replays in slow motion. [A wet floor in a supermarket](examples/wet-floor/spec.json) |
+| [48-scene.md](48-scene.md) | Scenes put together from pieces: whole characters who walk, sit, slip and fall, nineteen stagings from a bench to a rowing boat, twelve camera shots, replays in slow motion. [A wet floor in a supermarket](examples/wet-floor/spec.json) |
+| [49-pets.md](49-pets.md) | Ten cats and dogs for scenes: they jump on the table, wash a paw, chase a tail, talk with a meow. [A cat, a vase and a courier](examples/cat-vase/spec.json) |
+| [50-things.md](50-things.md) | Things in the hands: give, throw and catch, drop, snatch, eat, knock off the table. Vases break, pies stick, who looks where follows by itself |
+| [51-gags.md](51-gags.md) | Nine ready jokes, each one line of the script: the cat and the vase, a pie in the face, the stolen sausage, the box that fits. [New year, same me](examples/same-me/spec.json) |
 | [bench/](bench/) | The benchmark: the same film tasks given to an agent with the kit and without it, rendered, measured and put side by side for a blind vote. Shows what the kit adds on a new model and which chapters it no longer needs |
 | [sources.md](sources.md) | Sources and further reading |
 

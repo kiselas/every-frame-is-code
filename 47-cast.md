@@ -2,6 +2,8 @@
 
 Ten people whom everybody has met. Each has a look, a thing in the hand, a line of their own and a manner: how they act when you do not say. Write the name where a design of a [sketch](43-sketch.md) or a [scene](48-scene.md) stands.
 
+Cats and dogs have a chapter of their own: [49-pets.md](49-pets.md).
+
 ![The ten ready characters](examples/wet-floor/cast.jpg)
 
 ```json

@@ -8,10 +8,10 @@ You put a scene together from pieces that do not depend on each other:
 
 | Piece | Field | Where |
 |---|---|---|
-| who | `cast` | ten ready characters: [47-cast.md](47-cast.md) |
+| who | `cast` | ten ready characters: [47-cast.md](47-cast.md); ten cats and dogs: [49-pets.md](49-pets.md) |
 | where | `set` | twenty places: [45-places.md](45-places.md) |
 | what they stand at, sit on or ride in | `staging` | below |
-| what happens | `acts` | below |
+| what happens | `acts` | below; with things: [50-things.md](50-things.md); ready jokes in one line: [51-gags.md](51-gags.md) |
 | how it is filmed | `camera`, `overlay`, `speed`, `from` | below |
 | what it is made of, and the light | `finish`, `light`, `weather`, or one word, `style.mix` | [45-places.md](45-places.md), [44-light.md](44-light.md), [46-looks.md](46-looks.md) |
 
@@ -58,6 +58,8 @@ An act is `who` and `do`, or `say`, or both. The seconds are found by themselves
 | sits | `sit`, `lounge`, `drive`, where the staging has a seat |
 | on the spot | `jog`, `jump`, `flinch`, `duck`, `wave`, `point`, `stomp`, `dance`, `shiver`, `turn` with `face` |
 | a gesture | any act of [43-sketch.md](43-sketch.md): `shrug`, `facepalm`, `laugh` and the rest |
+| with a thing, needs `what` | `take`, `give`, `throw`, `drop`, `put`, `snatch`, `eat`, `kick`, `show`, `hide`, `knock`, `tease`, `stroke`: [50-things.md](50-things.md) |
+| a whole joke | `"gag": "steal"` instead of `do`: [51-gags.md](51-gags.md) |
 
 `to` is `[x, z]`, the name of another character (they stop in front of them), or a mark: `left`, `right`, `centre`, `front`, `back`, `off-left`, `off-right`. x runs from −5 to 5, z grows towards the camera. `"start": { "boy": "off-left" }` keeps somebody out of the picture until the first step.
 
@@ -94,7 +96,10 @@ Without `staging` a place brings its own.
 | `chairs` | a row of waiting chairs | clinic, services |
 | `counter` | one of them behind it | post, housing |
 | `table`, `sofa` | cups; a television evening | cafe, kitchen, office; plain |
+| `desk` | an office desk with a screen, one of them behind it | |
 | `stage` | a microphone | |
+| `tree` | a New Year tree; `"cue": "on"` makes it fall | |
+| `line` | a line on the floor, a sign on each side: `"sign": "2026\|2027"` | |
 | `stand` | nothing: they stand | door, school |
 
 Any staging goes into any place: a sofa in the forest is a joke already. The first name of the `cast` takes the first spot, the second the second. Behind a counter or a till stands the second one.
@@ -110,6 +115,7 @@ Any staging goes into any place: a sofa in the forest is a joke already. The fir
 | `close` | a line, a reaction |
 | `low` | the hero, or somebody who thinks so |
 | `floor` | the replay of a fall |
+| `detail` | a thing (`"on": "vase"`) or a face, very near |
 | `top`, `profile`, `over`, `pov` | from above, from the side, over a shoulder, through the eyes of `from` |
 
 `move`: `still`, `drift` (the default), `push`, `pull`, `orbit`, `rise`, `drop`, `follow`, `vertigo`, `handheld`, `whip`. `amount` makes it weaker or stronger. For your own angle add `az` and `el` in degrees, `zoom`, `fov` or `roll`. Without `camera` the block chooses: it shows a fall whole, and goes close to the one who speaks.
@@ -139,5 +145,6 @@ A staging is one entry in `STAGINGS` of [staging.js](runtime/staging.js): `spots
 
 ```bash
 node --test runtime/test/scene.test.mjs     # the moves, the clock, the cameras, the linter
+node --test runtime/test/handling.test.mjs  # things, cats and dogs, ready jokes
 node runtime/test/scene.check.mjs           # every place, staging and camera in Chrome
 ```

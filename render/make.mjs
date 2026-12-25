@@ -217,7 +217,7 @@ async function make(specFile) {
   const { blockFiles, collectBlocks } = await import(pathToFileURL(path.join(here, 'spec-lib.mjs')).href);
   const drawnBlocks = new Set(collectBlocks((spec.shots || []).map(s => s && s.picture)).map(b => b.block));
   const recipes = [...new Set(blockFiles().filter(r => r.blocks.some(n => drawnBlocks.has(n))).flatMap(r => [...r.needs, r.file]))];
-  const scripts = [...new Set(['film.js', 'chip.js', 'compose.js', 'timing.js', 'blocks.js', ...recipes, 'styles.js', 'look.js', 'short.js'])].filter(f => exists(path.join(runtime, f)));
+  const scripts = [...new Set(['film.js', 'chip.js', 'compose.js', 'timing.js', 'blocks.js', ...recipes, 'styles.js', 'look.js', 'foley.js', 'short.js'])].filter(f => exists(path.join(runtime, f)));
   const html = `<!doctype html>
 <html lang="${spec.lang || 'en'}"><head><meta charset="utf-8">
 <title>${spec.title.replace(/</g, '&lt;')}</title>

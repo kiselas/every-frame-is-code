@@ -1,5 +1,5 @@
 // The sketch block: a joke played by two block puppets in one scene, with the lines in speech bubbles (43-sketch.md).
-// needs: three-classic.js, vendor/three-0.160.1/three.min.js, puppets.js, acting.js, speech.js, light.js, finish.js, sets.js, cast.js
+// needs: three-classic.js, vendor/three-0.160.1/three.min.js, puppets.js, acting.js, speech.js, light.js, finish.js, sets.js, cast.js, figure.js, pets.js
 //
 // The spec names the cast, the set and the lines. The block decides the rest: who stands where, who looks at whom, how long a line stays,
 // the stillness before the punchline, the framing, the place and the size of a bubble. A pure function of the shot's local time.
@@ -10,9 +10,9 @@
 //   Sketch.poseAt(plan, cast, k, t)  the puppet controls of actor k (0 left, 1 right) at t
 //   Sketch.review(shots, durs)       what the linter says about the sketch shots of a spec
 (function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory(require('./blocks.js'), require('./puppets.js'), require('./acting.js'), require('./speech.js'), require('./light.js'), require('./finish.js'), require('./sets.js'), require('./cast.js'));
-  else root.Sketch = factory(root.Blocks, root.Puppets, root.Acting, root.SpeechTrack, root.Light, root.Finish, root.Sets, root.Cast);
-})(typeof self !== 'undefined' ? self : this, function (Blocks, Puppets, Acting, Speech, Light, Finish, Sets, Cast) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./blocks.js'), require('./puppets.js'), require('./acting.js'), require('./speech.js'), require('./light.js'), require('./finish.js'), require('./sets.js'), require('./cast.js'), require('./pets.js'));
+  else root.Sketch = factory(root.Blocks, root.Puppets, root.Acting, root.SpeechTrack, root.Light, root.Finish, root.Sets, root.Cast, root.Pets);
+})(typeof self !== 'undefined' ? self : this, function (Blocks, Puppets, Acting, Speech, Light, Finish, Sets, Cast, Pets) {
 'use strict';
 const { SETS, PROPS, WEATHER, paletteOf } = Sets;
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -63,6 +63,7 @@ function castOf(cast, [least, most] = [2, 2]) {
   if (most > 2 && (entries.length < least || entries.length > most)) throw new Error(`scene: "cast" names ${least} to ${most} characters: { "ann": "cashier", "bob": "guard" }`);
   if (most === 2 && entries.length !== 2) throw new Error('sketch: "cast" names exactly two characters, the left one first: { "ann": "lika", "bob": "uno" }');
   return entries.map(([id, v]) => {
+    if (Pets && Pets.isPet(v)) { if (most === 2) throw new Error(`sketch: "${id}" has four legs, and a sketch shows two people behind a counter: take a scene, --look scene (49-pets.md)`); const profile = Pets.profile(v); return { id, profile, pet: profile.name, holds: null, ready: null, manner: { ...Pets.MANNER[profile.like], ...((v && v.manner) || {}) } }; }
     const ready = readyOf(v), base = ready ? Cast.CAST[ready].profile : null, more = { ready, manner: ready ? Cast.CAST[ready].manner : {} };
     if (typeof v === 'string') return { id, profile: Puppets.profile(base || v), holds: ready ? Cast.CAST[ready].holds : null, ...more };
     const { preset, holds, ...own } = v || {};

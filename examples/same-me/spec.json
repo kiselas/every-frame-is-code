@@ -1,0 +1,105 @@
+{
+  "id": "same-me",
+  "title": "New year, same me",
+  "lang": "en",
+  "genre": "sketch",
+  "format": { "W": 1080, "H": 1920, "FPS": 30 },
+  "tempo": 120,
+  "voice": null,
+  "hud": { "kind": "none" },
+  "thesis": "A cat crosses into 2027 with great ceremony. Nothing changes.",
+  "hook": "Who will you be on the other side of the line?",
+  "style": { "mix": "toy-shop", "themes": ["paper", "blueprint"], "statementSize": 94 },
+  "music": { "seed": 27, "key": "C major", "style": "chill", "gain": 0.4 },
+  "scene": {
+    "set": "yard",
+    "weather": "snow",
+    "staging": "line",
+    "sign": "2026|2027",
+    "cast": { "tom": { "preset": "cat", "wear": "bow" }, "rex": "husky" },
+    "start": { "tom": { "x": -3.9, "z": -0.7, "face": 60 }, "rex": { "x": 4, "z": -0.1, "face": -42, "pose": "sit" } },
+    "acts": [
+      { "who": "tom", "do": "strut", "to": "before", "after": 0.8, "look": "camera" },
+      { "who": "rex", "say": "Ready for a new you?", "after": 0.2 },
+      { "who": "tom", "say": "Ready." },
+      { "who": "tom", "do": "wiggle" },
+      { "who": "tom", "do": "leap", "to": [1.05, 1.1] },
+      { "who": "rex", "say": "So? What changed?", "after": 0.6 },
+      { "who": "tom", "do": "lick", "look": "camera", "after": 0.5, "dur": 1.6 },
+      { "who": "tom", "do": "lie", "face": "camera" },
+      { "who": "tom", "say": "The number.", "look": "camera", "punch": true, "after": 0.4 }
+    ]
+  },
+  "shots": [
+    {
+      "id": "line",
+      "beats": 5,
+      "claim": "change",
+      "energy": 0.2,
+      "say": { "text": "NEW YEAR.|*NEW ME.*", "start": 0.1, "payoff": { "$beat": 1.5 } },
+      "picture": { "camera": "wide" }
+    },
+    {
+      "id": "ask",
+      "beats": 8,
+      "claim": "identity",
+      "energy": 0.3,
+      "in": "cut",
+      "picture": { "camera": { "shot": "two", "zoom": 1.1 } }
+    },
+    {
+      "id": "aim",
+      "beats": 3,
+      "claim": "change",
+      "energy": 0.5,
+      "in": "cut",
+      "picture": { "camera": { "shot": "low", "on": "tom", "move": "push" } }
+    },
+    {
+      "id": "over",
+      "beats": 2,
+      "claim": "change",
+      "energy": 0.8,
+      "in": "cut",
+      "picture": { "camera": { "shot": "two", "zoom": 1.1 } }
+    },
+    {
+      "id": "again",
+      "beats": 6,
+      "claim": "change",
+      "energy": 0.6,
+      "in": "cut",
+      "picture": { "camera": { "shot": "floor", "on": "tom", "zoom": 0.7 }, "overlay": "replay", "from": 8.15, "speed": 0.18 }
+    },
+    {
+      "id": "so",
+      "beats": 4,
+      "claim": "identity",
+      "energy": 0.2,
+      "in": "cut",
+      "picture": { "camera": { "shot": "close", "on": "rex" } }
+    },
+    {
+      "id": "wash",
+      "beats": 5,
+      "claim": "identity",
+      "energy": 0.2,
+      "in": "cut",
+      "picture": { "camera": { "shot": "close", "on": "tom", "zoom": 0.85 } }
+    },
+    {
+      "id": "number",
+      "beats": 7,
+      "claim": "identity",
+      "energy": 0.2,
+      "in": "cut",
+      "picture": { "camera": { "shot": "close", "on": "tom", "move": "push", "amount": 0.5, "zoom": 0.8 } }
+    }
+  ],
+  "post": {
+    "title": "New year, same me",
+    "description": "He was ready. The year was not.",
+    "tags": ["cat", "newyear", "comedy"],
+    "cover": { "shot": "ask", "at": 1.2 }
+  }
+}

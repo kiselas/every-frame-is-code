@@ -7,7 +7,10 @@ Sketches are put together from ready pieces now: who, where, what they do, how i
 ### Scenes and sketches
 
 - Film whole characters who walk, sit, talk, slip and fall. The [scene](48-scene.md) is told once, and every shot films it with its own camera, speed and replay.
-- Take one of [10 ready characters](47-cast.md) with a manner of their own, [20 places](45-places.md) and 16 ways to stand, sit or ride.
+- Take one of [10 ready characters](47-cast.md) with a manner of their own, [20 places](45-places.md) and 19 ways to stand, sit or ride.
+- Let [cats and dogs](49-pets.md) in: ten of them, with moves, voices and clothes of their own.
+- Give, throw, drop, snatch and break [things](50-things.md) with one act. The steps, the hands, the looks and the sounds follow by themselves.
+- Put a [ready joke](51-gags.md) into a script with one line: the cat pushes the vase off the table, the pie lands in the face.
 - Start from pieces: `node render/new.mjs my-film --genre sketch --look scene --cast granny,courier --set yard`. `--pieces` lists them all.
 
 ### Looks
