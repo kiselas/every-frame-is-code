@@ -60,9 +60,17 @@ node render.mjs ../film.html ../part.mp4 --shot two --draft      # one shot, a c
 
 Workers take chunks from a shared queue. Each can capture its next chunk while FFmpeg finishes the previous one. The final join copies the encoded video and muxes the audio once. Use `--profile` for both worker time and the full run including startup, audio and muxing.
 
+### Fonts and the browser
+
+[browser.mjs](browser.mjs) starts Chrome for every tool here. It keeps the files of Google Fonts in `~/.cache/motion-kit/fonts` (`MOTION_KIT_CACHE` names another folder), so a font is fetched once and later renders do not depend on the network. The tools do not wait for Chrome to go away when the work is done.
+
+Do not use `page.route()` in a page that is captured: it pauses every request, and raw capture sends each frame as one.
+
+`node preflight.mjs film.html` looks for the mistakes that cost a whole render in a few seconds; `make.mjs` runs it before every render.
+
 ### Direct canvas capture
 
-For a single opaque sRGB canvas at native size, add `data-capture="raw"` to the canvas element. The [windmill](../examples/paper/film.html) already opts in. Keep PNG for transparent canvases, CSS effects, DOM overlays and composited layers. The raw path sees only the canvas pixels.
+For a single opaque sRGB canvas at native size, add `data-capture="raw"` to the canvas element. The [windmill](../examples/paper/film.html) already opts in. Keep PNG for transparent canvases, CSS effects, DOM overlays and composited layers. The pages of the [short factory](../37-short-factory.md) opt in by themselves; with `--draft` or `--scale` the page scales the frame down before it is sent. The raw path sees only the canvas pixels.
 
 ```bash
 node render.mjs ../examples/paper/film.html mill.mp4 --workers 2 --profile

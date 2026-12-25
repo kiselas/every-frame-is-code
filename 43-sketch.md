@@ -55,6 +55,7 @@ Four shots are enough when the joke is small: drop the escalation or the button.
 | `lines` | what they say, in order. See below |
 | `set` | `plain`, `door`, `office`, `cafe` |
 | `on` | the moving part of the set is already on when the shot starts |
+| `light` | the mood of the light: `day`, `evening`, `night`, `neon`, `stage`. It closes in on the punchline by itself: [44-light.md](44-light.md) |
 | `prop` | an object on the counter between them: `cup`, `plant`, `laptop`, `box`, `phone` |
 | `frame` | `two`, or the id of the actor the camera favours. Leave it out and the block chooses |
 

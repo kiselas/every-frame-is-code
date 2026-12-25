@@ -1,5 +1,5 @@
 // The sketch block: a joke played by two block puppets in one scene, with the lines in speech bubbles (43-sketch.md).
-// needs: three-classic.js, vendor/three-0.160.1/three.min.js, puppets.js, acting.js, speech.js
+// needs: three-classic.js, vendor/three-0.160.1/three.min.js, puppets.js, acting.js, speech.js, light.js
 //
 // The spec names the cast, the set and the lines. The block decides the rest: who stands where, who looks at whom, how long a line stays,
 // the stillness before the punchline, the framing, the place and the size of a bubble. A pure function of the shot's local time.
@@ -10,9 +10,9 @@
 //   Sketch.poseAt(plan, cast, k, t)  the puppet controls of actor k (0 left, 1 right) at t
 //   Sketch.review(shots, durs)       what the linter says about the sketch shots of a spec
 (function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory(require('./blocks.js'), require('./puppets.js'), require('./acting.js'), require('./speech.js'));
-  else root.Sketch = factory(root.Blocks, root.Puppets, root.Acting, root.SpeechTrack);
-})(typeof self !== 'undefined' ? self : this, function (Blocks, Puppets, Acting, Speech) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./blocks.js'), require('./puppets.js'), require('./acting.js'), require('./speech.js'), require('./light.js'));
+  else root.Sketch = factory(root.Blocks, root.Puppets, root.Acting, root.SpeechTrack, root.Light);
+})(typeof self !== 'undefined' ? self : this, function (Blocks, Puppets, Acting, Speech, Light) {
 'use strict';
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const lerp = (a, b, k) => a + (b - a) * k;
@@ -220,7 +220,7 @@ function paletteOf(T) {
 const SETS = {
   plain: { doc: 'a counter and nothing behind it', moves: 'nothing', build: () => () => {} },
   door: {
-    doc: 'a front door behind the right actor, a window and a lamp', moves: 'the door opens',
+    doc: 'a front door behind the right actor, a window and a lamp', moves: 'the door opens', lamps: [{ at: [2.3, 3.6, -2.1], power: .9 }],
     build({ group, box, scene, c }) {
       const g = group(scene, 2.45, 0, -3.2);
       box(g, c.line, 0, 2.6, -.1, 4.5, 8.2, .3); box(g, c.glow, 0, 2.5, .08, 3.8, 7.7, .1, true);
@@ -235,7 +235,7 @@ const SETS = {
     },
   },
   office: {
-    doc: 'a screen on the wall, a shelf with files and a plant', moves: 'the screen turns on',
+    doc: 'a screen on the wall, a shelf with files and a plant', moves: 'the screen turns on', lamps: [{ at: [2.5, 4.4, -2.2], power: .8 }],
     build({ group, box, scene, c }) {
       const s = group(scene, 2.5, 4.5, -3.2);
       box(s, c.line, 0, 0, 0, 4.2, 2.9, .2); box(s, c.deep, 0, 0, .1, 3.8, 2.5, .1);
@@ -248,7 +248,7 @@ const SETS = {
     },
   },
   cafe: {
-    doc: 'a shelf with bottles and two hanging lamps', moves: 'the lamps turn on',
+    doc: 'a shelf with bottles and two hanging lamps', moves: 'the lamps turn on', lamps: [{ at: [-2.6, 5.7, -1], power: .8 }, { at: [2.6, 5.7, -1], power: .8 }],
     build({ group, box, scene, c }) {
       const b = group(scene, 0, 0, -3.4), lit = [];
       for (const y of [2.5, 4.7]) { box(b, c.line, 0, y, 0, 9.4, .2, .9); for (let i = 0; i < 13; i++) { const h = .7 + ((i * 53 + y * 10) % 7) * .1, x = -4.2 + i * .7; box(b, [c.wood, c.deep, c.pale, c.ok, c.wood, c.accent, c.pale][(i * 3 + Math.round(y)) % 7], x, y + .1 + h / 2, .1, .42, h, .5); if (i % 2) box(b, c.line, x, y + .2 + h, .1, .17, .3, .2); } }
@@ -268,21 +268,19 @@ const PROPS = {
 // ---------------------------------------------------------------- Three.js: one renderer for the page, one scene per cast, set and theme
 let renderer = null; const scenes = new Map();
 function sceneOf(T3, cast, p, T) {
-  const key = JSON.stringify([cast.map(c => c.profile), p.set, p.prop || '', T.bg, T.ink, T.muted, T.accent, T.card, T.ok]);
+  const key = JSON.stringify([cast.map(c => c.profile), p.set, p.prop || '', p.light, T.bg, T.ink, T.muted, T.accent, T.card, T.ok]);
   if (scenes.has(key)) return scenes.get(key);
-  const scene = new T3.Scene(), kit = Puppets.kit(T3), c = paletteOf(T), tools = { ...kit, scene, c };
-  // the light takes a little of the pack's colours, so that the same puppets belong to a green screen and to a sheet of paper
-  scene.add(new T3.HemisphereLight(mix('#ffffff', c.dark ? T.ink : T.bg, .3), mix('#c9c4cf', T.bg, .35), 1.75));
-  const sun = new T3.DirectionalLight('#fff3df', 2); sun.position.set(-4.5, 9, 8); sun.castShadow = true;
-  Object.assign(sun.shadow.camera, { left: -8, right: 8, top: 9, bottom: -6, near: .5, far: 28 }); sun.shadow.mapSize.set(1024, 1024); sun.shadow.normalBias = .022; scene.add(sun);
-  const rim = new T3.DirectionalLight(T.accent, 1.1); rim.position.set(4, 5, -5); scene.add(rim);
+  const scene = new T3.Scene(), kit = Puppets.kit(T3), c = paletteOf(T), shine = 1 + .9 * Light.MOODS[p.light].lamp;
+  // what shines in a set shines harder the darker the room is: above 1.45 the finishing pass lets it glow (light.js)
+  const box = (...a) => { const m = kit.box(...a); if (a[8]) { m.material = m.material.clone(); m.material.color.multiplyScalar(shine); } return m; }, tools = { ...kit, box, scene, c };
+  const lamps = (SETS[p.set].lamps || []).map(l => ({ ...l, color: c.glow })), rig = Light.rig(T3, scene, { mood: p.light, theme: T, lamps });
   // the counter hides what a puppet has not: legs
   kit.box(scene, c.wood, 0, -.16, .3, 16, .32, 4.2); kit.box(scene, c.line, 0, -.42, .3, 16, .2, 4.1); kit.box(scene, c.deep, 0, -4.6, .1, 16, 8.3, 4);
   for (let i = -7; i <= 7; i++) kit.box(scene, c.line, i * 1.15, -4.6, 2.1, .07, 8.2, .04);
   const move = SETS[p.set].build(tools);
   if (p.prop) PROPS[p.prop](tools, kit.group(scene, 0, 0, 1.55));
   const actors = cast.map((a, i) => kit.actor(scene, a.profile, i ? PLACE : -PLACE));
-  const made = { scene, move, actors, camera: new T3.PerspectiveCamera() };
+  const made = { scene, move, actors, rig, camera: new T3.PerspectiveCamera() };
   made.camera.matrixAutoUpdate = true; scenes.set(key, made);
   return made;
 }
@@ -292,14 +290,23 @@ function render3d(W, H, cast, p, T, st, lines, t) {
   if (renderer.domElement.width !== W || renderer.domElement.height !== H) renderer.setSize(W, H, false);
   const S = sceneOf(T3, cast, p, T), q = FAR * st.scale, cam = S.camera;
   S.actors.forEach((a, k) => a(poseAt(lines, cast, k, t)));
-  S.move(onAt(p, lines, t));
+  const on = onAt(p, lines, t), aim = aimAt(p, lines, cast, t);
+  S.move(on); S.rig.set({ on, focus: aim.focus, x: aim.x });
   // a camera that looks straight ahead with a shifted lens: the pixels are those of stage()
   cam.position.set(st.cx, EYE, FAR); cam.updateMatrixWorld();
   const y = st.py(EYE), n = 1;
   cam.projectionMatrix.makePerspective(-st.mid / q * n, (W - st.mid) / q * n, y / q * n, (y - H) / q * n, n, 60);
   cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
-  renderer.render(S.scene, cam);
-  return renderer.domElement;
+  return Light.render(T3, renderer, S.scene, cam, S.rig, { x: st.px(aim.x), y: st.py(3.2), r: 4.6 * st.scale });
+}
+/** Whom the light favours: { x, focus }. It closes in on the punchline; on a stage it follows the speaker all the time. */
+function aimAt(p, lines, cast, t) {
+  const base = p.light === 'stage' ? .62 : 0; let x = 0, focus = base;
+  for (const l of lines) {
+    const k = smooth((t - l.at) / .45), to = cast.findIndex(c => c.id === l.who) ? PLACE : -PLACE;
+    if (l.punch) { x = lerp(x, to, k); focus = lerp(focus, 1, k); } else { x = lerp(x, base ? to : 0, k); focus = lerp(focus, base, k); }
+  }
+  return { x, focus };
 }
 /** The moving part of the set, 0..1: "on" of the picture, then the cues of the lines. */
 function onAt(p, lines, t) {
@@ -351,6 +358,7 @@ Blocks.register('sketch', {
     set: { type: 'string', default: 'plain', doc: `the place: ${Object.entries(SETS).map(([k, v]) => `${k} (${v.doc})`).join(', ')}` },
     on: { type: 'boolean', default: false, doc: 'the state of the moving part of the set when the shot starts: the door is open, the screen or the lamps are on' },
     prop: { type: 'string', doc: `an object on the counter between the actors: ${Object.keys(PROPS).join(', ')}` },
+    light: { type: 'string', default: 'day', doc: `the light of the scene: ${Object.entries(Light.MOODS).map(([k, v]) => `${k} (${v.doc})`).join(', ')}. In every mood it closes in on the speaker of the punchline (44-light.md)` },
     frame: { type: 'string', default: 'auto', doc: "'two', or the id of the actor the camera favours. auto: the only speaker of the shot, else two" },
   },
   sample: { block: 'sketch', cast: { sora: 'sora', kai: 'kai' }, set: 'office', prop: 'plant', lines: [{ who: 'sora', text: 'I talk to my plant every day.' }, { who: 'kai', text: 'Does it help?' }, { who: 'sora', text: 'It asked for a transfer.', punch: true }] },
@@ -374,6 +382,7 @@ function problems(p) {
   let ids = null;
   try { ids = castOf(p.cast).map(c => c.id); } catch (e) { add(`the cast: ${e.message.replace(/^sketch: /, '')}`, `designs: ${Object.keys(Puppets.presets).join(', ')}, or { "preset": "kai", "outfit": "#335577" }`); }
   if (p.set !== undefined && !SETS[p.set]) add(`unknown set "${p.set}"`, `one of: ${Object.keys(SETS).join(', ')}`);
+  if (p.light !== undefined && !Light.MOODS[p.light]) add(`unknown light "${p.light}"`, `one of: ${Object.keys(Light.MOODS).join(', ')}`);
   if (p.prop && !PROPS[p.prop]) add(`unknown prop "${p.prop}"`, `one of: ${Object.keys(PROPS).join(', ')}`);
   if (ids && p.frame && !['auto', 'two', ...ids].includes(p.frame)) add(`unknown frame "${p.frame}"`, `two, ${ids.join(' or ')}`);
   if (!Array.isArray(p.lines) || !p.lines.length) add('there are no lines', 'lines: [{ "who": "ann", "text": "..." }]');

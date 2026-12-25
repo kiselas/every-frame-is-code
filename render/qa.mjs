@@ -9,7 +9,7 @@
 //   --strict   warnings fail too
 // Exit code: 0 pass, 1 fail (any FAIL; with --strict any WARN too), 2 tool error. Chrome: CHROME_PATH or the installed Chrome;
 // ffmpeg, ffprobe and (for the contact sheet) bash on PATH. The pure analysis is in qa-lib.mjs.
-import { chromium } from 'playwright-core';
+import { launchBrowser, leave, openTab } from './browser.mjs';
 import { spawn } from 'node:child_process';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import fs from 'node:fs';
@@ -85,10 +85,9 @@ function sweep({ step, D }) {
 }
 
 async function inspectPage(posters) {
-  const launchOpts = process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' };
-  const browser = await chromium.launch({ ...launchOpts, args: ['--force-color-profile=srgb', '--hide-scrollbars'] });
+  const browser = await launchBrowser(['--hide-scrollbars']);
   try {
-    const page = await browser.newPage(), logs = [], seen = new Set();
+    const page = await openTab(browser), logs = [], seen = new Set();
     const add = (type, text) => { const k = type + text; if (!seen.has(k)) { seen.add(k); logs.push({ type, text }); } };
     page.on('pageerror', e => add('pageerror', e.message));
     page.on('console', m => { if (m.type() === 'warning' || m.type() === 'error') add(m.type(), m.text()); });
@@ -108,7 +107,7 @@ async function inspectPage(posters) {
       files.push({ ...p, file });
     }
     return { film, samples, logs, posterFiles: files };
-  } finally { await browser.close(); }
+  } finally { await leave([browser]); }
 }
 
 // ------------------------------------------------------------------ the video

@@ -113,20 +113,19 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 
 async function matrix(film, { styles, at, out }) {
   if (!film || !fs.existsSync(film)) fail('usage: node styles.mjs matrix <out/film.html> [--styles a,b] [--at shot,seconds] [--out DIR]');
-  const { chromium } = await import('playwright-core');
+  const { launchBrowser, leave, openTab } = await import('./browser.mjs');
   const { pageURL, pageReady } = await import('./page-url.mjs');
   // the film is out/film.html next to its spec: a styles/ folder there holds the film's own packs
   const packs = loadPacks(path.join(path.dirname(path.resolve(film)), '..', 'styles')), ids = styles.length ? styles : Object.keys(packs);
   for (const id of ids) if (!packs[id]) fail(`no style pack "${id}": ${Object.keys(packs).join(', ')}`);
   const dir = path.resolve(out || path.join(path.dirname(film), 'styles'));
   fs.mkdirSync(dir, { recursive: true });
-  const launch = process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' };
-  const browser = await chromium.launch({ ...launch, args: ['--force-color-profile=srgb', '--hide-scrollbars'] });
+  const browser = await launchBrowser(['--hide-scrollbars']);
   const rows = [];
   let portrait = true;
   try {
     for (const id of ids) {
-      const page = await browser.newPage(), logs = [];
+      const page = await openTab(browser), logs = [];
       page.on('pageerror', e => logs.push(e.message));
       page.on('console', m => { if (m.type() === 'warning' || m.type() === 'error') logs.push(m.text()); });
       const ready = pageReady(page);
@@ -172,10 +171,10 @@ ${rows.map(r => `<section><div><h2>${esc(r.pack.title)}</h2><code>${esc(r.pack.i
 <div class="shots">${r.frames.map(f => `<figure><img src="${f.name}" alt="${esc(r.pack.title)}: ${esc(f.label)}"><figcaption>${esc(f.label)}</figcaption></figure>`).join('')}</div></section>`).join('\n')}
 </main></html>`;
     fs.writeFileSync(path.join(dir, 'index.html'), html);
-    const sheet = await browser.newPage({ viewport: { width: 1500, height: 900 } });
+    const sheet = await openTab(browser, { viewport: { width: 1500, height: 900 } });
     await sheet.goto(pathToFileURL(path.join(dir, 'index.html')).href);
     await sheet.screenshot({ path: path.join(dir, 'matrix.jpg'), type: 'jpeg', quality: 84, fullPage: true });
-  } finally { await browser.close(); }
+  } finally { await leave([browser]); }
   console.log(`gallery: ${path.join(dir, 'index.html')}\nimage:   ${path.join(dir, 'matrix.jpg')}`);
   return 0;
 }
@@ -346,18 +345,17 @@ show(byHash());
 // The stills, the page and the share image of the public gallery. DIR defaults to the folder of the spec (the parent of out/).
 async function gallery(film, { at, out }) {
   if (!film || !fs.existsSync(film)) fail('usage: node styles.mjs gallery <out/film.html> [--at shot@0.8] [--out DIR]');
-  const { chromium } = await import('playwright-core');
+  const { launchBrowser, leave, openTab } = await import('./browser.mjs');
   const { pageURL, pageReady } = await import('./page-url.mjs');
   const dir = path.resolve(out || path.join(path.dirname(film), '..')), stills = path.join(dir, 'stills');
   const packs = loadPacks(path.join(path.dirname(path.resolve(film)), '..', 'styles'));
   fs.mkdirSync(stills, { recursive: true });
   for (const f of fs.readdirSync(stills)) if (f.endsWith('.jpg') && !packs[f.slice(0, -4)]) fs.rmSync(path.join(stills, f));   // a pack that is gone
-  const launch = process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' };
-  const browser = await chromium.launch({ ...launch, args: ['--force-color-profile=srgb', '--hide-scrollbars'] });
+  const browser = await launchBrowser(['--hide-scrollbars']);
   let meta = null, bad = 0;
   try {
     for (const id of Object.keys(packs)) {
-      const page = await browser.newPage(), logs = [];
+      const page = await openTab(browser), logs = [];
       page.on('pageerror', e => logs.push(e.message));
       page.on('console', m => { if (m.type() === 'warning' || m.type() === 'error') logs.push(m.text()); });
       const ready = pageReady(page);
@@ -389,11 +387,11 @@ body{margin:0;width:1200px;height:630px;background:#f4f2ec;color:#1b1c1d;display
 h1{font-size:54px;line-height:1.02;margin:0 0 14px;letter-spacing:-.01em}p{font:500 17px/1.35 ui-monospace,Consolas,monospace;margin:0;color:#6b6860}
 div{flex:1}.g{flex:none;display:grid;grid-template-columns:repeat(${cols},auto);gap:10px}img{display:block;height:296px;width:auto;border-radius:6px;border:1px solid rgba(0,0,0,.16)}
 </style><div><h1>${esc(title).replace(', ', ',<br>')}</h1><p>motion-kit<br>style packs</p></div><div class="g">${ids.map(id => `<img src="stills/${id}.jpg">`).join('')}</div>`);
-    const sheet = await browser.newPage({ viewport: { width: 1200, height: 630 } });
+    const sheet = await openTab(browser, { viewport: { width: 1200, height: 630 } });
     await sheet.goto(pathToFileURL(tmp).href);
     await sheet.screenshot({ path: path.join(dir, 'preview.jpg'), type: 'jpeg', quality: 86 });
     fs.rmSync(tmp);
-  } finally { await browser.close(); }
+  } finally { await leave([browser]); }
   console.log(`${Object.keys(packs).length} stills: ${stills}\npage:    ${path.join(dir, 'index.html')}\nimage:   ${path.join(dir, 'preview.jpg')}`);
   return bad ? 1 : 0;
 }

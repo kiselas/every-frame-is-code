@@ -2,7 +2,7 @@
 // For checking composition, text size and detail at 1:1 while iterating.
 // Usage: node still.mjs <page.html> <outdir> [--sheet] [t1 t2 ...]    seconds or shot ids (runtime/film.js)
 //        a shot id takes the frame at 70% of the shot; id@0.3 takes it at 30%
-import { chromium } from 'playwright-core';
+import { finish, launchBrowser, leave, openTab } from './browser.mjs';
 import { pageURL, pageReady } from './page-url.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -15,14 +15,14 @@ if (!input || !outdir || (!sheet && !times.length)) {
   process.exit(1);
 }
 fs.mkdirSync(outdir, { recursive: true });
-const launchOpts = process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' };
-const browser = await chromium.launch({ ...launchOpts, args: ['--force-color-profile=srgb', '--hide-scrollbars'] });
+const browser = await launchBrowser(['--hide-scrollbars']);
 try {
-  const page = await browser.newPage();
+  const page = await openTab(browser);
   await capture(page);
 } finally {
-  await browser.close();
+  await leave([browser]);
 }
+finish();
 
 async function capture(page) {
   page.on('pageerror', e => console.error('[page]', e.message));

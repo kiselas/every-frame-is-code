@@ -7,11 +7,11 @@
 // Native opaque canvases can opt into raw capture. Other pages use CDP screenshots.
 // Workers encode independent chunks that are joined without another video encode.
 
-import { chromium } from 'playwright-core';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { pageURL, pageReady } from './page-url.mjs';
 import { openRawCapture } from './raw-capture.mjs';
+import { finish, launchBrowser, leave, openTab } from './browser.mjs';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -21,10 +21,10 @@ const HELP = `usage: node render.mjs <input.html> [out.mp4] [options]
   --shot ID[..ID2]        render one shot, a chapter, or a range of them (pages built with runtime/film.js)
   --shots                 print the shot list with timecodes and exit
   --workers N|auto        parallel browsers (default: auto = a quarter of the CPU cores, 1 to 6)
-  --draft                 fast preview: --scale 0.5 --fps 30 --format jpeg --preset veryfast
+  --draft                 fast preview: --scale 0.5 --fps 30 --preset veryfast, and jpeg where raw capture is not possible
   --scale K               capture scale, e.g. 0.5 for a 960x540 draft of a 1080p page
   --fps N                 override the page FPS (the time step is 1/N)
-  --format auto|png|raw|jpeg   auto uses raw for opted-in full-size canvases, PNG otherwise
+  --format auto|png|raw|jpeg   auto uses raw for opted-in canvases that fill the page, otherwise PNG (JPEG in a draft)
   --quality Q             jpeg quality (default 92)
   --crf N, --preset P     x264 settings (default 18, slow)
   --voice FILE.wav        mix a voice-over into the page audio
@@ -53,20 +53,18 @@ const music = opt('--music', null);
 const sfxTrack = opt('--sfx', null);
 const scale = parseFloat(opt('--scale', draft ? '0.5' : '1'));
 const fpsArg = opt('--fps', draft ? '30' : null);
-const requested = opt('--format', draft ? 'jpeg' : 'auto');
+const requested = opt('--format', 'auto'), fallback = draft ? 'jpeg' : 'png';
 const quality = parseInt(opt('--quality', '92'), 10);
 const crf = opt('--crf', '18');
 const preset = opt('--preset', draft ? 'veryfast' : 'slow');
 const workersArg = opt('--workers', 'auto');
 const [input, out = 'out.mp4'] = args;
 if (!input || !['auto', 'png', 'raw', 'jpeg'].includes(requested)) { console.error(HELP); process.exit(1); }
-if (requested === 'raw' && scale !== 1) { console.error('raw capture requires --scale 1'); process.exit(1); }
 
-const launchOpts = process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' };
 const chromeArgs = [
   '--autoplay-policy=no-user-gesture-required',
   '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows',
-  '--force-color-profile=srgb', '--hide-scrollbars',
+  '--hide-scrollbars',
 ];
 const url = pageURL(input);
 
@@ -76,9 +74,9 @@ function run(cmd, argv, stdio = ['ignore', 'ignore', 'inherit']) {
   return p;
 }
 
-async function openPage() {
-  const browser = await chromium.launch({ ...launchOpts, args: chromeArgs });
-  const page = await browser.newPage();
+async function openPage(starting) {
+  const browser = await (starting || launchBrowser(chromeArgs));
+  const page = await openTab(browser);
   page.on('console', m => { if (m.type() === 'error') console.error('[page]', m.text()); });
   page.on('pageerror', e => console.error('[page]', e.message));
   const ready = pageReady(page);
@@ -91,14 +89,19 @@ async function openPage() {
   return { browser, page, cdp, meta, clip: { ...box, scale } };
 }
 
+// All browsers share one GPU: on a laptop iGPU throughput stops growing at 4-6 workers and drops after that.
+const wanted = Math.max(1, workersArg === 'auto' ? Math.min(6, Math.floor(os.cpus().length / 4)) : parseInt(workersArg, 10) || 1);
+// Starting Chrome takes seconds, so the others start together with the first one; a fragment of S seconds never needs more than S workers.
+const spare = Array.from({ length: listShots || shotArg ? 0 : Math.min(wanted, toArg ? Math.max(1, Math.ceil(parseFloat(toArg) - from)) : wanted) - 1 }, () => { const b = launchBrowser(chromeArgs); b.catch(() => {}); return b; });
+
 // --- first browser: metadata, audio, then it becomes worker 0 ----------------
 const first = await openPage();
 const { W, H, DURATION } = first.meta;
-const nativeSize = scale === 1 && first.clip.x === 0 && first.clip.y === 0 &&
+const nativeSize = first.clip.x === 0 && first.clip.y === 0 &&
   first.clip.width === W && first.clip.height === H;
 const optedIn = nativeSize && await first.page.evaluate(() =>
   document.querySelector('canvas').dataset.capture === 'raw');
-const format = requested === 'auto' ? (optedIn ? 'raw' : 'png') : requested;
+const format = requested === 'auto' ? (optedIn ? 'raw' : fallback) : requested;
 if (format === 'raw' && !nativeSize) {
   await first.browser.close();
   throw new Error('raw capture requires a full-viewport canvas');
@@ -112,7 +115,7 @@ if (shotArg || listShots) {
   const fmt = s => `${Math.floor(s / 60)}:${(s % 60).toFixed(2).padStart(5, '0')}`;
   if (listShots) {
     for (const s of shots) console.log(`${fmt(s.start)}-${fmt(s.end)}  ${s.id.padEnd(18)} ${s.chapter || ''}`);
-    await first.browser.close(); process.exit(0);
+    await leave([first.browser]); finish(0); await new Promise(() => {});
   }
   const pick = id => shots.filter(s => s.id === id || s.chapter === id);
   const [a, b = a] = shotArg.split('..'), A = pick(a), B = pick(b);
@@ -121,9 +124,8 @@ if (shotArg || listShots) {
   console.log(`--shot ${shotArg}: ${fmt(from)}-${fmt(to)}`);
 }
 const f0 = Math.round(from * FPS), f1 = Math.round(to * FPS), total = f1 - f0;
-const cores = os.cpus().length;
-// All browsers share one GPU: on a laptop iGPU throughput stops growing at 4-6 workers and drops after that.
-const workers = Math.max(1, Math.min(workersArg === 'auto' ? Math.max(1, Math.min(6, Math.floor(cores / 4))) : parseInt(workersArg, 10), Math.ceil(total / FPS)));
+const workers = Math.max(1, Math.min(wanted, Math.ceil(total / FPS)));
+for (const b of spare.splice(workers - 1)) b.then(b => leave([b]), () => {});            // a film shorter than expected
 
 // chunks: several per worker, so a heavy scene does not leave the other workers idle
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'mk-'));
@@ -150,12 +152,13 @@ console.log(`${input}: ${total} frames, ${outW}x${outH} @ ${FPS} fps, ${format},
 const times = [];      // [t, drawMs, captureMs] per frame, for the report
 let done = 0, next = 0;
 const tStart = Date.now();
-const shot = { format: format === 'jpeg' ? 'jpeg' : 'png', optimizeForSpeed: true, captureBeyondViewport: false, fromSurface: true, ...(format === 'jpeg' ? { quality } : {}) };
+const still = format === 'raw' ? fallback : format;               // what a screenshot is, also when raw capture has to give up
+const shot = { format: still, optimizeForSpeed: true, captureBeyondViewport: false, fromSurface: true, ...(still === 'jpeg' ? { quality } : {}) };
 
 async function encode(ctx, ch, raw) {
   const { page, cdp, clip } = ctx;
   const req = { ...shot, clip };
-  const source = raw ? ['-f', 'rawvideo', '-pixel_format', 'rgba', '-video_size', `${W}x${H}`]
+  const source = raw ? ['-f', 'rawvideo', '-pixel_format', 'rgba', '-video_size', `${outW}x${outH}`]
     : ['-f', 'image2pipe', '-c:v', shot.format === 'png' ? 'png' : 'mjpeg'];
   const ff = run('ffmpeg', ['-y', '-v', 'error', ...source, '-framerate', String(FPS), '-i', '-',
     '-vf', 'scale=trunc(iw/2)*2:trunc(ih/2)*2', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', crf, '-preset', preset, ch.file], ['pipe', 'ignore', 'inherit']);
@@ -203,10 +206,10 @@ async function worker(ctx) {
   try {
     if (format === 'raw') {
       try {
-        raw = await openRawCapture(ctx.page, W, H);
+        raw = await openRawCapture(ctx.page, W, H, scale);
       } catch (e) {
         if (requested !== 'auto') throw e;
-        console.warn('Using PNG:', e.message);
+        console.warn(`Using ${still.toUpperCase()}:`, e.message);
       }
     }
     while (next < chunks.length) {
@@ -219,7 +222,7 @@ async function worker(ctx) {
         // Restart the entire failed chunk so the FFmpeg pipe has just one format.
         raw.close();
         raw = null;
-        console.warn('Retrying with PNG:', e.message);
+        console.warn(`Retrying with ${still.toUpperCase()}:`, e.message);
         ff = await encode(ctx, ch, null);
       }
       // Overlap one encoder flush with capture of the next chunk.
@@ -229,7 +232,8 @@ async function worker(ctx) {
     }
   } finally {
     raw?.close();
-    await Promise.all([ctx.browser.close(), previous]);
+    leave([ctx.browser]);                                          // the join does not wait for Chrome to go away
+    await previous;
   }
 }
 
@@ -239,7 +243,7 @@ const progress = setInterval(() => {
 }, 1000);
 
 try {
-  const rest = await Promise.all(Array.from({ length: workers - 1 }, openPage));
+  const rest = await Promise.all(Array.from({ length: workers - 1 }, (_, i) => openPage(spare[i])));
   await Promise.all([first, ...rest].map(worker));
 } catch (e) {
   clearInterval(progress); console.error('\n' + e.message); process.exit(1);
@@ -280,3 +284,4 @@ if (profile) {
   console.log('mean frame time per second of film, ms:');
   console.log(Object.entries(sec).map(([k, v]) => `${k}s:${(v.reduce((a, b) => a + b, 0) / v.length).toFixed(0)}`).join('  '));
 }
+finish(0);

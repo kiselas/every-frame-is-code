@@ -240,6 +240,7 @@ node render.mjs ../examples/demo/demo.html ../examples/demo/demo.mp4
 | [41-beat-sync.md](41-beat-sync.md) | Beat sync: name an mp3 in the spec and the short is cut to it. Shots and accents land on the real beats of the track, also when its tempo drifts or changes, the reveal meets the drop, and the build measures the cuts on the finished video. The genre `beat-cut` and [an example](examples/beat/spec.json) |
 | [42-voxel.md](42-voxel.md) | Block worlds: a short told in a small world of cubes. The world is data (an island, houses, trees, your own layers), the moves are data (build, paint, look, name, ride), and the light, the shadows and the camera are done for you. Example: [examples/voxel/](examples/voxel/) |
 | [43-sketch.md](43-sketch.md) | A sketch short from a spec: two block characters, one joke in five shots, speech bubbles, reactions, a still beat before the punchline. [The smart lock](examples/sketch/spec.json) is the example |
+| [44-light.md](44-light.md) | Light and shaders: a mood in one word for a sketch or a Three.js scene of your own. Contact shade, edges, glow, shadows on the page, and a light that closes in on the punchline, never stronger than the text can bear |
 | [bench/](bench/) | The benchmark: the same film tasks given to an agent with the kit and without it, rendered, measured and put side by side for a blind vote. Shows what the kit adds on a new model and which chapters it no longer needs |
 | [sources.md](sources.md) | Sources and further reading |
 

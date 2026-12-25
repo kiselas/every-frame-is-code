@@ -20,6 +20,7 @@ topic -> research -> spec.json + voice.txt          (the creative part: 37 §Spe
 | beats | `render/beat-sync.mjs` | the track of `music.sync` | the beats in film seconds (cached in `beats.json`); after the render, `beat-check.json` |
 | timing | `runtime/timing.js` | spec + voice | shot boundaries, anchors in seconds |
 | film | `runtime/short.js` + `runtime/blocks.js` on `runtime/film.js` | spec + voice | the page `film.html` (live preview, renderable) |
+| preflight | `render/preflight.mjs` | page | the mistakes a render would only show at its end: a page error, a font that did not load, a blank frame, an opening that does not move. An error stops a final render (`--no-preflight` skips the step) |
 | render | `render/render.mjs` | page, `--voice voice.wav`, `--loudnorm` | mp4 |
 | review | `render/qa.mjs` | page + mp4 | `report.md`, `sheet.png`, `stills/`, exit code |
 | post | `render/post.mjs` | spec + voice + mp4 | `captions.srt/.vtt`, `cover.jpg`, `post.md`, export variants |
