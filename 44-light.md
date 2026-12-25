@@ -58,7 +58,7 @@ window.__draw = t => {
 };
 ```
 
-`theme` needs `bg`, `ink` and `accent`. Create the renderer with `alpha: true` and turn its shadow map on. Do not add lights of your own: the rig brings them, and the wall that takes the shadows stands at `z = -3.46`. For something that glows, use a `MeshBasicMaterial` and multiply its colour: above 1.45 it starts to shine.
+`theme` needs `bg`, `ink` and `accent`. Create the renderer with `alpha: true` and `antialias: false` (the pass smooths the edges itself) and turn its shadow map on. Do not add lights of your own: the rig brings them, and the wall that takes the shadows stands at `z = -3.46`. For something that glows, use a `MeshBasicMaterial` and multiply its colour: above 1.45 it starts to shine.
 
 ### Materials
 

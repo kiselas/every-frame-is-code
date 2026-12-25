@@ -286,7 +286,7 @@ function sceneOf(T3, cast, p, T) {
 }
 function render3d(W, H, cast, p, T, st, lines, t) {
   const T3 = globalThis.THREE; if (!T3) throw new Error('sketch: Three.js is not loaded (build the page with render/make.mjs)');
-  if (!renderer) { renderer = new T3.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); renderer.shadowMap.enabled = true; renderer.shadowMap.type = T3.PCFSoftShadowMap; renderer.setClearColor(0, 0); }
+  if (!renderer) { renderer = new T3.WebGLRenderer({ antialias: false /* light.js smooths the edges in a target of its own */, alpha: true, preserveDrawingBuffer: true }); renderer.shadowMap.enabled = true; renderer.shadowMap.type = T3.PCFSoftShadowMap; renderer.setClearColor(0, 0); }
   if (renderer.domElement.width !== W || renderer.domElement.height !== H) renderer.setSize(W, H, false);
   const S = sceneOf(T3, cast, p, T), q = FAR * st.scale, cam = S.camera;
   S.actors.forEach((a, k) => a(poseAt(lines, cast, k, t)));

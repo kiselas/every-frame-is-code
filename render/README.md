@@ -43,7 +43,7 @@ node render.mjs ../film.html ../part.mp4 --shot two --draft      # one shot, a c
 | Option | Default | What it does |
 |---|---|---|
 | `--from S`, `--to S` | whole film | Render a fragment |
-| `--workers N` | a quarter of the CPU cores, 1 to 6 | Parallel browsers. They share one GPU, so more is not always faster: measure |
+| `--workers N` | a quarter of the CPU cores, 1 to 6, at most one for every 2 GB of free memory above the first 2 GB | Parallel browsers. They share one GPU, so more is not always faster: measure |
 | `--draft` | off | `--scale 0.5 --fps 30 --format jpeg --preset veryfast` |
 | `--scale K` | 1 | Capture scale; 0.5 turns a 1080p page into a 540p video |
 | `--fps N` | page FPS | Time step of the render |

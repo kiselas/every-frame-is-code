@@ -99,7 +99,7 @@ function sceneOf(T3, P, mood, T, hollow) {
  */
 function draw(o) {
   const T3 = globalThis.THREE; if (!T3) throw new Error('teardown: Three.js is not loaded (build the page with render/make.mjs)');
-  if (!renderer) { renderer = new T3.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); renderer.shadowMap.enabled = true; renderer.shadowMap.type = T3.PCFSoftShadowMap; renderer.setClearColor(0, 0); }
+  if (!renderer) { renderer = new T3.WebGLRenderer({ antialias: false /* light.js smooths the edges in a target of its own */, alpha: true, preserveDrawingBuffer: true }); renderer.shadowMap.enabled = true; renderer.shadowMap.type = T3.PCFSoftShadowMap; renderer.setClearColor(0, 0); }
   if (renderer.domElement.width !== o.W || renderer.domElement.height !== o.H) renderer.setSize(o.W, o.H, false);
   const S = sceneOf(T3, o.plan, o.mood, o.theme, o.hollow), unit = UNIT * o.u, tilt = Math.asin(clamp(o.k, .02, .9)), c = Math.cos(tilt), cam = S.camera;
   S.all.scale.setScalar(o.scale); S.all.updateMatrix();

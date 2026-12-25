@@ -90,7 +90,8 @@ async function openPage(starting) {
 }
 
 // All browsers share one GPU: on a laptop iGPU throughput stops growing at 4-6 workers and drops after that.
-const wanted = Math.max(1, workersArg === 'auto' ? Math.min(6, Math.floor(os.cpus().length / 4)) : parseInt(workersArg, 10) || 1);
+// A worker takes up to 2 GB in a lit 3D film (Chrome, its GPU process, one or two encoders) and other programs need some too, so a machine with little free memory gets fewer.
+const wanted = Math.max(1, workersArg === 'auto' ? Math.min(6, Math.floor(os.cpus().length / 4), Math.floor((os.freemem() - 2e9) / 2e9)) : parseInt(workersArg, 10) || 1);
 // Starting Chrome takes seconds, so the others start together with the first one; a fragment of S seconds never needs more than S workers.
 const spare = Array.from({ length: listShots || shotArg ? 0 : Math.min(wanted, toArg ? Math.max(1, Math.ceil(parseFloat(toArg) - from)) : wanted) - 1 }, () => { const b = launchBrowser(chromeArgs); b.catch(() => {}); return b; });
 
@@ -131,6 +132,8 @@ for (const b of spare.splice(workers - 1)) b.then(b => leave([b]), () => {});   
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'mk-'));
 const chunkLen = Math.max(Math.ceil(FPS), Math.ceil(total / (workers * 4)));
 const chunks = [];
+// Left alone, every encoder opens 1.5 threads a core and keeps frames for each: ten of them took 3.8 GB on a 20-core machine, and x264 ran out of memory.
+const encoderThreads = Math.max(2, Math.ceil(os.cpus().length / workers));
 for (let a = f0; a < f1; a += chunkLen) chunks.push({ a, b: Math.min(f1, a + chunkLen), file: path.join(tmp, `c${String(chunks.length).padStart(4, '0')}.mp4`) });
 
 const audioInputs = [];
@@ -161,7 +164,7 @@ async function encode(ctx, ch, raw) {
   const source = raw ? ['-f', 'rawvideo', '-pixel_format', 'rgba', '-video_size', `${outW}x${outH}`]
     : ['-f', 'image2pipe', '-c:v', shot.format === 'png' ? 'png' : 'mjpeg'];
   const ff = run('ffmpeg', ['-y', '-v', 'error', ...source, '-framerate', String(FPS), '-i', '-',
-    '-vf', 'scale=trunc(iw/2)*2:trunc(ih/2)*2', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', crf, '-preset', preset, ch.file], ['pipe', 'ignore', 'inherit']);
+    '-vf', 'scale=trunc(iw/2)*2:trunc(ih/2)*2', '-c:v', 'libx264', '-threads', String(encoderThreads), '-pix_fmt', 'yuv420p', '-crf', crf, '-preset', preset, ch.file], ['pipe', 'ignore', 'inherit']);
   const samples = [];
   let pipeError, draining;
   ff.stdin.on('error', e => { pipeError = e; });
@@ -246,7 +249,9 @@ try {
   const rest = await Promise.all(Array.from({ length: workers - 1 }, (_, i) => openPage(spare[i])));
   await Promise.all([first, ...rest].map(worker));
 } catch (e) {
-  clearInterval(progress); console.error('\n' + e.message); process.exit(1);
+  clearInterval(progress); console.error('\n' + e.message);
+  if (/ffmpeg exit/.test(e.message)) console.error(`the video encoder stopped. If a line above says "malloc ... failed", the machine is out of memory: close other programs, or run with fewer workers (--workers ${Math.max(1, Math.floor(workers / 2))})`);
+  process.exit(1);
 }
 clearInterval(progress);
 const elapsed = (Date.now() - tStart) / 1000;
