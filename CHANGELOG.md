@@ -30,6 +30,7 @@ Sketches are put together from ready pieces now: who, where, what they do, how i
 ### Faster and safer
 
 - Renders are faster, take less memory, and are checked before they start.
+- A cut comes exactly in its frame. With shot lengths in frames it could be one frame late.
 
 ## [1.4.0](https://github.com/kiselas/every-frame-is-code/releases/tag/v1.4.0) · 2026-12-23
 
