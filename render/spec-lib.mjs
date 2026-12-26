@@ -37,6 +37,7 @@ export const GENRES = [
   { name: 'teardown', promise: 'See what is inside X', length: [20, 45], words: [16, 60], shots: [3, 6] },
   { name: 'beat-cut', promise: 'Feel this', length: [12, 30], words: [5, 40], shots: [6, 14] },
   { name: 'loop', promise: 'Watch this turn', length: [5, 15], words: [0, 6], shots: [1, 3] },
+  { name: 'remake', promise: 'The same joke, drawn anew', length: [3, 180], words: [0, 400], shots: [1, 80] },
   { name: 'sketch', promise: 'Two characters, one joke', length: [15, 30], words: [4, 65], shots: [4, 6] },
 ];
 export const genreByName = name => GENRES.find(g => g.name === name);
@@ -191,7 +192,7 @@ export function lintSpec(spec, { voice = null, blocks = null, voiceText = null, 
     if (typeof s.id !== 'string' || !s.id) err('required', id, 'the shot has no "id"', 'give it a short unique label');
     else if (seen.has(s.id)) err('shot-id', id, `the shot id "${s.id}" is used twice`, 'ids must be unique (they name stills and --shot)');
     seen.add(s.id);
-    if (!s.claim) err('required', id, 'the shot has no "claim"', `one of: ${CLAIMS.join(', ')} (35-infographics.md)`);
+    if (!s.claim) { if (spec.genre !== 'remake') err('required', id, 'the shot has no "claim"', `one of: ${CLAIMS.join(', ')} (35-infographics.md)`); }
     else if (!CLAIMS.includes(s.claim)) err('claim', id, `unknown claim "${s.claim}"`, `one of: ${CLAIMS.join(', ')}`);
     // phrases: covered in order, each used once
     if (s.phrases !== undefined) {
@@ -329,7 +330,7 @@ export function lintSpec(spec, { voice = null, blocks = null, voiceText = null, 
 
   // ---- the hook
   const first = shots[0];
-  if (isObj(first) && spec.genre !== 'loop') {
+  if (isObj(first) && !['loop', 'remake'].includes(spec.genre)) {
     const hid = name(first, 0);
     if (!statementsOf(first).length) err('hook-statement', hid, 'the first shot has no statement (say.text, or a type block)', 'the question must be in words by second 2: a title card is not a hook');
     else if (T) {

@@ -1,5 +1,5 @@
 // The scene block: whole characters who walk, sit, talk and fall in a place, on one clock, filmed by a camera of its own in every shot (48-scene.md).
-// needs: three-classic.js, vendor/three-0.160.1/three.min.js, puppets.js, acting.js, speech.js, light.js, finish.js, sets.js, cast.js, figure.js, pets.js, things.js, blocks-sketch.js, staging.js, handling.js, gags.js, foley.js
+// needs: three-classic.js, vendor/three-0.160.1/three.min.js, klodik.js, puppets.js, acting.js, speech.js, light.js, finish.js, sets.js, cast.js, figure.js, pets.js, things.js, blocks-sketch.js, staging.js, handling.js, gags.js, foley.js
 //
 // The scene is written once, in `scene` of the spec: the place, the staging, the cast and what happens (`acts`, in seconds of the scene). A shot says from which
 // second it looks, how fast the time goes and where the camera is. So a fall can be shown whole, and then again, slowly, from the floor.

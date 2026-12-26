@@ -6,6 +6,8 @@ Cats and dogs have a chapter of their own: [49-pets.md](49-pets.md).
 
 ![The ten ready characters](examples/wet-floor/cast.jpg)
 
+An eleventh one has a chapter of his own: [Klodik](54-klodik.md), small and square, in 14 ready looks.
+
 ```json
 "cast": { "yard": "janitor", "till": "cashier" }
 "cast": { "yard": { "preset": "janitor", "outfit": "#445566", "holds": "phone" } }

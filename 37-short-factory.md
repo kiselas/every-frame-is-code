@@ -137,6 +137,9 @@ All times in `p` are seconds from the start of the shot (anchors are already res
 | `voxel` | structure, mechanism, change, location | `world`, `moves`, `hide`, `yaw`, `pitch`, `zoom`, `on`, `drift`. A small world of cubes that is built, painted, named and turned: [42-voxel.md](42-voxel.md). Shots share a world through the spec's `worlds: { name: { parts: [...] } }` |
 | `sketch` | identity, change | `cast`, `lines`, `set?`, `finish?`, `light?`, `weather?`, `prop?`. Two characters play a joke with speech bubbles: [43-sketch.md](43-sketch.md), in twenty places: [45-places.md](45-places.md) |
 | `scene` | identity, change, comparison | `cast`, `acts?`, `things?`, `set?`, `staging?`, `start?`, `camera?`, `from?`, `speed?`, `freeze?`, `overlay?`, `talk?`, `light?`, `finish?`. Whole characters who walk, sit, slip and fall, filmed by a camera per shot: [48-scene.md](48-scene.md); cats and dogs: [49-pets.md](49-pets.md); things: [50-things.md](50-things.md); ready jokes: [51-gags.md](51-gags.md) |
+| `play` | identity, change, comparison | `who`, `set?`, `cam?`, `props?`, `bits?`, `step?`, `box?`, `mask?`, `light?`, `finish?`, `weather?`. Dolls, Klodik, characters and pets moved by tracks: [55-dolls.md](55-dolls.md), [52-remake.md](52-remake.md) |
+| `toon` | identity, change, comparison | `who`, `set?`, `view?`, `step?`, `box?`. A drawn cartoon: [53-cartoon.md](53-cartoon.md) |
+| `words` | typographic | `items`. Captions with their own seconds; easier as `words` at the top of the spec: [52-remake.md](52-remake.md) |
 
 The last three are recipe blocks. A recipe block lives in its own file, `runtime/blocks-<name>.js`; the linter knows it, and `make.mjs` adds the file to the page of a film that draws with it.
 

@@ -79,9 +79,12 @@
     'poster': { title: 'Poster', use: 'a strong thesis, history, a call to act', pack: 'constructivist', look: 'print', light: 'day', finish: 'wood', backdrop: 'rays' },
     'boardroom': { title: 'Boardroom', use: 'business, reports, interfaces', pack: 'report', look: { name: 'film', amount: .5 }, light: 'day', finish: 'blocks', backdrop: { name: 'aurora', amount: .6 } },
     'plasticine': { title: 'Plasticine', use: 'the whole frame is modelled, with its letters', pack: 'riso', look: 'clay', light: 'day', finish: 'clay' },
+    'cartoon': { title: 'Drawn cartoon', use: 'dialogue jokes, dubbed scenes, tired people', pack: 'archive', light: 'day', finish: 'clay' },
+    'dollhouse': { title: 'Doll film', use: 'remakes with latex and plush dolls, clay and knitwear', pack: 'riso', look: { name: 'film', amount: .6 }, light: 'evening', finish: 'clay' },
+    'cyberpunk': { title: 'Cyberpunk', use: 'neon streets, chrome, rain, tough characters', pack: 'terminal', look: { name: 'neon', amount: .7 }, light: 'neon', finish: 'vinyl', weather: 'rain' },
     'pool-party': { title: 'Pool party', use: 'summer, music, light sketches', pack: 'swiss', look: 'film', light: 'evening', finish: 'vinyl', backdrop: 'water' },
   };
-  const LIT = ['sketch', 'scene', 'teardown', 'voxel'];
+  const LIT = ['sketch', 'scene', 'teardown', 'voxel', 'play'];
   /** A copy of the spec with another look, backdrop, light, finish and weather. keep: what the spec itself says stays. 'none' takes a thing away. */
   function vary(spec, v = {}, keep = false) {
     const out = JSON.parse(JSON.stringify(spec)), put = (o, k, x) => { if (x === undefined || x === null || (keep && o[k] !== undefined)) return; if (x === 'none') delete o[k]; else o[k] = x; };
@@ -89,7 +92,7 @@
     if (!keep && v.backdrop !== undefined) for (const s of out.shots || []) if (s.backdrop) delete s.backdrop;
     (function walk(p) {
       if (Array.isArray(p)) return p.forEach(walk); if (!p || typeof p !== 'object') return;
-      if (LIT.includes(p.block)) put(p, 'light', v.light); if (p.block === 'sketch' || p.block === 'scene') { put(p, 'finish', v.finish); put(p, 'weather', v.weather); }
+      if (LIT.includes(p.block)) put(p, 'light', v.light); if (['sketch', 'scene', 'play'].includes(p.block)) { put(p, 'finish', v.finish); put(p, 'weather', v.weather); }
       for (const x of Object.values(p)) if (x && typeof x === 'object') walk(x);
     })((out.shots || []).map(s => s && s.picture));
     return out;

@@ -131,6 +131,9 @@ async function make(specFile) {
     step('beats', t0);
   }
 
+  // ---- the curve of the voice (52-remake.md): how far a mouth is open, frame by frame. In the page it is numbers, not a file
+  if (typeof spec.mouths === 'string') { const f = path.resolve(dir, spec.mouths); if (!exists(f)) { console.error(`mouths: ${f} does not exist (node render/remake.mjs scan writes it)`); return 1; } const m = JSON.parse(fs.readFileSync(f, 'utf8')); spec.mouths = { fps: m.fps, mouth: m.mouth.map(v => +v.toFixed(2)) }; }
+
   // ---- timing and lint
   t0 = Date.now();
   let T;
@@ -160,6 +163,9 @@ async function make(specFile) {
     // a silent film that follows its track begins on a downbeat and ends on a beat: a long fade would swallow both
     const mu = T.grid ? { ...(voice ? {} : { fadeIn: .01, fadeOut: .8 }), ...spec.music, start: spec.music.grid.start } : spec.music;
     musicWav = path.join(out, 'music.wav');
+    if (mu.raw) {                                                   // the sound of the original as it is: no level, no fade
+      const code = await sh('ffmpeg', ['-y', '-v', 'error', ...(mu.start ? ['-ss', String(mu.start)] : []), '-i', take, '-af', 'apad', '-t', T.duration.toFixed(3), '-ar', '48000', '-ac', '2', musicWav]); if (code) { console.error('music: ffmpeg could not read the sound'); return 2; } console.log(`  music    ${path.basename(take)} as it is`);
+    } else {
     const mkey = sha(take, ...(heard ? [path.join(out, 'voice.words.json')] : [])) + '|' + JSON.stringify([T.duration.toFixed(3), mu.under, mu.duck, mu.start, mu.fadeIn, mu.fadeOut, mu.gainDb]);
     if (!force && exists(musicWav) && state[musicWav] === mkey) console.log('  music    unchanged');
     else {
@@ -168,6 +174,7 @@ async function make(specFile) {
         console.log(`  music    ${r.take}: take ${r.takeLufs} LUFS${r.voiceLufs !== undefined ? `, voice ${r.voiceLufs} LUFS` : ''} -> gain ${r.gainDb} dB, ${r.duckSpans ?? 0} duck span(s)`);
       } catch (e) { console.error(`music: ${e.message}`); return 2; }
       state[musicWav] = mkey; fs.writeFileSync(stateFile, JSON.stringify(state, null, 1));
+    }
     }
     step('music', t0);
   }
@@ -269,7 +276,7 @@ else {
     if (heard) a.push('--voice', path.join(out, 'voice.wav'));
     if (musicWav) a.push('--music', musicWav);
     if (sfxWav) a.push('--sfx', sfxWav);
-    a.push('--loudnorm'); if (draft) a.push('--draft'); if (shot) a.push('--shot', shot);
+    if (!(spec.music && spec.music.raw)) a.push('--loudnorm'); if (draft) a.push('--draft'); if (shot) a.push('--shot', shot);
     const code = await sh(process.execPath, a, { cwd: here });
     if (code) { console.error('render failed'); return 2; }
     state[mp4] = key; fs.writeFileSync(stateFile, JSON.stringify(state, null, 1));

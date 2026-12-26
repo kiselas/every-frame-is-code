@@ -17,7 +17,7 @@ The second command draws your film in nine mixtures and puts them on one sheet, 
 "style": { "mix": "clay-studio" }
 ```
 
-`--n 12` shows all of them, `--at punchline@0.6` takes another moment, `--mixes arcade,old-tape` only these. `node render/make.mjs spec.json --mix arcade` builds one without a change to the spec.
+`--n 15` shows all of them, `--at punchline@0.6` takes another moment, `--mixes arcade,old-tape` only these. `node render/make.mjs spec.json --mix arcade` builds one without a change to the spec.
 
 | `mix` | For | Made of |
 |---|---|---|
@@ -33,6 +33,9 @@ The second command draws your film in nine mixtures and puts them on one sheet, 
 | `boardroom` | business, reports | report, a little film, day, a calm aurora |
 | `plasticine` | the whole frame is modelled | riso, clay look, day, clay |
 | `pool-party` | summer, music | swiss, film, evening, vinyl, water |
+| `cartoon` | dialogues of drawn characters, memes | archive |
+| `dollhouse` | remakes with latex and plush dolls, clay and knitwear | risograph, film, evening light, clay |
+| `cyberpunk` | neon streets, chrome, rain, tough characters | terminal, neon, neon light, vinyl, rain |
 
 A mixture is a [style pack](39-style-packs.md), a look, a [light](44-light.md), a [material](45-places.md) and a background that were chosen to go together. What your spec says itself stays: a shot with its own `"light": "stage"` keeps it. `--mix` goes over everything.
 

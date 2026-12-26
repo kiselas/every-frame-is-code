@@ -1,0 +1,196 @@
+{
+  "id": "new-video",
+  "title": "TODO: working title",
+  "lang": "en",
+  "genre": "remake",
+  "note": [
+    "REMAKE (any length): a short you like, told anew with the characters of the kit. Read 52-remake.md.",
+    "Do not start here when you have the clip: node render/remake.mjs scan clip.mp4 writes the draft with its cuts, its sound and its mouths.",
+    "This template is for a scene that you hold in your head: every number may be a list of [second, value, ease?], a wave, a jolt or the voice.",
+    "Dolls: 55-dolls.md. Klodik: 54-klodik.md. A drawn cartoon: the block \"toon\", 53-cartoon.md.",
+    "Somebody else's clip and its sound stay on your computer; publish what is yours.",
+    "Replace every TODO, then: node render/lint-spec.mjs spec.json."
+  ],
+  "thesis": "TODO: one concrete sentence: what is funny about it",
+  "hook": "TODO: the question the first 2 seconds ask",
+  "format": {
+    "W": 1080,
+    "H": 1920,
+    "FPS": 30
+  },
+  "tempo": 120,
+  "voice": null,
+  "style": {
+    "mix": "dollhouse"
+  },
+  "music": {
+    "seed": 1,
+    "key": "F major",
+    "style": "chill",
+    "gain": 0.4
+  },
+  "hud": {
+    "kind": "none"
+  },
+  "play": {
+    "set": "den",
+    "light": "day"
+  },
+  "words": [
+    {
+      "text": "TODO: the line over the picture",
+      "from": 0,
+      "to": 99,
+      "y": 0.16,
+      "size": 60,
+      "style": "label"
+    }
+  ],
+  "shots": [
+    {
+      "id": "before",
+      "beats": 8,
+      "claim": "identity",
+      "energy": 0.3,
+      "picture": {
+        "block": "play",
+        "who": [
+          {
+            "as": "cheery",
+            "x": -1.1,
+            "face": 20,
+            "talk": true
+          },
+          {
+            "as": "grump",
+            "x": 1.2,
+            "face": -20,
+            "smile": -0.6
+          }
+        ],
+        "cam": {
+          "at": [
+            0,
+            2,
+            0
+          ],
+          "dist": 11,
+          "shake": 0.3
+        }
+      },
+      "note": "BEFORE. Who is here and what is normal. One look is enough."
+    },
+    {
+      "id": "happens",
+      "beats": 8,
+      "claim": "change",
+      "energy": 0.9,
+      "in": "cut",
+      "picture": {
+        "block": "play",
+        "who": [
+          {
+            "as": "cheery",
+            "x": -1.1,
+            "face": 20,
+            "talk": true,
+            "grin": [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                1
+              ]
+            ],
+            "y": [
+              [
+                0,
+                0
+              ],
+              [
+                1.5,
+                0
+              ],
+              [
+                1.8,
+                0.6,
+                "out"
+              ],
+              [
+                2.1,
+                0,
+                "in"
+              ]
+            ]
+          },
+          {
+            "as": "grump",
+            "x": 1.2,
+            "face": -20,
+            "smile": -0.6
+          }
+        ],
+        "cam": {
+          "at": [
+            -1,
+            2,
+            0
+          ],
+          "dist": 7,
+          "shake": 0.3
+        }
+      },
+      "note": "IT HAPPENS. The one movement of the joke, on the second where the original has it."
+    },
+    {
+      "id": "after",
+      "beats": 6,
+      "claim": "comparison",
+      "energy": 0.3,
+      "in": "cut",
+      "picture": {
+        "block": "play",
+        "who": [
+          {
+            "as": "cheery",
+            "x": -1.1,
+            "face": 20,
+            "talk": true
+          },
+          {
+            "as": "grump",
+            "x": 1.2,
+            "face": -20,
+            "smile": -0.6
+          }
+        ],
+        "cam": {
+          "at": [
+            1.1,
+            2.1,
+            0
+          ],
+          "dist": [
+            [
+              0,
+              7
+            ],
+            [
+              3,
+              6
+            ]
+          ],
+          "shake": 0.2
+        }
+      },
+      "note": "AFTER. The face of the one who saw it. Do nothing."
+    }
+  ],
+  "post": {
+    "cover": {
+      "shot": "happens"
+    }
+  }
+}

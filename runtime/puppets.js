@@ -34,7 +34,9 @@ const presets={
 Object.values(presets).forEach(Object.freeze);
 Object.freeze(presets);
 
+const klodik=()=>root.Klodik || (typeof require==='function' ? require('./klodik.js') : null);
 function profile(spec) {
+  if (spec && spec.type==='klodik') return klodik().profile(spec);
   if (typeof spec==='string') {
     if (spec==='host' || spec==='bot') return presets[spec==='host'?'nika':'beep'];
     if (Object.hasOwn(presets,spec)) return presets[spec];
@@ -542,6 +544,7 @@ function kit(T, finish = null) {                          // finish: { geometry,
   }
 
   function actor(parent, spec, x=0) {
+    if (spec && spec.type==='klodik') return klodik().actor({group,box},T,parent,spec,x);
     const p=profile(spec), bot=p.type==='bot', root=group(parent,x,0,0);
     root.name=p.name;
     const body=group(root);

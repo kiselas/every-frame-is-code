@@ -517,13 +517,14 @@ const SETS = {
 
 // ---------------------------------------------------------------- the weather: one mesh of small quads in front of the set
 const WEATHER = {
-  none: { doc: 'nothing' }, rain: { doc: 'rain', n: 170, w: .025, h: .62, fall: 15, drift: -1.6, color: '#dcebf5', opacity: .55 }, snow: { doc: 'snow', n: 190, w: .1, h: .1, fall: 1.35, drift: .5, sway: .5, color: '#ffffff', opacity: .92 },
-  leaves: { doc: 'falling leaves', n: 34, w: .26, h: .18, fall: 1.15, drift: .9, sway: 1.1, color: '#e08a3c', opacity: 1 }, dust: { doc: 'specks of light in the air', n: 70, w: .05, h: .05, fall: -.16, drift: .12, sway: .5, color: '#fff2c4', opacity: .75 },
+  none: { doc: 'nothing' }, rain: { doc: 'rain', n: 170, w: .025, h: .62, fall: 15, drift: -1.6, color: '#dcebf5', opacity: .55 }, snow: { doc: 'snow', n: 190, w: .1, h: .1, fall: 1.35, drift: .5, sway: .5, color: '#ffffff', opacity: .92, round: true },
+  leaves: { doc: 'falling leaves', n: 34, w: .26, h: .18, fall: 1.15, drift: .9, sway: 1.1, color: '#e08a3c', opacity: 1 }, dust: { doc: 'specks of light in the air', n: 70, w: .05, h: .05, fall: -.16, drift: .12, sway: .5, color: '#fff2c4', opacity: .75, round: true },
 };
 function weather(T3, scene, name) {
   const q = WEATHER[name]; if (!q || !q.n) return null;
   const at = new Float32Array(q.n * 12), index = []; for (let i = 0; i < q.n; i++) index.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4 + 2, i * 4 + 1, i * 4 + 3);
-  const g = new T3.BufferGeometry(); g.setAttribute('position', new T3.BufferAttribute(at, 3)); g.setIndex(index); const m = new T3.Mesh(g, new T3.MeshBasicMaterial({ color: q.color, transparent: true, opacity: q.opacity, depthWrite: false, side: T3.DoubleSide })); m.frustumCulled = false; scene.add(m);
+  const g = new T3.BufferGeometry(); g.setAttribute('position', new T3.BufferAttribute(at, 3)); g.setIndex(index); let soft = null; if (q.round) { const N = 32, px = new Uint8Array(N * N * 4), uv = []; for (let i = 0; i < N * N; i++) { const d = Math.hypot(i % N - 15.5, Math.floor(i / N) - 15.5) / 15.5; px.fill(255 * Math.min(1, Math.max(0, (1 - d) * 2.2)), i * 4, i * 4 + 4); } soft = new T3.DataTexture(px, N, N); soft.needsUpdate = true; soft.magFilter = soft.minFilter = T3.LinearFilter; for (let i = 0; i < q.n; i++) uv.push(0, 0, 1, 0, 0, 1, 1, 1); g.setAttribute('uv', new T3.BufferAttribute(new Float32Array(uv), 2)); }
+  const m = new T3.Mesh(g, new T3.MeshBasicMaterial({ color: q.color, alphaMap: soft, transparent: true, opacity: q.opacity, depthWrite: false, side: T3.DoubleSide })); m.frustumCulled = false; scene.add(m);
   return { mesh: m, move(t) {
     for (let i = 0; i < q.n; i++) {
       const z = 3.2 - rnd(i, 1) * 12, k = (15 - z) / 15, W = 6.2 * k, y = mod(rnd(i, 2) * 14 - q.fall * (.75 + rnd(i, 3) * .5) * t, 14) - 1.4, x = mod(rnd(i, 4) * 2 * W + q.drift * t + (q.sway || 0) * Math.sin(t * (.6 + rnd(i, 5)) + i), 2 * W) - W, a = q.sway && name === 'leaves' ? t * (1 + rnd(i, 6) * 2) + i : q.drift / q.fall * (name === 'rain' ? 1 : 0), c = Math.cos(a) * .5, s = Math.sin(a) * .5;

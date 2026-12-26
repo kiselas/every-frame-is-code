@@ -141,7 +141,9 @@ const { moveAt, blend, pose, timeline } = motion({ MOVES, REST, SIZE, LAST, TURN
 
 // ---------------------------------------------------------------- the floor
 /** What can touch the floor, by the design of a puppet: corners in the frame of the waist and of the head. */
+const klodik = () => (typeof self !== 'undefined' && self.Klodik) || (typeof require === 'function' ? require('./klodik.js') : null);
 function sizes(config) {
+  if (config.type === 'klodik') return klodik().sizes();
   const bot = config.type === 'bot', z = config.costume === 'courier' ? -2.05 : -.6, hair = { bob: -1.37, sweep: -1.48, bun: -1.13, puffs: -1.29 }[config.haircut] || -1.08;
   return { neck: (bot ? 1.43 : 1.73) + WAIST, high: bot ? .95 : 1.12, shoulder: [bot ? .825 : .864, (bot ? 1.12 : 1.415) + WAIST, 0], arm: bot ? 1.58 : ARM,
     trunk: [-1, 1].flatMap(s => [[s * .8, .02, .6], [s * .8, 2, .6], [s * .8, .02, z], [s * .8, 2, z]]), head: [-1, 1].flatMap(s => [-1, 1.2].flatMap(y => [[s * 1.2, y, 1.02], [s * 1.2, y, bot ? -.92 : config.accessory === 'headscarf' ? -1.3 : hair]])) };
@@ -182,7 +184,7 @@ function aim(p, S, at, ground, s, to) {
 }
 /** How high the hips are over the floor (or over the seat), so that the lowest point stands on it. In units of the scene. */
 function height(p, S, seat = 0) {
-  const low = -Math.min(...points(p, S).map(v => v[1])); return SIZE * lerp(low + p.up, seat / SIZE + .3 + p.up, clamp(p.seat));
+  const low = -Math.min(...points(p, S).map(v => v[1])); return SIZE * lerp(low + p.up, seat / SIZE + (S.seat || .3) + p.up, clamp(p.seat));
 }
 
 // ---------------------------------------------------------------- the body
@@ -192,9 +194,10 @@ function build(kit, parent, config) {
   const place = kit.group(parent), tilt = kit.group(place), hips = kit.group(tilt), waist = kit.group(tilt), actor = kit.actor(waist, config), cfg = actor.config, bot = cfg.type === 'bot', S = sizes(cfg);
   const cloth = cfg.legs || LEGS[cfg.costume] || cfg.trim, shoe = cfg.shoes || (bot ? '#23303c' : '#2a2430'), legs = [];
   place.scale.setScalar(SIZE); tilt.rotation.order = waist.rotation.order = 'YXZ'; actor.root.position.set(0, WAIST, 0);
-  kit.box(hips, cloth, 0, -.04, 0, bot ? 1.3 : 1.62, .5, bot ? .86 : 1.08);
+  const small = cfg.type === 'klodik'; if (!small) kit.box(hips, cloth, 0, -.04, 0, bot ? 1.3 : 1.62, .5, bot ? .86 : 1.08);
   for (const s of [-1, 1]) {
     const hip = kit.group(hips, s * HIP, 0, 0), knee = kit.group(hip, 0, -THIGH, 0), foot = kit.group(knee, 0, -SHIN, 0); hip.rotation.order = 'ZXY';
+    if (small) { klodik().legs(kit, hip, knee, foot, s, cfg, THIGH, SHIN); legs.push({ hip, knee, foot, s }); continue; }
     kit.box(hip, cloth, 0, -THIGH / 2, 0, bot ? .5 : .7, THIGH + .2, bot ? .54 : .76); kit.box(knee, cloth, 0, -SHIN / 2 + .04, 0, bot ? .44 : .62, SHIN + .1, bot ? .48 : .68);
     if (bot) kit.box(knee, cfg.accent, 0, 0, 0, .54, .3, .58);
     kit.box(foot, shoe, 0, -.02, .15, bot ? .62 : .68, .32, 1.06); kit.box(foot, bot ? cfg.accent : '#efe9df', 0, -.165, .15, .72, .07, 1.1);

@@ -9,8 +9,8 @@
 //     react, punched: what they do while the other speaks, and when the other says the punchline. All are words of the sketch's ACTS.
 //     smile, brow, raise, pitch, lean: the face and the body at rest; scan: they look around; nod: the head never rests; sway, tempo: how much and how fast they breathe and rock
 (function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory(); else root.Cast = factory();
-})(typeof self !== 'undefined' ? self : this, function () {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./klodik.js')); else root.Cast = factory(root.Klodik);
+})(typeof self !== 'undefined' ? self : this, function (Klodik) {
 'use strict';
 const CAST = {
   cashier: {
@@ -64,6 +64,8 @@ const CAST = {
     manner: { talk: 'talk', ask: 'ask', short: 'nod', insist: 'panic', punch: 'proud', sign: 'proud', react: 'nod', punched: 'shock', smile: .4, scan: .22, sway: 1.8, tempo: 1.9 },
   },
 };
+// Klodik in all his clothes (54-klodik.md)
+if (Klodik) for (const [name, k] of Object.entries(Klodik.KLODIKS)) CAST[name] = { doc: k.doc, holds: k.holds || null, home: k.home || ['plain', 'office', 'street', 'kitchen'], says: k.says, profile: { ...Klodik.profile(name) }, manner: { ...Klodik.MANNER } };
 Object.values(CAST).forEach(c => { Object.freeze(c.profile); Object.freeze(c.manner); Object.freeze(c); }); Object.freeze(CAST);
 
 // What a hand holds. ({ box, cyl, group, n, c }, hand, s): the hand is about .5 wide around 0; s: -1 the left side of the picture, 1 the right one.

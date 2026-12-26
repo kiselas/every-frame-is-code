@@ -1,5 +1,5 @@
 // The sketch block: a joke played by two block puppets in one scene, with the lines in speech bubbles (43-sketch.md).
-// needs: three-classic.js, vendor/three-0.160.1/three.min.js, puppets.js, acting.js, speech.js, light.js, finish.js, sets.js, cast.js, figure.js, pets.js
+// needs: three-classic.js, vendor/three-0.160.1/three.min.js, klodik.js, puppets.js, acting.js, speech.js, light.js, finish.js, sets.js, cast.js, figure.js, pets.js
 //
 // The spec names the cast, the set and the lines. The block decides the rest: who stands where, who looks at whom, how long a line stays,
 // the stillness before the punchline, the framing, the place and the size of a bubble. A pure function of the shot's local time.
@@ -71,7 +71,7 @@ function castOf(cast, [least, most] = [2, 2]) {
     return { id, profile: Puppets.profile(preset ? { ...(base || Puppets.profile(preset)), ...own } : own), holds: holds === 'nothing' ? null : holds || (ready ? Cast.CAST[ready].holds : null), ...more };
   });
 }
-const headTopOf = p => p.type === 'bot' ? 2.38 + ({ antenna: 1.95, beret: 1.9, visor: 1.4, beanie: 1.95 }[p.accessory] || 1.05) : 2.85 + Math.max({ sweep: 1.9, quiff: 1.65, puffs: 1.75, crop: 1.35, bun: 1.86, bald: 1.25 }[p.haircut] || 1.6, { cap: 1.8, snapback: 1.85, ushanka: 1.85, helmet: 1.85 }[p.accessory] || 0);
+const headTopOf = p => p.type === 'klodik' ? 1.9 + (p.wear.some(w => ['santa', 'chef', 'priest', 'party', 'crown', 'beanie', 'cowboy'].includes(w)) ? 1.3 : .5) : p.type === 'bot' ? 2.38 + ({ antenna: 1.95, beret: 1.9, visor: 1.4, beanie: 1.95 }[p.accessory] || 1.05) : 2.85 + Math.max({ sweep: 1.9, quiff: 1.65, puffs: 1.75, crop: 1.35, bun: 1.86, bald: 1.25 }[p.haircut] || 1.6, { cap: 1.8, snapback: 1.85, ushanka: 1.85, helmet: 1.85 }[p.accessory] || 0);
 
 // ---------------------------------------------------------------- the lines on the clock
 // a mouth track made from the letters of a line, in the format of runtime/speech.js: a recorded voice replaces it with its own track

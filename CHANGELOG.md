@@ -11,12 +11,15 @@ Sketches are put together from ready pieces now: who, where, what they do, how i
 - Let [cats and dogs](49-pets.md) in: ten of them, with moves, voices and clothes of their own.
 - Give, throw, drop, snatch and break [things](50-things.md) with one act. The steps, the hands, the looks and the sounds follow by themselves.
 - Put a [ready joke](51-gags.md) into a script with one line: the cat pushes the vase off the table, the pie lands in the face.
+- Remake a short you like: [one command](52-remake.md) takes it apart, another holds your version against it, a third turns the film into another style with another cast.
+- Meet [Klodik](54-klodik.md): 14 ready looks, from Father Frost to a cyborg, and 22 things to put on.
 - Start from pieces: `node render/new.mjs my-film --genre sketch --look scene --cast granny,courier --set yard`. `--pieces` lists them all.
 
 ### Looks
 
+- Three new styles: a [drawn cartoon](53-cartoon.md), [dolls](55-dolls.md) of latex, wool and plush, and cyberpunk.
 - Let it snow: outdoors a scene gets drifts, a white ground and caps on the roofs.
-- Pick one of 12 [ready mixtures](46-looks.md) of style, light and material, or see your film in several of them in one image.
+- Pick one of 15 [ready mixtures](46-looks.md) of style, light and material, or see your film in several of them in one image.
 - Set the [light](44-light.md) with a word in sketches, teardowns and block worlds, and make things of clay, paper, felt, wood or vinyl.
 - Ten [style packs](39-style-packs.md) and a pack made of your brand's colours.
 

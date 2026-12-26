@@ -248,6 +248,10 @@ node render.mjs ../examples/demo/demo.html ../examples/demo/demo.mp4
 | [49-pets.md](49-pets.md) | Ten cats and dogs for scenes: they jump on the table, wash a paw, chase a tail, talk with a meow. [A cat, a vase and a courier](examples/cat-vase/spec.json) |
 | [50-things.md](50-things.md) | Things in the hands: give, throw and catch, drop, snatch, eat, knock off the table. Vases break, pies stick, who looks where follows by itself |
 | [51-gags.md](51-gags.md) | Nine ready jokes, each one line of the script: the cat and the vase, a pie in the face, the stolen sausage, the box that fits. [New year, same me](examples/same-me/spec.json) |
+| [52-remake.md](52-remake.md) | Take a short apart, tell it anew, hold it against the original, turn it into another one with one command |
+| [53-cartoon.md](53-cartoon.md) | A drawn cartoon: outlines, big faces, hands that say something |
+| [54-klodik.md](54-klodik.md) | Klodik: a small square character with 14 ready looks and 22 things to put on. [Were you good this year?](examples/klodik-eve/spec.json) |
+| [55-dolls.md](55-dolls.md) | Dolls of latex, wool and plush on a puppet stage, and a cyberpunk street |
 | [bench/](bench/) | The benchmark: the same film tasks given to an agent with the kit and without it, rendered, measured and put side by side for a blind vote. Shows what the kit adds on a new model and which chapters it no longer needs |
 | [sources.md](sources.md) | Sources and further reading |
 

@@ -59,6 +59,7 @@ function create(spec, voice) {
   }
 
   // ---------------------------------------------------------------- pictures: layers of blocks, anchors resolved to local seconds once
+  if (spec.mouths && global.Tracks) global.Tracks.voice(spec.mouths.mouth, spec.mouths.fps);
   const PICTURES = Timing.follow(spec.shots.map((sh, i) => sh.picture && (Array.isArray(sh.picture) ? sh.picture : [sh.picture]).map(p => T.resolveDeep(i, p))), T.shots.map(s => s.dur));
   function pictureOf(i, pic) {
     if (!pic) return undefined;

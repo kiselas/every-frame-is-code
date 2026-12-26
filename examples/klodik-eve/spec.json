@@ -1,0 +1,502 @@
+{
+ "id": "klodik-eve",
+ "title": "Were you good this year?",
+ "lang": "en",
+ "genre": "remake",
+ "thesis": "Father Frost asks a cat whether it was good this year, and the cat has already opened the present.",
+ "hook": "Were you good this year?",
+ "format": {
+  "W": 1080,
+  "H": 1920,
+  "FPS": 30
+ },
+ "tempo": 112,
+ "voice": null,
+ "style": {
+  "mix": "dollhouse"
+ },
+ "music": {
+  "seed": 24,
+  "key": "F major",
+  "style": "chill",
+  "gain": 0.45
+ },
+ "hud": {
+  "kind": "none"
+ },
+ "play": {
+  "set": "yard",
+  "light": "night",
+  "finish": "clay",
+  "weather": "snow"
+ },
+ "words": [
+  {
+   "text": "WERE YOU GOOD\nTHIS YEAR?",
+   "from": 1.1,
+   "to": 3.4,
+   "y": 0.15,
+   "size": 74,
+   "style": "label",
+   "comes": "pop"
+  },
+  {
+   "text": "*stares*",
+   "from": 4.3,
+   "to": 5.9,
+   "y": 0.15,
+   "size": 64,
+   "style": "label",
+   "comes": "pop"
+  },
+  {
+   "text": "THAT WAS\nTHE NEIGHBOUR'S GIFT",
+   "from": 7.0,
+   "to": 9.6,
+   "y": 0.15,
+   "size": 70,
+   "style": "label",
+   "comes": "pop"
+  }
+ ],
+ "shots": [
+  {
+   "id": "asks",
+   "dur": 3.6,
+   "claim": "identity",
+   "energy": 0.4,
+   "picture": {
+    "block": "play",
+    "who": [
+     {
+      "as": "klodik-frost",
+      "id": "frost",
+      "x": [
+       [
+        0,
+        -4.6
+       ],
+       [
+        1,
+        -1.9,
+        "out"
+       ]
+      ],
+      "face": [
+       [
+        0,
+        70
+       ],
+       [
+        1,
+        44
+       ]
+      ],
+      "do": [
+       [
+        0,
+        "walk"
+       ],
+       [
+        1,
+        "stand",
+        0.2
+       ]
+      ],
+      "pitch": [
+       [
+        0,
+        0
+       ],
+       [
+        1.1,
+        0
+       ],
+       [
+        1.6,
+        14
+       ]
+      ],
+      "mouth": [
+       [
+        0,
+        0
+       ],
+       [
+        1.1,
+        0
+       ],
+       [
+        1.25,
+        0.6
+       ],
+       [
+        1.45,
+        0.1
+       ],
+       [
+        1.65,
+        0.6
+       ],
+       [
+        1.9,
+        0.1
+       ],
+       [
+        2.1,
+        0.5
+       ],
+       [
+        2.4,
+        0
+       ]
+      ],
+      "smile": 0.8,
+      "right": [
+       [
+        0,
+        0
+       ],
+       [
+        1.1,
+        0
+       ],
+       [
+        1.5,
+        0.6,
+        "over"
+       ],
+       [
+        2.6,
+        0.6
+       ],
+       [
+        3,
+        0
+       ]
+      ]
+     },
+     {
+      "as": "cat",
+      "x": 1.4,
+      "face": -40,
+      "do": "sit",
+      "look": [
+       -0.4,
+       0.3
+      ]
+     }
+    ],
+    "props": [
+     {
+      "is": "gift",
+      "x": 2.9,
+      "y": 0,
+      "z": 0.3
+     }
+    ],
+    "cam": {
+     "at": [
+      0,
+      3.4,
+      0
+     ],
+     "dist": 21,
+     "shake": 0.4
+    }
+   }
+  },
+  {
+   "id": "stares",
+   "dur": 2.6,
+   "in": "cut",
+   "claim": "comparison",
+   "energy": 0.2,
+   "picture": {
+    "block": "play",
+    "who": [
+     {
+      "as": "cat",
+      "x": 1.4,
+      "face": -12,
+      "do": "sit",
+      "look": [
+       [
+        0,
+        [
+         -0.5,
+         0.2
+        ]
+       ],
+       [
+        1.2,
+        [
+         -0.5,
+         0.2
+        ]
+       ],
+       [
+        1.4,
+        [
+         0,
+         0
+        ]
+       ]
+      ],
+      "blink": [
+       [
+        0,
+        0
+       ],
+       [
+        1.9,
+        0
+       ],
+       [
+        2,
+        1
+       ],
+       [
+        2.15,
+        0
+       ]
+      ]
+     }
+    ],
+    "props": [
+     {
+      "is": "gift",
+      "x": 2.9,
+      "y": 0,
+      "z": 0.3
+     }
+    ],
+    "cam": {
+     "at": [
+      1.5,
+      2.1,
+      0
+     ],
+     "dist": [
+      [
+       0,
+       11
+      ],
+      [
+       2.6,
+       8
+      ]
+     ],
+     "shake": 0.2
+    }
+   }
+  },
+  {
+   "id": "gift",
+   "dur": 3.8,
+   "in": "cut",
+   "claim": "change",
+   "energy": 0.95,
+   "picture": {
+    "block": "play",
+    "who": [
+     {
+      "as": "klodik-frost",
+      "x": -1.9,
+      "face": [
+       [
+        0,
+        44
+       ],
+       [
+        0.6,
+        30
+       ]
+      ],
+      "do": "stand",
+      "raise": [
+       [
+        0,
+        0
+       ],
+       [
+        0.4,
+        0
+       ],
+       [
+        0.6,
+        1
+       ]
+      ],
+      "mouth": [
+       [
+        0,
+        0
+       ],
+       [
+        0.5,
+        0
+       ],
+       [
+        0.7,
+        0.8,
+        "over"
+       ],
+       [
+        1.6,
+        0.3
+       ]
+      ],
+      "smile": -0.3,
+      "look": [
+       0.6,
+       -0.4
+      ],
+      "pitch": 6
+     },
+     {
+      "as": "cat",
+      "x": 1.4,
+      "y": [
+       [
+        0,
+        0
+       ],
+       [
+        0.2,
+        0
+       ],
+       [
+        0.4,
+        0.5,
+        "out"
+       ],
+       [
+        0.6,
+        0,
+        "in"
+       ]
+      ],
+      "face": -20,
+      "do": "sit"
+     }
+    ],
+    "props": [
+     {
+      "is": "gift",
+      "x": 2.9,
+      "y": [
+       [
+        0,
+        0
+       ],
+       [
+        0.3,
+        0
+       ],
+       [
+        0.6,
+        1.8,
+        "out"
+       ],
+       [
+        1,
+        0,
+        "in"
+       ]
+      ],
+      "z": 0.3,
+      "rot": [
+       [
+        0,
+        [
+         0,
+         0,
+         0
+        ]
+       ],
+       [
+        0.3,
+        [
+         0,
+         0,
+         0
+        ]
+       ],
+       [
+        1,
+        [
+         0,
+         40,
+         -88
+        ]
+       ]
+      ]
+     }
+    ],
+    "bits": [
+     {
+      "is": "sparks",
+      "from": [
+       2.9,
+       1,
+       0.5
+      ],
+      "go": [
+       0,
+       2,
+       0.5
+      ],
+      "wide": 0.8,
+      "life": 1.1,
+      "size": 0.05,
+      "at": [
+       [
+        0.32,
+        40,
+        1.6
+       ]
+      ]
+     }
+    ],
+    "cam": {
+     "at": [
+      0.4,
+      3.2,
+      0
+     ],
+     "dist": [
+      [
+       0,
+       21
+      ],
+      [
+       3.8,
+       19
+      ]
+     ],
+     "shake": {
+      "sum": [
+       0.4,
+       {
+        "jolt": [
+         [
+          0.32,
+          3,
+          0.4
+         ]
+        ]
+       }
+      ]
+     }
+    }
+   }
+  }
+ ],
+ "post": {
+  "cover": {
+   "shot": "gift",
+   "at": 8.2
+  }
+ }
+}
