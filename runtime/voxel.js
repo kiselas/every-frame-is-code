@@ -259,6 +259,7 @@ const LIGHT = {
   evening: { sun: [1.2, .93, .68], side: [.93, .72, .76], shade: [.64, .54, .8], from: [.95, .62, .42], lamp: .75, halo: .55 },
   night: { sun: [.5, .62, .95], side: [.36, .45, .78], shade: [.25, .31, .6], from: [.5, 1, .45], lamp: 1.05, halo: 1 },
   neon: { sun: [1.02, .5, .86], side: [.3, .74, 1.06], shade: [.36, .3, .74], from: [.95, .8, .3], lamp: 1.2, halo: 1 },
+  window: { sun: [1.02, .97, .88], side: [.7, .66, .62], shade: [.44, .41, .42], from: [-.4, .8, -.5], lamp: .7, halo: .5 },
   stage: { sun: [1.13, 1.02, .84], side: [.66, .6, .6], shade: [.36, .33, .44], from: [.3, 1, .22], lamp: .9, halo: .7 },
 };
 const REACH = 7.5;                                                        // how far a lamp shines, in cubes

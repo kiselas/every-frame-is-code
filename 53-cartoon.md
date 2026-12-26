@@ -27,3 +27,7 @@ Every number is a [track](52-remake.md). `step: 12` holds each drawing for two f
 `view: [x, y, how close]` is the camera over the field, `blur` softens the place behind a close-up, `frame: "glow"` is for what somebody imagines.
 
 One gesture per shot is enough. Two in a shot of two seconds are not read.
+
+The face carries the joke. Heavy lids (`lid` near 0.45) and a mouth that hardly opens say more here than waving hands.
+
+[By Friday](examples/by-friday/spec.json) is a whole film in this style: nine shots, seven gestures, one errand nobody wants.

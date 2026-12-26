@@ -210,7 +210,7 @@ function build(kit, parent, config) {
     const busy = c => clamp(Math.max(Math.abs(c[0] || 0), Math.abs(c[1] || 0), Math.abs(c[2] || 0)) * 2.6), free = s => lerp(1 - busy(s < 0 ? [controls.left, controls.leftReach, controls.leftIn] : [controls.right, controls.rightReach, controls.rightIn]), 1, clamp(p.own));
     const hand = (s, o, u, f) => { const n = Math.max(1, Math.hypot(o, u, f)); return [S.shoulder[0] * s + s * o / n * S.arm, S.shoulder[1] - WAIST + u / n * S.arm, f / n * S.arm]; };
     actor({ ...controls, yaw: (controls.yaw || 0) + p.hy * RAD, pitch: (controls.pitch || 0) * (1 - .6 * p.own) + p.hp * RAD, roll: (controls.roll || 0) + p.hz * RAD, blink: Math.max(controls.blink || 0, p.blink), raise: Math.max(controls.raise || 0, p.raise), smile: (controls.smile || 0) + p.smile, brow: (controls.brow || 0) + p.brow,
-      mouth: p.mouth > ((controls.mouth || {}).open || 0) ? { open: p.mouth, round: .35 } : controls.mouth, leftFree: free(-1), rightFree: free(1), leftGoal: hand(-1, p.alo, p.alu, p.alf), rightGoal: hand(1, p.aro, p.aru, p.arf) });
+      mouth: p.mouth > ((controls.mouth || {}).open || 0) ? { open: p.mouth, round: .35 } : controls.mouth, leftFree: controls.leftGoal ? 1 : free(-1), rightFree: controls.rightGoal ? 1 : free(1), leftGoal: controls.leftGoal || hand(-1, p.alo, p.alu, p.alf), rightGoal: controls.rightGoal || hand(1, p.aro, p.aru, p.arf) });
   } };
 }
 

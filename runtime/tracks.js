@@ -22,7 +22,7 @@ const mix = (a, b, k) => typeof a === 'number' && typeof b === 'number' ? a + (b
 function at(v, t, film = t) {
   if (v === null || typeof v !== 'object') return v;
   if (isKeys(v)) { if (t <= v[0][0]) return v[0][1]; for (let i = 1; i < v.length; i++) if (t < v[i][0]) { const [a, x] = v[i - 1], [b, y, e = 'io'] = v[i]; if (!EASE[e]) throw new Error(`tracks: no ease "${e}" (${Object.keys(EASE).join(', ')})`); return mix(x, y, EASE[e]((t - a) / (b - a || 1))); } return v[v.length - 1][1]; }
-  if (Array.isArray(v)) return v.map(x => at(x, t, film));
+  if (Array.isArray(v)) { const n = v.findIndex((k, i) => i && Array.isArray(k) && Array.isArray(v[i - 1]) && typeof k[2] === 'string' && k[0] < v[i - 1][0]); if (n > 0) throw new Error(`tracks: key frames go back in time: ${v[n][0]} comes after ${v[n - 1][0]}`); return v.map(x => at(x, t, film)); }
   if (v.sum) return v.sum.map(x => at(x, t, film)).reduce((a, b) => Array.isArray(a) ? a.map((q, i) => q + (Array.isArray(b) ? b[i] : b)) : a + b);
   if (v.wave) { const [a, hz, ph = 0] = v.wave; return at(a, t, film) * Math.sin((t * hz + ph) * Math.PI * 2); }
   if (v.jolt) { let s = 0; for (const [b, a, d = .35] of v.jolt) if (t >= b && t < b + d * 3) { const q = (t - b) / d; s += a * Math.exp(-q * 2.2) * Math.cos(q * 9); } return s; }

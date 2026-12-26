@@ -159,7 +159,9 @@ function create(spec, voice) {
 
   const voiceCfg = voice ? { words: voice.words, phrases: voice.phrases, offset: spec.voice?.offset || 0, ...(spec.voice?.src ? { src: spec.voice.src } : {}), ...(spec.voice?.subtitles || {}) } : undefined;
   const fonts = [`700 100px "${display}"`, `500 30px "${mono}"`, `600 30px "${mono}"`];
+  if (spec.motion && global.Motion) global.Motion.set(spec.motion);
   const f = Film.create({
+    ...(global.AvatarData ? { assets: [global.Avatar.ready()] } : {}),
     W: fmt.W, H: fmt.H, FPS: fmt.FPS, tempo: T.bpm,
     // sides, top, bottom: the HUD (a year and a rail) takes the top, so statements start lower when there is one
     ...(spec.safe ? { safe: spec.safe } : fmt.H > fmt.W && hudCfg.kind !== 'none' ? { safe: [.07, .17, .22] } : {}),

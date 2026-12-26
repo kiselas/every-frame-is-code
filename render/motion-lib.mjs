@@ -1,0 +1,15 @@
+// What motion.mjs makes of the raw numbers of MediaPipe: gaps closed, noise off, the turn of the head in degrees. No browser here.
+export const JOINTS = { nose: 0, shoulderL: 11, shoulderR: 12, elbowL: 13, elbowR: 14, wristL: 15, wristR: 16, hipL: 23, hipR: 24, kneeL: 25, kneeR: 26, ankleL: 27, ankleR: 28 };
+/** A gap of lost frames is walked over in a straight line; before the first and after the last the value stands */
+export function fill(a) { const has = a.map((v, i) => v == null ? -1 : i).filter(i => i >= 0); if (!has.length) return a; return a.map((v, i) => { if (v != null) return v; const p = has.filter(h => h < i).pop(), q = has.find(h => h > i); if (p === undefined) return a[q]; if (q === undefined) return a[p]; const u = (i - p) / (q - p); return a[p] + (a[q] - a[p]) * u; }); }
+/** Quiet where nothing moves, exact where it moves: the One Euro filter, forward and back, so nothing comes late */
+export function smooth(a, fps, min = 1.6, beta = .08) { const al = c => 1 / (1 + fps / (2 * Math.PI * c)), run = x => { let y = x[0], d = 0; return x.map((v, i) => { if (!i) return y; d += al(1) * ((v - x[i - 1]) * fps - d); return y += al(min + beta * Math.abs(d)) * (v - y); }); }; const f = run(a), b = run([...a].reverse()).reverse(); return f.map((v, i) => (v + b[i]) / 2); }
+/** The columns of a 4 x 4 matrix as yaw, pitch, roll in degrees: yaw > 0 turns to the right of the picture, pitch > 0 looks down, roll > 0 leans to the right of the picture */
+export function turn(m) { const D = 180 / Math.PI, r = (c, k) => m[c * 4 + k]; return { yaw: Math.atan2(r(2, 0), r(2, 2)) * D, pitch: Math.asin(Math.max(-1, Math.min(1, -r(2, 1)))) * D, roll: -Math.atan2(r(0, 1), r(1, 1)) * D }; }
+export function tidy(raw, { fps, from = 0 }) {
+  const N = raw.length, r = (v, k = 1e3) => Math.round(v * k) / k, col = (f, soft = true, o) => { const a = raw.map(f); if (a.every(v => v == null)) return null; const x = fill(a); return (soft ? smooth(x, fps, ...(o || [])) : x).map(v => r(v)); };
+  const names = Object.keys(raw.find(q => q.blend)?.blend || {}), face = {}; for (const k of names) face[k] = col(q => q.blend?.[k], true, [3, 4]);
+  const T = raw.map(q => q.matrix && turn(q.matrix)), head = names.length ? { yaw: col((_, i) => T[i]?.yaw), pitch: col((_, i) => T[i]?.pitch), roll: col((_, i) => T[i]?.roll), x: col(q => q.box && (q.box[0] + q.box[2]) / 2, true, [2, 4]), y: col(q => q.box && (q.box[1] + q.box[3]) / 2, true, [2, 4]), size: col(q => q.box && q.box[3] - q.box[1], true, [2, 4]) } : null;
+  const body = {}; if (raw.some(q => q.world)) for (const [k, j] of Object.entries(JOINTS)) body[k] = { world: [0, 1, 2].map(c => col(q => q.world?.[j][c], true, [2, 3])), at: [0, 1].map(c => col(q => q.body?.[j][c], true, [2, 4])), seen: col(q => q.body?.[j][3], false) };
+  return { fps, from, frames: N, size: raw.find(q => q.size)?.size, found: { face: raw.filter(q => q.blend).length, body: raw.filter(q => q.world).length, hands: raw.filter(q => q.hands).length }, face, head, body, hands: raw.some(q => q.hands) ? raw.map(q => q.hands || null) : null };
+}

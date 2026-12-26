@@ -13,6 +13,8 @@ Sketches are put together from ready pieces now: who, where, what they do, how i
 - Put a [ready joke](51-gags.md) into a script with one line: the cat pushes the vase off the table, the pie lands in the face.
 - Remake a short you like: [one command](52-remake.md) takes it apart, another holds your version against it, a third turns the film into another style with another cast.
 - Meet [Klodik](54-klodik.md): 14 ready looks, from Father Frost to a cyborg, and 22 things to put on.
+- Cast [people](56-people.md): eleven ready models with a theme, from a New Year girl to a guest in a golden helmet.
+- Give a face a [feeling by name](57-mimic.md), or take the whole performance from a video.
 - Start from pieces: `node render/new.mjs my-film --genre sketch --look scene --cast granny,courier --set yard`. `--pieces` lists them all.
 
 ### Looks
@@ -29,6 +31,7 @@ Sketches are put together from ready pieces now: who, where, what they do, how i
 
 ### Faster and safer
 
+- Key frames in the wrong order are an error with the two seconds in it. Before, the character vanished.
 - Renders are faster, take less memory, and are checked before they start.
 - A cut comes exactly in its frame. With shot lengths in frames it could be one frame late.
 

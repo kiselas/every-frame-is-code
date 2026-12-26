@@ -14,6 +14,7 @@ A bare Three.js scene looks like a bare Three.js scene: even light, no contact b
 | `evening` | a low warm sun from the side, long shadows, cool shade | home, the end of a day, a confession |
 | `night` | moonlight, and the lamps of the set do the rest | secrets, insomnia, work after hours |
 | `neon` | a pink and a blue light from the sides | the future, a bar, a game |
+| `window` | the day comes from a window behind: a bright edge, a soft face | a morning, a dance at home, a pet on the sill |
 | `stage` | a theatre spot that follows the speaker, the room falls away | a monologue, a duel of answers |
 
 Two things happen without a word from you:

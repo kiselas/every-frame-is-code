@@ -9,7 +9,7 @@ const list = o => Object.entries(o).map(([k, v]) => v.doc ? `${k} (${v.doc})` : 
 function alive(w, i, t, film) {
   const s = Tracks.all(w, t, film, KEEP), talk = Tracks.at(w.talk, t, film); if (typeof w.arms === 'string' || Tracks.isKeys(w.arms)) s.arms = Tracks.at(w.arms, t, film); else if (Array.isArray(w.arms)) s.arms = w.arms.map(a => a && Tracks.all(a, t, film, ['hand']));
   if (w.blink === undefined) s.blink = Tracks.blink(film, i + 1); if (w.breath === undefined) s.breath = Math.sin(film * 1.9 + i * 1.7);
-  if (talk) { const v = Tracks.heard(film) * (talk === true ? 1 : talk); s.mouth = Math.max(s.mouth || 0, Math.min(1, v)); s.nod = (s.nod || 0) + 5 * v; s.tilt = (s.tilt || 0) + 1.6 * Math.sin(film * 3.1) * Math.min(1, v * 2); s.raise = (s.raise || 0) + .25 * v; }
+  if (talk) { const v = Tracks.heard(film) * (talk === true ? 1 : talk); s.mouth = Math.max(s.mouth || 0, Math.min(1, v)); /* the sound changes the shape: a round one, a wide one, a one-sided one, eight times a second */ { const n = Math.floor(film * 8), q = Math.abs(Math.sin(n * 91.7 + i * 13.3) * 43758.5) % 1; if (w.round === undefined) s.round = q < .3 ? 1.15 : q < .5 ? .5 : 0; if (w.mouthX === undefined) s.mouthX = q < .3 ? 5 : q > .75 ? -6 : 0; if (w.smile === undefined && q > .75) s.smile = (s.smile || 0) + .25; } s.nod = (s.nod || 0) + 5 * v; s.tilt = (s.tilt || 0) + 1.6 * Math.sin(film * 3.1) * Math.min(1, v * 2); s.raise = (s.raise || 0) + .25 * v; }
   return s;
 }
 Blocks.register('toon', {

@@ -27,6 +27,7 @@ loadEnv();                                                       // VOICE_ENGINE
 const require = createRequire(import.meta.url);
 const Timing = require('../runtime/timing.js');
 const Styles = require('../runtime/styles.js');
+const People = require('../runtime/avatar.js'); require('../runtime/people.js');
 
 const args = process.argv.slice(2);
 const flag = n => { const i = args.indexOf(n); if (i < 0) return false; args.splice(i, 1); return true; };
@@ -75,6 +76,9 @@ async function trackOf(spec, dir, out, filmSeconds) {
   if (code || !exists(take)) { console.error('ACE-Step failed'); return null; }
   return take;
 }
+
+// The models of the people who play in this film (56-people.md): a megabyte each, so only those
+function peopleOf(spec) { const names = []; const walk = o => { if (Array.isArray(o)) o.forEach(walk); else if (o && typeof o === 'object') { if (typeof o.as === 'string') names.push(o.as); if (o.own && o.own.model) names.push(o.own.model); Object.values(o).forEach(walk); } }; walk(spec.shots); return People.models(names).map(m => `avatars/${m}.js`); }
 
 async function make(specFile) {
   const t00 = Date.now(), specPath = path.resolve(specFile), dir = path.dirname(specPath);
@@ -133,6 +137,9 @@ async function make(specFile) {
 
   // ---- the curve of the voice (52-remake.md): how far a mouth is open, frame by frame. In the page it is numbers, not a file
   if (typeof spec.mouths === 'string') { const f = path.resolve(dir, spec.mouths); if (!exists(f)) { console.error(`mouths: ${f} does not exist (node render/remake.mjs scan writes it)`); return 1; } const m = JSON.parse(fs.readFileSync(f, 'utf8')); spec.mouths = { fps: m.fps, mouth: m.mouth.map(v => +v.toFixed(2)) }; }
+
+  // ---- performances taken from a video (57-mimic.md): the page gets the numbers
+  if (spec.motion) for (const [k, v] of Object.entries(spec.motion)) if (typeof v === 'string') { const f = path.resolve(dir, v); if (!exists(f)) { console.error(`motion.${k}: ${f} does not exist (node render/motion.mjs writes it)`); return 1; } const { hands: _h, ...m } = JSON.parse(fs.readFileSync(f, 'utf8')); spec.motion[k] = m; }
 
   // ---- timing and lint
   t0 = Date.now();
@@ -224,7 +231,7 @@ async function make(specFile) {
   const { blockFiles, collectBlocks } = await import(pathToFileURL(path.join(here, 'spec-lib.mjs')).href);
   const drawnBlocks = new Set(collectBlocks((spec.shots || []).map(s => s && s.picture)).map(b => b.block));
   const recipes = [...new Set(blockFiles().filter(r => r.blocks.some(n => drawnBlocks.has(n))).flatMap(r => [...r.needs, r.file]))];
-  const scripts = [...new Set(['film.js', 'chip.js', 'compose.js', 'timing.js', 'blocks.js', ...recipes, 'styles.js', 'look.js', 'foley.js', 'short.js'])].filter(f => exists(path.join(runtime, f)));
+  const scripts = [...new Set(['film.js', 'chip.js', 'compose.js', 'timing.js', 'blocks.js', ...recipes, ...peopleOf(spec), 'styles.js', 'look.js', 'foley.js', 'short.js'])].filter(f => exists(path.join(runtime, f)));
   const html = `<!doctype html>
 <html lang="${spec.lang || 'en'}"><head><meta charset="utf-8">
 <title>${spec.title.replace(/</g, '&lt;')}</title>

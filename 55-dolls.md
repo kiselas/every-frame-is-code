@@ -18,11 +18,14 @@ The block `play` is a puppet stage with a camera. Its dolls are soft: latex skin
 |---|---|
 | `cheery` | a red cap, a knitted jumper, always laughs |
 | `grump` | bald, one brow, has had enough |
-| `dancer` | a plush siamese with a bandana |
+| `dancer` | a slender siamese in a paisley bandana, dances on two legs |
+| `tomcat` | a stout tabby on four legs |
+| `bully` | a heavy jaw, big ears, a vest: hand-made, like a figure of an old prank game |
+| `prankster` | red hair, a long nose, a striped jumper, all teeth |
 | `cyborg` | leather, dark glasses, chrome under the skin |
 | `clubber` | neon hair, saw it all |
 
-And everybody else of the kit: [Klodik](54-klodik.md), the [ready characters](47-cast.md), [cats and dogs](49-pets.md).
+And everybody else of the kit: [people](56-people.md), [Klodik](54-klodik.md), the [ready characters](47-cast.md), [cats and dogs](49-pets.md).
 
 - Where: `x`, `y`, `z`, `face` in degrees (0 looks at us, 90 to the right), `size`. The floor is at 0. `pitchAll: -90` lays somebody on the back.
 - The face of a doll: `mouth`, `smile`, `grin`, `lid`, `blink`, `brow`, `raise`, `look: [x, y]`, `yaw`, `pitch`, `roll`.
@@ -42,12 +45,17 @@ And everybody else of the kit: [Klodik](54-klodik.md), the [ready characters](47
 | `door` | a grey door in a grey wall |
 | `yard` | a snowy yard at night |
 | `neon` | a cyberpunk street: wet stone, tubes of light |
+| `lounge` | a flat with stained plaster, a white door, a stone ape and a plant |
+| `mall` | a gallery of a mall behind somebody in close-up |
+| `sofa` | a sofa against a wall |
+| `feast` | a table with food and drink, a carpet on the wall |
 
 All [20 places](45-places.md) work here too.
 
 ## What else
 
-- `props`: `{ "is": "glass", "in": "k.right" }` is in the right hand of `k`; without `in` it stands at `x`, `y`, `z`. `glass`, `pouch`, `wand`, `brush`, `bucket`, `photo`, `dish`, `armchair`, `table`, `plant`, `pine`, and every [thing](50-things.md).
+- `props`: `{ "is": "glass", "in": "k.right" }` is in the right hand of `k`; without `in` it stands at `x`, `y`, `z`. `glass`, `pouch`, `wand`, `brush`, `bucket`, `photo`, `dish`, `armchair`, `table`, `plant`, `pine`, `shot`, `decanter`, and every [thing](50-things.md).
+- Drinking: `"lips": [[0, 0], [0.8, 1]]` at a glass brings it to the mouth of its holder, and the hand follows. `"level": true` keeps a full glass upright on the way.
 - `bits`: `bubbles`, `drops`, `shards`, `sparks`, `puff`. `"at": [[3.2, 90, 1.2]]` throws 90 of them at 3.2 s.
 - `box` leaves black bars, `mask: { "at": [0.5, 0.57], "r": 0.44 }` is a round window, `tint` a fade or a flash.
 

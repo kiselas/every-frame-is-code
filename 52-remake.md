@@ -28,6 +28,7 @@ Choose the style from the sheet, not from habit:
 | famous faces, a dialogue in close-ups | cartoon | [`toon`](53-cartoon.md) |
 | puppets, animals, a dance | dolls, mix `dollhouse` | [`play`](55-dolls.md) |
 | action, night, somebody tough | mix `cyberpunk` | `play`, place `neon` |
+| a real person whose face or costume is the joke | [people](56-people.md), with the [mimic](57-mimic.md) taken from the clip | `play` |
 | one person and one silly thing | [Klodik](54-klodik.md) | `play` |
 
 ## 2. Write the movement down
@@ -44,6 +45,8 @@ In a remake everything happens on the second where the original has it. So every
 | `"talk": true` | the mouth follows the voice of the film |
 
 The ways to get there: `io` (soft, the default), `in`, `out`, `lin`, `hard` (at once, then it settles), `over` (a little too far and back), `cut`, `drop`.
+
+Keys go forward in time. If one of them goes back, the build says which.
 
 What makes it look alive:
 

@@ -86,3 +86,10 @@ The [study catalogue](22-style-studies.md) links to the techniques behind these 
 - Cleveland and McGill, [Graphical Perception](https://www.textbookofusability.com/references/clevelandmcgill1984.html) (1984): the ranking of encodings behind `35-infographics.md`.
 - Edward Tufte, *The Visual Display of Quantitative Information*; Otto Neurath, Isotype; Claus Wilke, [Fundamentals of Data Visualization](https://clauswilke.com/dataviz/introduction.html).
 - Shu et al., [What Makes a Data-GIF Understandable?](https://arxiv.org/abs/2008.07227), IEEE VIS 2020: animated charts, what helps and hurts comprehension.
+
+## People and mimic
+
+- [Facial Action Coding System](https://en.wikipedia.org/wiki/Facial_Action_Coding_System) (Ekman and Friesen): a feeling as a sum of muscles, and the raised lower lid of a real smile. The base of `57-mimic.md`.
+- [MediaPipe Face Landmarker](https://developers.google.com/edge/mediapipe/solutions/vision/face_landmarker/web_js) (Apache 2.0): 52 numbers of a face in every frame of a video, on your computer.
+- [MediaPipe: Enhancing Virtual Humans to be more realistic](https://developers.googleblog.com/2023/07/mediapipe-enhancing-virtual-humans-to-be-more-realistic.html): how these numbers move the face of a character.
+- [VRoid Studio CC0 models](https://opengameart.org/content/vroid-studio-cc0-models): the three bodies behind the people of `56-people.md`, by the VRoid Project (pixiv).
