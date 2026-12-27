@@ -254,6 +254,9 @@ node render.mjs ../examples/demo/demo.html ../examples/demo/demo.mp4
 | [55-dolls.md](55-dolls.md) | Dolls of latex, wool and plush on a puppet stage, and a cyberpunk street |
 | [56-people.md](56-people.md) | Eleven ready people with a theme: New Year, an office, a cafe, a party, a feast. [Five girls, five themes](examples/people/spec.json) |
 | [57-mimic.md](57-mimic.md) | Faces that feel something: sixteen feelings by name, and a real performance taken from a video |
+| [58-natural.md](58-natural.md) | Natural and of one piece: 18 checks for a film with characters before you call it ready |
+| [59-dance.md](59-dance.md) | A dance in one line: twelve moves, or your own poses on the beat; the engine keeps the weight, the feet and the flow |
+| [60-acting.md](60-acting.md) | Acting: feelings that begin, peak and leak, looks that lead, hands that meet, and a check that names a dead scene. [Coffee first](examples/coffee/spec.json) |
 | [bench/](bench/) | The benchmark: the same film tasks given to an agent with the kit and without it, rendered, measured and put side by side for a blind vote. Shows what the kit adds on a new model and which chapters it no longer needs |
 | [sources.md](sources.md) | Sources and further reading |
 

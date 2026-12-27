@@ -1,0 +1,233 @@
+{
+ "id": "coffee",
+ "title": "Coffee first",
+ "lang": "en",
+ "genre": "remake",
+ "thesis": "A peace offering works before a word is said.",
+ "hook": "She is not talking to him",
+ "format": {
+  "W": 1080,
+  "H": 1920,
+  "FPS": 30
+ },
+ "tempo": 96,
+ "voice": null,
+ "style": {
+  "mix": "dollhouse"
+ },
+ "hud": {
+  "kind": "none"
+ },
+ "music": {
+  "seed": 12,
+  "key": "F major",
+  "style": "chill",
+  "gain": 0.45
+ },
+ "words": [
+  {
+   "text": "YOU FORGOT THE DATE",
+   "from": 0.15,
+   "to": 2.6,
+   "y": 0.14,
+   "size": 66,
+   "style": "label",
+   "comes": "pop"
+  },
+  {
+   "text": "YOU BROUGHT COFFEE",
+   "from": 4.9,
+   "to": 7.2,
+   "y": 0.14,
+   "size": 66,
+   "style": "label",
+   "comes": "pop"
+  }
+ ],
+ "shots": [
+  {
+   "id": "a",
+   "dur": 9,
+   "picture": {
+    "block": "play",
+    "set": "kitchen",
+    "light": "day",
+    "finish": "clay",
+    "glow": 0.2,
+    "cam": {
+     "at": [
+      [
+       0,
+       [
+        0,
+        2.9,
+        0.4
+       ]
+      ],
+      [
+       6.6,
+       [
+        0,
+        3.05,
+        0.4
+       ]
+      ],
+      [
+       7.5,
+       [
+        -0.75,
+        3.45,
+        0.4
+       ]
+      ],
+      [
+       9,
+       [
+        -0.75,
+        3.5,
+        0.4
+       ]
+      ]
+     ],
+     "dist": [
+      [
+       0,
+       16.2
+      ],
+      [
+       2.4,
+       15.6
+      ],
+      [
+       3.4,
+       14.6
+      ],
+      [
+       6.6,
+       14.2
+      ],
+      [
+       7.5,
+       9.4
+      ],
+      [
+       9,
+       9
+      ]
+     ],
+     "fov": 28,
+     "pitch": 3,
+     "shake": 0.35
+    },
+    "who": [
+     {
+      "as": "sulky",
+      "id": "she",
+      "x": -1.12,
+      "z": 0,
+      "face": 40,
+      "mood": [
+       [
+        0,
+        "anger",
+        0.9
+       ],
+       [
+        2.45,
+        "surprise"
+       ],
+       [
+        3.15,
+        "suspicion",
+        0.9
+       ],
+       [
+        4.6,
+        "joy"
+       ]
+      ],
+      "see": [
+       [
+        0,
+        "aside"
+       ],
+       [
+        1,
+        "he"
+       ],
+       [
+        2.3,
+        "cup"
+       ],
+       [
+        2.75,
+        "he"
+       ],
+       [
+        3.2,
+        "cup"
+       ],
+       [
+        3.75,
+        "he"
+       ],
+       [
+        7.6,
+        "camera"
+       ]
+      ]
+     },
+     {
+      "as": "sleepy",
+      "id": "he",
+      "x": 1.12,
+      "z": 0,
+      "face": -40,
+      "lid": 0.3,
+      "mood": [
+       [
+        0,
+        "fear",
+        0.6
+       ],
+       [
+        5,
+        "joy"
+       ],
+       [
+        7.9,
+        "smug"
+       ]
+      ]
+     }
+    ],
+    "props": [
+     {
+      "is": "cup",
+      "id": "cup",
+      "k": 0.78,
+      "color": "#d9583f",
+      "held": "he.left"
+     }
+    ],
+    "acts": [
+     {
+      "at": 3.4,
+      "is": "give",
+      "who": "he",
+      "to": "she",
+      "toSide": "left",
+      "thing": "cup"
+     },
+     {
+      "at": 5.9,
+      "is": "touch",
+      "who": "she",
+      "to": "he",
+      "for": 1.2
+     }
+    ]
+   }
+  }
+ ]
+}
