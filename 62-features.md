@@ -1,8 +1,8 @@
-# The nose and the ears
+# The nose, the ears and the eyelids
 
-A model that draws a face by itself sticks a pipe in the middle of it, two balls beside the pipe, and a flat disc on each side of the head. From the front it passes. In a close-up there is a hard line where the nose meets the face, the balls float, and the ear is a button.
+A model that draws a face by itself sticks a pipe in the middle of it, two balls beside the pipe, and a flat disc on each side of the head. From the front it passes. In a close-up there is a hard line where the nose meets the face, the balls float, the ear is a button, and the eyelashes are nails in the lid.
 
-The dolls of [55-dolls.md](55-dolls.md) have a sculpted nose and sculpted ears (`runtime/features.js`). They are built once, with the doll.
+The dolls of [55-dolls.md](55-dolls.md) have a sculpted nose and sculpted ears (`runtime/features.js`), and eyelids with lashes (`runtime/eyelids.js`). The mouth has a chapter of its own: [61-mouth.md](61-mouth.md).
 
 ## The nose
 
@@ -45,6 +45,32 @@ A rim that rolls over, a ridge inside it, a hollow that is darker by its depth a
 | `lobe`, `point` | a longer lobe, a pointed top |
 | `ring` | an earring of this colour, it glows |
 
+## The eyelids
+
+1. **A lid has a thickness.** A rounded rim with a wet edge, and a fold above it that smooths out when the eye closes.
+2. **It grows out of the face.** A ring of skin round the eye joins the lid with the brow and the cheek. Without it a shut eye is a disc glued to the face.
+3. **The lids meet in one dark line**, a little below the middle. The line has to be read from afar: a shut eye without it looks like no eye at all.
+4. **The eye lies in the shadow of the lid.** The white, the iris and the pupil are darker under it.
+
+In `eyes: { ... }` of a design:
+
+| Option | What it is |
+|---|---|
+| `crease` | how deep the fold is, 0..1 |
+| `line`, `lineLow` | how dark the line of the lashes is on the upper and the lower lid, 0..1 |
+| `tilt`, `almond` | the outer corner goes up; the opening is narrower. Degrees |
+| `fillet: false` | no ring of skin round the eye |
+
+## The lashes
+
+`eyes: { lashes: { n: 18, long: .6, curl: 1, spread: 1, thick: .034, low: 11 } }`
+
+They grow from the rim of the lid in one row and go down with it. Each one goes forward first and then up. They are longer at the outer corner and gather in small groups, so the row does not look like a comb. `low` is how many short ones the lower lid has, `color` their colour. Give lashes to a face that wears them. For the others the line of the lid is enough.
+
+## Look before you say it is ready
+
+Take stills of the face from the front, from 25, 60 and 90 degrees, and a little from below. Then the same face with a smile, with "o", in rage and with the eyes shut. A face that is good from the front only is not ready.
+
 ## A doll of your own
 
-Put `nose` and `ears` in the design. A part that must be hidden with something else (a face under a helmet) goes into a group of its own: set `under` to it in `dress`.
+Put `nose`, `ears` and `eyes` in the design. A part that must be hidden with something else (a face under a helmet) goes into a group of its own: set `under` to it in `dress`.

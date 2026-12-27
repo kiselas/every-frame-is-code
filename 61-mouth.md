@@ -54,7 +54,7 @@ In a design of a doll: `mouth: { w: 24, at: -35, tall: 26, grin: 16, count: 8 }`
 | `teeth`, `gum`, `tongue`, `dark` | colours. Teeth are cream, not white |
 | `deep` | how deep the hollow is, 1 by default. Less for a head with a thick neck |
 
-What lies on the skin has to go with it. In `dress`, wrap a beard, a strap or a plate in `k.jaw(...)`: it goes down with the chin, rises with the cheek and makes room for the lower lip. Wrap a fold of the cheek in `k.fold(...)`: it gives way to a wide mouth.
+What lies on the skin has to go with it. In `dress`, wrap a beard, a strap or a plate in `k.jaw(...)`: it goes down with the chin, rises with the cheek and makes room for the lower lip. Something of your own that lies on the cheek goes into `k.fold(...)`: it gives way to a wide mouth. The folds beside the nose are ready: `folds` in [62-features.md](62-features.md).
 
 ## Look at it
 
