@@ -45,7 +45,7 @@ A person takes a cat in the arms with `{ "who": "ann", "do": "take", "what": "to
 
 ## How to make it funny
 
-1. **The animal is serious.** The joke is in the calm face. Give the shock to the person.
+1. **The animal is serious.** The joke is in the calm face. Give the shock to the person. When it does have to feel something, in the block `play` a pet takes the same `mood` as people, and the ears take part: [57-mimic.md](57-mimic.md).
 2. **A look at the camera comes after the deed**, never before it. `"look": "camera"` on a `lick` is enough.
 3. **Small lines.** Two or three words. A cat that explains itself is not a cat.
 4. **Go down to it.** `close` on an animal comes to its height by itself. A `wide` shot is for the person and the animal together.

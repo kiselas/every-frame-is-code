@@ -73,6 +73,12 @@ Spec: [examples/lyapunov/spec.json](examples/lyapunov/spec.json) (voiced, versio
 
 For a series, [37-short-factory.md](37-short-factory.md) is the line: a voiced, subtitled short is described by one `spec.json` (a voice text, shots tied to the spoken words, picture blocks, a music plan, facts with sources), and `node render/make.mjs spec.json` lints it, synthesizes the voice (free Edge TTS or OpenRouter), builds the film, renders it, reviews it against the rules above and writes the captions, the cover and the post text.
 
+## Faces that feel
+
+![Klodik, a doll, a girl, a cashier and two cats in eight feelings](examples/people/feelings.jpg)
+
+Write a phrase of the script and get a face: "hurt, but holds on" is `brave-face`, "looked, turned away, and then it hit" is `double-take`. It works for people, dolls, Klodik, ready characters, cats and dogs. One command shows your hero in all 24 feelings before you film: `node render/faces.mjs klodik`. The linter warns when a head is too small on a phone for what it feels. All of it is in [57-mimic.md](57-mimic.md).
+
 ## Talking characters
 
 [Coffee in orbit](examples/moon/film.html) opens a two-person animation studio. Click **Студия** to cast either role from eight original designs. Set the costume, colours and temperament. In **Режиссура и звук**, choose from 44 performances for each speaker and listener, edit pauses, change a camera angle or replace the audio. The standalone HTML saves a new editable film. The source page saves a replacement `voice.js`.
@@ -253,7 +259,7 @@ node render.mjs ../examples/demo/demo.html ../examples/demo/demo.mp4
 | [54-klodik.md](54-klodik.md) | Klodik: a small square character with 14 ready looks and 22 things to put on. [Were you good this year?](examples/klodik-eve/spec.json) |
 | [55-dolls.md](55-dolls.md) | Dolls of latex, wool and plush on a puppet stage, and a cyberpunk street |
 | [56-people.md](56-people.md) | Eleven ready people with a theme: New Year, an office, a cafe, a party, a feast. [Five girls, five themes](examples/people/spec.json) |
-| [57-mimic.md](57-mimic.md) | Faces that feel something: 24 feelings by name, brows that bend, skin that folds and blushes, and a real performance taken from a video |
+| [57-mimic.md](57-mimic.md) | Faces that feel something, on any character: 24 feelings, 16 masks for a phrase of the script ("hurt, but holds on"), 8 ready beats (a double take, a slow burn), a sheet of all feelings with one command, and a real performance taken from a video |
 | [58-natural.md](58-natural.md) | Natural and of one piece: 18 checks for a film with characters before you call it ready |
 | [59-dance.md](59-dance.md) | A dance in one line: twelve moves, or your own poses on the beat; the engine keeps the weight, the feet and the flow |
 | [60-acting.md](60-acting.md) | Acting: feelings that begin, peak and leak, looks that lead, hands that meet, and a check that names a dead scene. [Coffee first](examples/coffee/spec.json) |

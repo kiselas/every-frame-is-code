@@ -1,8 +1,8 @@
 // Acting for the play block (60-acting.md): a feeling that begins, peaks, settles and leaks; a gaze that goes to somebody, the eyes before the head; hands that meet a thing, a person, another hand.
 // Everything is counted from the second alone (the frames may be drawn in any order). Pure, loads in plain Node: the stage gives the places of heads, hands and things.
 (function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory(require('./mimic.js')); else root.Alive = factory(root.Mimic);
-})(typeof self !== 'undefined' ? self : this, function (Mimic) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./mimic.js'), require('./beats.js')); else root.Alive = factory(root.Mimic, root.Beats);
+})(typeof self !== 'undefined' ? self : this, function (Mimic, Beats) {
 'use strict';
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, rnd = n => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); }, DEG = 180 / Math.PI;
 /** Minimum jerk: starts slowly, is fastest in the middle, settles */
@@ -19,10 +19,10 @@ const TIMING = {
   stare: { on: .3, keep: 1 },
 };
 // the parts of a face do not start together: the eyes, then the brows, the mouth, and the body last
-const LAG = { lid: 0, under: .03, wink: 0, raise: .02, brow: .05, one: .08, mouth: .1, round: .1, smile: .13, side: .17, wide: .13, pout: .14, press: .12, sneer: .06, glee: 0, blush: .5 }, BODY_LAG = .2, UPPER = ['lid', 'under', 'raise', 'brow', 'one', 'wink'];
-/** mood: [[second, feeling, how much 1, { hide: the feeling that is shown over it }], ...]: a feeling lasts until the next one */
+const LAG = { lid: 0, under: .03, wink: 0, raise: .02, brow: .05, one: .08, mouth: .1, round: .1, smile: .13, side: .17, wide: .13, pout: .14, press: .12, sneer: .06, glee: 0, blush: .5, tear: .6 }, BODY_LAG = .2, UPPER = ['lid', 'under', 'raise', 'brow', 'one', 'wink'];
+/** mood: [[second, feeling, how much 1, { hide: the feeling that is shown over it, with: { another: how much }, face: { muscle: how much } }], ...]: a feeling lasts until the next one. In the place of a feeling: a mask or a beat of beats.js */
 function moodOf(mood) {
-  const list = (Array.isArray(mood) ? mood : [[0, mood]]).map(([at, name, amount = 1, o = {}]) => { for (const n of [name, o.hide].filter(Boolean)) if (!TIMING[n]) throw new Error(`alive: no feeling "${n}" (${Object.keys(TIMING).join(', ')})`); return { at, name, amount, hide: o.hide }; });
+  const list = Beats.unfold(mood).map(([at, name, amount = 1, o = {}, from]) => { for (const n of [name, o.hide, ...Object.keys(o.with || {})].filter(Boolean)) if (!TIMING[n]) throw new Error(`alive: no feeling "${n}" (${Object.keys(TIMING).join(', ')}; masks: ${Object.keys(Beats.MASKS).join(', ')}; beats: ${Object.keys(Beats.BEATS).join(', ')})`); for (const m of Object.keys(o.face || {})) if (!Mimic.MUSCLES.includes(m)) throw new Error(`alive: no muscle "${m}" (${Mimic.MUSCLES.join(', ')})`); return { at, name, amount, hide: o.hide, with: o.with, face: o.face, ...(from ? { from } : {}) }; });
   list.forEach((e, i) => { if (i && e.at <= list[i - 1].at) throw new Error(`alive: the feelings go back in time: ${e.at} comes after ${list[i - 1].at}`); }); return list;
 }
 /** How much of a feeling there is, d seconds after it began: up to the peak and a little over it, then down to what stays */
@@ -35,8 +35,8 @@ function feel(list, t, seed = 0) {
       for (const [m, v] of Object.entries(F)) { if (m === 'blink' || (muscles && !muscles(m))) continue; const lag = LAG[m] ?? .1, on = first ? lerp(T.keep, 1, .3) : grow(t - e.at - lag - delay, T), off = next ? 1 - mj((t - next.at - lag * .6) / Math.max(.18, TIMING[next.name].on * .8)) : 1; put(face, m, v * k * on * off * live); }
       if (T.fake) put(face, 'side', .22 * k * (first ? 1 : grow(t - e.at - .1, T)) * (next ? 1 - mj((t - next.at) / .25) : 1)); // a smile that is not felt is not even
       const on = first ? T.keep : grow(t - e.at - BODY_LAG - delay, { ...T, on: T.on * 1.6 }), off = next ? 1 - mj((t - next.at - BODY_LAG * .5) / .5) : 1; for (const [n, v] of Object.entries(T.body || {})) put(body, n, v * k * on * off * (muscles ? .5 : 1)); };
-    if (!e.hide) one(e.name, e.amount); else { /* somebody hides it: a flash of the truth for a fifth of a second, then the mask; the brows and the lids keep telling */
-      const flash = bump(t, e.at, e.at + .34) * e.amount, F = Mimic.FEELINGS[e.name].face; for (const [m, v] of Object.entries(F)) if (m !== 'blink') put(face, m, v * flash); one(e.hide, 1, m => m !== 'under', .24); one(e.name, e.amount * .42, m => UPPER.includes(m), .24); }
+    for (const [n, k] of Object.entries(e.with || {})) one(n, k); for (const [m, v] of Object.entries(e.face || {})) put(face, m, v * (first ? 1 : mj((t - e.at - (LAG[m] ?? .1)) / .45)) * (next ? 1 - mj((t - next.at) / .3) : 1)); if (!e.hide) one(e.name, e.amount); else { /* somebody hides it: a flash of the truth for a fifth of a second, then the mask; the brows and the lids keep telling */
+      const flash = bump(t, e.at, e.at + .34) * e.amount, F = Mimic.FEELINGS[e.name].face; for (const [m, v] of Object.entries(F)) if (m !== 'blink') put(face, m, v * flash); one(e.hide, 1, m => m !== 'under' && !UPPER.includes(m), .24); one(e.hide, .4, m => m !== 'under' && UPPER.includes(m), .24); one(e.name, e.amount * .7, m => UPPER.includes(m), .24); }
   }); return { face, body };
 }
 
@@ -106,11 +106,11 @@ function problems(p, seconds) {
   const out = [], add = (message, fix) => out.push({ message, fix }), who = Array.isArray(p.who) ? p.who : [], ids = who.map(w => w.id || w.as), things = (p.props || []).map(o => o.id).filter(Boolean), acts = p.acts || [], known = to => Array.isArray(to) || to in REST || to === 'camera' || ids.includes(String(to).split('.')[0]) || things.includes(to), starts = [];
   for (const [i, a] of acts.entries()) { const A = ACTS[a.is]; if (!A) { add(`acts[${i}]: no act "${a.is}"`, `one of: ${Object.keys(ACTS).join(', ')}`); continue; } for (const n of A.need) if (a[n] === undefined) add(`acts[${i}] (${a.is}): "${n}" is not said`, `it needs: ${A.need.join(', ')}`); for (const n of ['who', 'to']) if (a[n] !== undefined && !ids.includes(a[n])) add(`acts[${i}]: nobody is called "${a[n]}"`, `one of: ${ids.join(', ')}`); if (a.thing !== undefined && !things.includes(a.thing)) add(`acts[${i}]: no thing has the id "${a.thing}"`, 'give the thing an "id" in props'); if (typeof a.at !== 'number') add(`acts[${i}]: "at" is the second of the contact`, 'a number'); else if (a.at < LEAD * .8 && a.is !== 'touch') add(`acts[${i}] (${a.is}) at ${a.at}: the hand has no time to get there`, `begin at ${LEAD} or later`); }
   for (const w of who) { const id = w.id || w.as; let mood = [], see = [];
-    try { if (w.mood) mood = moodOf(w.mood); } catch (e) { add(e.message, 'see 60-acting.md'); } try { if (w.see) see = gazeOf(w.see, 0, 0); } catch (e) { add(e.message, 'see 60-acting.md'); }
+    try { if (w.mood) { mood = moodOf(w.mood); out.push(...Beats.problems(w.mood, seconds).map(b => ({ ...b, message: `"${id}": ${b.message}` }))); } } catch (e) { add(e.message, 'see 60-acting.md'); } try { const all = w.mood ? Beats.sight(w.see, w.mood) : w.see; if (all) see = gazeOf(all, 0, 0); } catch (e) { add(e.message, 'see 60-acting.md'); }
     for (const f of see) if (!known(f.to)) add(`"${id}" looks at "${f.to}", which is not there`, `camera, ${[...ids, ...things].join(', ')}, a place [x, y, z] or ${Object.keys(REST).join(', ')}`);
     mood.forEach((e, i) => { if (e.at > 0) starts.push([e.at, id]); const d = (mood[i + 1] ? mood[i + 1].at : seconds ?? e.at) - e.at; if (mood[i + 1] && !(i === 0 && e.at <= 0) && d < TIMING[e.name].on * 1.2) add(`"${id}": ${e.name} at ${e.at} has ${d.toFixed(2)} s, and it needs ${(TIMING[e.name].on * 1.2).toFixed(2)} to be seen`, 'give it more time or take it out'); if (e.name === 'surprise' && d > 1.6) add(`"${id}": surprise at ${e.at} lasts ${d.toFixed(1)} s: a real one is over within a second`, 'say what comes after it: joy, fear, anger, suspicion'); }); see.forEach((f, i) => { if (i && f.at - see[i - 1].at < .2) add(`"${id}": a look at ${see[i - 1].at} lasts less than a fifth of a second`, 'a look needs .3 s or more to be read'); });
-    if ((w.mood || acts.some(a => a.who === id || a.to === id)) && !w.see && !acts.some(a => a.who === id || a.to === id) && !w.look && !w.act) add(`"${id}" feels something and looks at nothing`, `say where: "see": [[0, "${ids.find(x => x !== id) || 'camera'}"]]`); }
+    if ((w.mood || acts.some(a => a.who === id || a.to === id)) && !see.length && !acts.some(a => a.who === id || a.to === id) && !w.look && !w.act) add(`"${id}" feels something and looks at nothing`, `say where: "see": [[0, "${ids.find(x => x !== id) || 'camera'}"]]`); }
   starts.sort((a, b) => a[0] - b[0]); starts.forEach(([t, id], i) => { const q = starts[i + 1]; if (q && q[1] !== id && q[0] - t < .1) add(`"${id}" and "${q[1]}" change their faces at the same moment (${t})`, 'one of them causes it and the other answers .2 to .5 s later'); }); return out;
 }
-return { TIMING, ACTS, REST, LAG, moodOf, feel, gazeOf, gaze, cheat, blinks, looks, sides, owners, hands, problems, mj, bump, LEAD, DEG, rnd };
+return { TIMING, NAMES: [...Object.keys(TIMING), ...Beats.NAMES], sight: Beats.sight, ACTS, REST, LAG, moodOf, feel, gazeOf, gaze, cheat, blinks, looks, sides, owners, hands, problems, mj, bump, LEAD, DEG, rnd };
 });

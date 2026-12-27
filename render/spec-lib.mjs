@@ -498,6 +498,11 @@ export function lintSpec(spec, { voice = null, blocks = null, voiceText = null, 
       blockFiles(); const local = shots.map((s, i) => isObj(s) ? blocksOf(s).filter(b => b.block === 'scene').map(b => { try { return T ? T.resolveDeep(i, b) : b; } catch { return b; } }) : []), timed = T ? Timing.follow(local, T.shots.map(x => x.dur)) : local, told = new Set();
       for (const r of require('../runtime/blocks-stage.js').review(shots.map((s, i) => ({ id: name(s, i), pictures: timed[i] })), T && T.shots.map(x => x.dur))) { if (told.has(r.message)) continue; told.add(r.message); (r.level === 'error' ? err : warn)(r.rule, r.shot, r.message, r.fix); }
     }
+    // the play block (52, 57, 60): what is wrong in the picture, and feelings too small to be seen
+    if (shots.some(s => isObj(s) && blocksOf(s).some(b => b.block === 'play'))) {
+      blockFiles(); const told = new Set(), list = shots.map((s, i) => ({ id: name(s, i), dur: T ? T.shots[i].dur : undefined, start: T ? T.shots[i].start : 0, pictures: isObj(s) ? blocksOf(s).filter(b => b.block === 'play').map(b => { try { return T ? T.resolveDeep(i, b) : b; } catch { return b; } }) : [] }));
+      for (const r of require('../runtime/blocks-play.js').review(list, isObj(spec.format) ? spec.format : {})) { const k = r.shot + r.message; if (told.has(k)) continue; told.add(k); (r.level === 'error' ? err : warn)(r.rule, r.shot, r.message, r.fix); }
+    }
     // the card table (63-hands.md): the tricks and the length of the shot have to agree
     if (shots.some(s => isObj(s) && blocksOf(s).some(b => b.block === 'cardtable'))) {
       blockFiles(); const list = shots.flatMap((s, i) => isObj(s) ? blocksOf(s).filter(b => b.block === 'cardtable').map(b => ({ id: name(s, i), dur: T ? T.shots[i].dur : undefined, start: T ? T.shots[i].start : 0, picture: b })) : []);

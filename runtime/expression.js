@@ -30,7 +30,7 @@ float creases(vec2 q){float x=abs(q.x),s=sign(q.x),h=0.,b=fC.x,y=q.y-b;
  if(y>2.&&y<34.){for(int i=0;i<3;i++){float f=float(i),c=9.+7.*f+(1.1+.5*f)*cos(q.x*.16+f*1.7)+1.6*fA.z*s*smoothstep(4.,20.,x);h+=ln(y-c,1.25)*(up*smoothstep(fC.z+4.,fC.z*.55,x)+fA.y*smoothstep(17.,7.,x)*step(f,1.5))*(1.-.22*f);}}
  if(x<12.)h+=1.15*fA.w*seg(vec2(x,q.y),vec2(3.1,b-9.),vec2(4.4,b+5.),1.15);
  if(fB.x>0.){vec2 p=vec2(x,q.y)-fD.xy;h+=.5*fB.x*(.7*seg(p,vec2(2.5,3.),vec2(11.,7.5),.8)+seg(p,vec2(2.5,-.6),vec2(13.,.2),.85)+.8*seg(p,vec2(2.5,-4.4),vec2(11.,-8.),.8));}
- if(fB.y>0.){float t=clamp((fE.y-q.y)/(fE.y-fE.w),-.1,1.15),c=mix(fE.x,fE.z,pow(max(t,0.),.75));/* a valley, and only on its outer side the cheek that is pushed over it */float d=(x-c)*.86;h+=fB.y*(.62*exp(-d*d/4.4)-.75*smoothstep(-1.,3.,d)*exp(-max(d-3.,0.)*max(d-3.,0.)/40.))*smoothstep(-.1,.22,t)*smoothstep(.86,.4,t);}
+ if(fB.y>0.){float t=clamp((fE.y-q.y)/(fE.y-fE.w),-.1,1.15),c=mix(fE.x,fE.z,pow(max(t,0.),.75))+3.4*sin(3.14*clamp(t,0.,1.));/* a bracket and not a scratch *//* a valley, and only on its outer side the cheek that is pushed over it */float d=(x-c)*.86;h+=fB.y*(.5*exp(-d*d/7.)-.75*smoothstep(-1.,3.,d)*exp(-max(d-3.,0.)*max(d-3.,0.)/40.))*smoothstep(-.1,.22,t)*smoothstep(.8,.25,t);}
  if(fB.z>0.&&x<18.)h+=fB.z*(seg(vec2(x,q.y),vec2(3.,fD.z+7.),vec2(11.,fD.z+3.),1.)+seg(vec2(x,q.y),vec2(4.5,fD.z+2.5),vec2(12.,fD.z-1.5),1.));
  return h;}`;
 /** K: the kit of dolls.js; the head must have its mouth already (mouth.js gives AE to the shader). -> move(state) */
@@ -43,13 +43,16 @@ function build(K, head, skull, S, D) {
     const R = Math.hypot(...S(E.at[0] * RAD, E.at[1] * RAD)), wide = Math.asin(clamp(E.r * Math.sqrt(1 - (E.deep ?? .35) ** 2) / R)) / RAD, N = D.nose || {}, down = N.down ?? -6, M = D.mouth; U.fD.value = [E.at[0] + wide * 1.12, E.at[1] - 1, E.at[1] - 8, 0];
     U.fE.value = [clamp((N.width || .12) / R / RAD * 1.15 + 2, 9, 20), down + 3, M.w + 8, M.at + 2];
     const m = skull.material, was = m.onBeforeCompile, key_ = m.customProgramCacheKey;
-    m.onBeforeCompile = (s, r) => { was.call(m, s, r); Object.assign(s.uniforms, U); s.fragmentShader = s.fragmentShader.replace('void main() {', `${SKIN}\nvoid main() {`).replace('{float h=', '{float h=-.0135*creases(AE)+').replace('#include <roughnessmap_fragment>', `{float k=creases(AE);diffuseColor.rgb*=1.-vec3(.3,.42,.46)*clamp(k,0.,1.);vec2 q=vec2(abs(AE.x)-fE.x-15.,AE.y-fE.y+2.);float b=fB.w*exp(-dot(q*vec2(.075,.09),q*vec2(.075,.09)));diffuseColor.rgb*=mix(vec3(1.),vec3(1.02,.5,.46),.8*b);}\n#include <roughnessmap_fragment>`); };
+    m.onBeforeCompile = (s, r) => { was.call(m, s, r); Object.assign(s.uniforms, U); s.fragmentShader = s.fragmentShader.replace('void main() {', `${SKIN}\nvoid main() {`).replace('{float h=', '{float h=-.0135*creases(AE)+').replace('#include <roughnessmap_fragment>', `{float k=creases(AE);diffuseColor.rgb*=1.-vec3(.3,.42,.46)*clamp(k,0.,.72);vec2 q=vec2(abs(AE.x)-fE.x-15.,AE.y-fE.y+2.);float b=fB.w*exp(-dot(q*vec2(.075,.09),q*vec2(.075,.09)));diffuseColor.rgb*=mix(vec3(1.),vec3(1.02,.5,.46),.8*b);}\n#include <roughnessmap_fragment>`); };
     m.customProgramCacheKey = () => 'feel' + key_.call(m); m.needsUpdate = true;
   }
+  // a tear follows the skin from the lower lid to the jaw and grows on its way
+  const tears = E ? [-1, 1].map(s => { const path = q => on(s * (E.at[0] + 3 + 2 * q), E.at[1] - (E.r > .16 ? 15 : 10) - 34 * q, .012 + .012 * q), pts = q => [0, .06, .12, .16].map(d => path(q + d)), m = tube(head, mat('gloss', '#a9dcff'), pts(0), .02, { seg: [10, 12] }); m.visible = false; m.name = 'tear'; m.castShadow = false; return { m, pts, s }; }) : [];
+  const weep = st => tears.forEach(({ m, pts, s }) => { const k = st.tear || 0; m.visible = k > .1; if (!m.visible) return; const q = ((st.clock || 0) * .55 + (s > 0 ? .45 : 0)) % 1, r = .034 * Math.min(1, k) * smooth(q * 6) * smooth((1 - q) * 8); m.move(pts(q * q * .85), [.25 * r, .7 * r, r, .8 * r].map(v => Math.max(.001, v))); });
   let last = '';
   return st => {
-    const k = key(st); if (k !== last) { last = k; brows.forEach(b => b.m.move(at(b.s, st))); }
-    if (!bare) return; const L = lines(D, st), W = D.mouth.w * (1 + .3 * clamp(st.smile || 0)) * (1 - .3 * clamp(st.round || 0)); U.fA.value = [L.forehead, L.worry, L.one, L.frown]; U.fB.value = [L.crow, L.fold, L.nose, L.blush]; U.fC.value[0] = (B ? B.at[2] : 34) + 5 * clamp(st.raise || 0) - 3 * clamp(st.brow || 0); U.fE.value = [U.fE.value[0], U.fE.value[1], W + 8, D.mouth.at + 2 + 4 * clamp(st.smile || 0)];
+    const k = key(st); if (k !== last) { last = k; brows.forEach(b => { if (!B.quiet) return b.m.move(at(b.s, st)); /* the brows of an animal are there only when they say something */ const h = smooth((Math.abs(st.brow || 0) + Math.max(0, st.raise || 0) * .8 + Math.abs(st.oneBrow || 0) - .12) / .4); b.m.visible = h > .02; b.m.move(at(b.s, st), B.r * h); }); }
+    weep(st); if (!bare) return; const L = lines(D, st), W = D.mouth.w * (1 + .3 * clamp(st.smile || 0)) * (1 - .3 * clamp(st.round || 0)); U.fA.value = [L.forehead, L.worry, L.one, L.frown]; U.fB.value = [L.crow, L.fold, L.nose, L.blush]; U.fC.value[0] = (B ? B.at[2] : 34) + 5 * clamp(st.raise || 0) - 3 * clamp(st.brow || 0); U.fE.value = [U.fE.value[0], U.fE.value[1], W + 8, D.mouth.at + 2 + 4 * clamp(st.smile || 0)];
   };
 }
 return { browAt, lines, build, SKIN };

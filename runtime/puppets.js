@@ -120,16 +120,52 @@ function kit(T, finish = null) {                          // finish: { geometry,
       box(node,bot?'#ef9067':blush,s*.793,-.214,.018,.28,.107,.04,bot);
       if (!bot) for(let j=0;j<3;j++)
         box(node,'#bb5842',s*(.65+j*.114),-.186+.042*(j%2),.049,.044,.04,.012);
-      return {eye,iris,brow,s};
+      const skin=bot?'#17323a':shade(p.skin,.86), lids=[1,-1].map(()=>{const m=box(eye,skin,0,0,.09,.46,.1,.06);m.visible=false;return m;});
+      const red=box(node,'#e2433f',s*.76,-.2,.03,.36,.17,.04,bot);red.visible=false;
+      const drop=box(node,'#8fd6ff',s*.51,-.2,.08,.11,.2,.05,true);drop.visible=false;drop.name='tear';
+      const arc=[-1,1].map(q=>{const m=box(eye,bot?color:ink,q*.105,0,.125,.25,.055,.03,bot);m.visible=false;return m;});
+      return {eye,iris,brow,s,lids,red,drop,arc};
     });
     const lip=group(node,0,-.422,.042);
     const mouth=box(lip,bot?color:'#521e30',0,0,.01,1,1,.028,bot);
     mouth.name='mouth';
     const teeth=box(lip,cream,0,0,.03,1,1,.021);
     const tongue=box(lip,'#ff746d',0,0,.032,1,1,.02);
+    const gaps=[-1,0,1].map(i=>{const m=box(lip,'#521e30',i*.12,0,.045,.018,.1,.012);m.visible=false;return m;});
     const corners=[-1,1].map(s=>box(lip,color,0,0,.02,.067,.07,.028,bot));
-    return function express({mouth:m={},blink=0,look=0,up=0,raise=0,tilt=0,smile=0,brow:angle=0}) {
-      for(const {eye,iris,brow,s} of eyeParts){
+    // the muscles of 57-mimic.md: lids that come from above and from below, one brow, teeth, one corner of the mouth, red cheeks, tears
+    function feel({lid=0,under=0,one=0,side=0,press=0,blush=0,glee=0,wink=0,tear=0,clock=0},{open,round,wide,smile,raise,angle,h}) {
+      for(const {eye,iris,brow,s,lids,red,drop,arc} of eyeParts){
+        const a=Math.min(1,Math.max(0,lid+(s>0?Math.max(0,wink):0))*.86), u=Math.min(1-a,.4*under+.5*Math.max(0,glee)), H=.46;
+        eye.scale.y*=1+.22*Math.max(0,-lid);
+        lids.forEach((m,i)=>{const q=(i?u:a)*H;m.visible=q>.03;m.scale.y=q;m.position.y=i?-.225+q/2:.235-q/2;});
+        const shut=a+u>.8,bend=glee>.5?-.6:angle<-.5?.3:angle>.5?-.18*s:.12;
+        arc.forEach((m,i)=>{const q=i?1:-1;m.visible=shut;m.rotation.z=angle>.5&&glee<=.5?.35*s:q*bend;m.position.y=glee>.5?.02:-.07+(angle>.5?q*s*.035:0);});
+        if(shut)eye.scale.y=1;
+        brow.scale.set(.46,.105,.075);
+        brow.position.y=.5+.17*Math.max(0,raise)-.13*Math.max(0,angle)+(s>0?.2:-.08)*one;
+        brow.rotation.z=s*.5*Math.max(-1.2,Math.min(1.2,angle))-(s>0?.15*one:0);
+        red.visible=blush>.25;red.scale.x=.26+.14*blush;
+        drop.visible=tear>.1;
+        if(tear>.1){const q=(clock*.8+(s>0?.5:0))%1;drop.position.set(s*.54,-.14-.5*q*q,.09);drop.scale.y=.14+.12*q;}
+      }
+      const bare=wide>.3&&open<.85&&tear<.1, w=.45*(1+.55*Math.min(1,Math.abs(smile))+.2*wide)*(1-.32*press), H=bare?Math.max(.17,h*.8):h;
+      mouth.scale.set(w,H,.03);
+      teeth.visible=!bot&&(bare||open>.095&&round<.64);
+      teeth.scale.set(w-.07,bare?H-.05:Math.min(.09,h*.46),.026);teeth.position.y=bare?0:H*.5-teeth.scale.y*.5;
+      gaps.forEach((m,i)=>{m.visible=!bot&&bare;m.position.x=(i-1)*w*.24;m.scale.y=H-.05;});
+      tongue.visible=!bot&&!bare&&open>.36;
+      lip.position.x=.2*side;lip.rotation.z=.12*side;
+      corners.forEach((v,i)=>{
+        const q=i?1:-1,c=smile+q*side*.9;
+        v.visible=Math.abs(c)>.12;v.scale.set(.08,.07+.09*Math.min(1,Math.abs(c)),.028);
+        v.position.set(q*(w/2+.02),c>0?H/2+.05*c:-H/2-.05*-c,.023);
+      });
+    }
+    return function express({mouth:m={},blink=0,look=0,up=0,raise=0,tilt=0,smile=0,brow:angle=0,...felt}) {
+      for(const {eye,iris,brow,s,lids,red,drop,arc} of eyeParts){
+        if(!felt.felt&&eye.userData.felt){for(const m of [...lids,...arc,red,drop])m.visible=false;brow.scale.set(.42,.089,.055);gaps.forEach(m=>{m.visible=false;});lip.position.x=0;lip.rotation.z=0;corners.forEach(v=>v.scale.set(.067,.07,.028));}
+        eye.userData.felt=felt.felt;
         eye.scale.y=Math.max(.105,1-blink+.17*raise);
         iris.position.x=look*(bot?.112:.065);
         iris.position.y=up*(bot?.08:.04);
@@ -150,6 +186,7 @@ function kit(T, finish = null) {                          // finish: { geometry,
         v.position.set(i?.237:-.237,smile*.051,.023);
         v.visible=open<.12 && Math.abs(smile)>.2;
       });
+      if(felt.felt)feel(felt,{open,round,wide,smile,raise,angle,h});
     };
   }
   function arm(actor,s,config) {

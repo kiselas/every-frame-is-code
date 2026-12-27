@@ -23,7 +23,7 @@ The film: [Coffee first](examples/coffee/spec.json). It works for [dolls](55-dol
 
 ## Mood: a feeling has a course
 
-`mood`: `[[second, feeling, how much], ...]`. The names are those of [57-mimic.md](57-mimic.md). A feeling lasts until the next one.
+`mood`: `[[second, feeling, how much], ...]`. The names are those of [57-mimic.md](57-mimic.md). In the place of a feeling you may write a ready mask (`brave-face`: hurt, but holds on) or a whole beat with its looks (`double-take`, `slow-burn`). It works for dolls, people, Klodik, ready characters and pets; `acts` are for dolls and people only. A feeling lasts until the next one.
 
 - **It begins at its own speed.** A surprise is there in 0.15 s, an anger in a third of a second, a joy in half a second, a sadness in one.
 - **The parts do not start together.** The lids first, then the brows, the mouth, and the body last.

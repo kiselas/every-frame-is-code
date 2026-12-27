@@ -1,5 +1,5 @@
 // A sleight of hand at a table (63-hands.md): somebody shuffles, springs, shows two cards, and something goes on behind the door. The tricks are a list of names; the hands, the looks, the camera and the sounds come from it.
-// needs: three-classic.js, vendor/three-0.160.1/three.min.js, tracks.js, klodik.js, puppets.js, light.js, finish.js, sets.js, cast.js, figure.js, pets.js, blocks-sketch.js, mouth.js, eyelids.js, expression.js, features.js, dolls.js, stages.js, folk.js, mimic.js, alive.js, hands.js, arms.js, deck.js, tricks.js, table.js
+// needs: three-classic.js, vendor/three-0.160.1/three.min.js, tracks.js, klodik.js, puppets.js, light.js, finish.js, sets.js, cast.js, figure.js, pets.js, blocks-sketch.js, mouth.js, eyelids.js, expression.js, features.js, dolls.js, stages.js, folk.js, mimic.js, beats.js, alive.js, hands.js, arms.js, deck.js, tricks.js, table.js
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory(require('./blocks.js'), require('./tracks.js'), require('./blocks-sketch.js'), require('./dolls.js'), require('./mimic.js'), require('./alive.js'), require('./hands.js'), require('./arms.js'), require('./tricks.js'), require('./table.js'));
   else root.CardTable = factory(root.Blocks, root.Tracks, root.Sketch, root.Dolls, root.Mimic, root.Alive, root.Hands, root.Arms, root.Tricks, root.Table);
@@ -21,7 +21,7 @@ function looks(p, R) {
   for (const at of p.door || []) { for (let i = out.length - 1; i >= 0; i--) if (out[i][0] > at - .1 && out[i][0] < at + .95) out.splice(i, 1); const back = [...out].filter(v => v[0] <= at).pop(); out.push([at + .14, 'door'], [at + .85, back && back[1] === 'cards' ? 'cards' : 'camera']); }
   out.sort((a, b) => a[0] - b[0]); return out.filter((v, i) => !i || v[0] > out[i - 1][0] + .02).map(v => [...v, { hold: true }]);
 }
-const plans = new Map(), planOf = p => { const k = JSON.stringify([p.tricks, p.see, p.door, p.mood]); if (!plans.has(k)) { const R = routineOf(p.tricks); plans.set(k, { R, see: Alive.gazeOf(looks(p, R), 3), mood: p.mood ? Alive.moodOf(p.mood) : [] }); } return plans.get(k); };
+const plans = new Map(), planOf = p => { const k = JSON.stringify([p.tricks, p.see, p.door, p.mood]); if (!plans.has(k)) { const R = routineOf(p.tricks); plans.set(k, { R, see: Alive.gazeOf(p.mood ? Alive.sight(looks(p, R), p.mood) : looks(p, R), 3), mood: p.mood ? Alive.moodOf(p.mood) : [] }); } return plans.get(k); };
 const dirTo = v => { const d = v.map((x, i) => x - HEAD[i]); return [Math.atan2(d[0], d[2]) * DEG, Math.atan2(d[1], Math.hypot(d[0], d[2])) * DEG]; };
 /** the handle: somebody pulls it twice and shakes it */
 const handle = (door, t) => (door || []).reduce((s, a) => { const f = (t - a) * 30; return f < 0 || f > 22 ? s : s + .5 * (step(0, 2.5, f) * step(6, 4, f) + 1.1 * step(7, 9, f) * step(13, 10.5, f) + .25 * Math.sin((f - 13) * 2) * step(13, 14, f) * step(21, 15, f)); }, 0);
@@ -60,7 +60,7 @@ Blocks.register('cardtable', {
     who: { type: 'string', default: 'sleepy', doc: `a doll: ${Table.WHO().join(', ')}` },
     look: { type: 'string', default: 'wine', doc: `colours that go together: ${Object.keys(Table.LOOKS).join(', ')}` }, colors: { type: 'object', default: {}, doc: `your own over them, #RRGGBB: ${Object.keys(Table.LOOKS.wine).join(', ')}` },
     sign: { type: 'string', default: 'WC', doc: 'the word on the door' }, door: { type: 'array', default: [], doc: 'the seconds when somebody pulls the handle from the other side' },
-    mood: { type: 'array', doc: `[[second, feeling, how much, { hide: feeling }]], as in 60-acting.md: ${Object.keys(Alive.TIMING).join(', ')}` },
+    mood: { type: 'array', doc: `[[second, feeling, how much, { hide: feeling }]], as in 60-acting.md: ${Alive.NAMES.join(', ')}` },
     see: { type: 'array', doc: '[[second, "cards", "camera", "door", aside, down, up, far or [x, y, z]]]. Not said: at the cards, at us when there is something to show, at the door when it is pulled' },
     cam: { type: 'array', default: 'wide', doc: `a name or cuts [[second, name, how much closer it creeps .05]]: ${Object.entries(CAMS).map(([k, v]) => `${k} (${v.doc})`).join(', ')}` },
     shutter: { type: 'number', default: 1, doc: 'how many moments are added up in a frame: 4 gives soft fast hands and takes four times longer' }, clock: { type: 'string', default: 'shot', doc: 'whose seconds: shot, or film (one act over several shots)' }, sounds: { type: 'boolean', default: true, doc: 'false: the cards and the handle are not heard' },

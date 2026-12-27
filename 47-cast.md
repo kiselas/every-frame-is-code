@@ -30,6 +30,8 @@ An eleventh one has a chapter of his own: [Klodik](54-klodik.md), small and squa
 
 ## The manner
 
+In the block `play` a ready character also takes a feeling, a mask or a beat by name: [57-mimic.md](57-mimic.md).
+
 A character acts by the manner until you say something else. The cashier answers everything with the same face. The janitor laughs at his own punchline. The guard says no before he has heard the question. `"act"` and `"react"` on a line go over it.
 
 The line of their own is a gift, not a duty. It works best as the last line, when the viewer has been waiting for it.

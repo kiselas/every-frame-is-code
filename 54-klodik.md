@@ -39,6 +39,8 @@ He is a [ready character](47-cast.md) like the others. He works in [sketches](43
 
 `armour` has two controls of its own: `plate` from 0 to 1 lifts the face plate, `glow` lights the eyes.
 
+His face takes every feeling, mask and beat of [57-mimic.md](57-mimic.md) in the block `play`: `"mood": [[0, "calm"], [1, "slow-burn"]]`. See them all with `node render/faces.mjs klodik`.
+
 He is wide. Beside a person or a cat give the camera more distance than you would for a human, and turn him by 30 to 50 degrees: from the side his face is not seen.
 
 [![Were you good this year?](examples/klodik-eve/preview.jpg)](examples/klodik-eve/spec.json)
