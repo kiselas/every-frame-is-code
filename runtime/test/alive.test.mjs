@@ -12,6 +12,13 @@ test('the eyes arrive before the head, and the head does the most of a long way'
   assert.ok(Alive.gaze(Alive.gazeOf([[0, 'front'], [1, 'b', { hold: true }]]), 2, () => [9, 0], 3).yaw === 0, 'a small way is for the eyes alone'); assert.ok(at(1.1).blink > .3, 'a blink on the way');
 });
 test('the iris stays in the eye, however far and fast the look is', () => { for (const to of [[80, -40], [-70, 30], [50, -60]]) for (let t = 0; t < 3; t += .05) { const g = Alive.gaze(Alive.gazeOf([[0, 'front'], [1, 'b']]), t, () => to, 2); assert.ok(Math.hypot(...g.look) < .621); } });
+test('a neck is not that of an owl: what is behind is looked at over the shoulder, and the linter says so', () => {
+  for (const yaw of [150, -170, 180]) { const g = Alive.gaze(Alive.gazeOf([[0, 'front'], [1, 'b', { hold: true }]]), 3, () => [yaw, 0], 2); assert.ok(Math.abs(g.yaw + g.twist) < 80, `${yaw}: ${g.yaw + g.twist}`); assert.ok(Math.sign(g.yaw) === Math.sign(yaw)); }
+  const told = z => Play.review([{ id: 'a', dur: 3, pictures: [{ set: 'kitchen', cam: { to: 'cat' }, who: [{ as: 'tomcat', id: 'cat', z, see: 'she' }, { as: 'sulky', id: 'she', x: -1.2 }] }] }]).filter(r => /behind the back/.test(r.message)).length; assert.equal(told(2), 1); assert.equal(told(.2), 0);
+});
+test('a mouth open in horror still speaks: it moves with the words and stays open when they are over', () => {
+  const Tracks = need('../tracks.js'), was = Tracks.heard(0); void was; Tracks.voice(Array.from({ length: 90 }, (_, i) => i > 30 && i < 60 ? (i % 8 < 4 ? .9 : 0) : 0), 30); const at = t => Play.spoken(.75, Tracks.heard(t), t), S = Array.from({ length: 20 }, (_, i) => at(1.15 + i / 30)); assert.ok(Math.max(...S) - Math.min(...S) > .5, 'speaks'); near(at(.3), .75, 1e-6, 'before'); near(at(2.6), .75, 1e-6, 'after'); for (let t = 0; t < 3; t += 1 / 30) assert.ok(at(t) >= 0 && at(t) <= 1); Tracks.voice(null);
+});
 test('nobody stares for five seconds unless told so', () => { const F = Alive.gazeOf([[0, 'b']], 2, 30); assert.ok(F.length > 8); F.forEach((f, i) => { if (i) assert.ok(f.at - F[i - 1].at < 4.2 && f.at - F[i - 1].at > .3, `${f.at}`); }); assert.equal(Alive.gazeOf([[0, 'b', { hold: true }]], 2, 30).length, 1); });
 test('a frame is the same whatever was drawn before it, and nothing jumps', () => {
   const L = Alive.moodOf([[0, 'anger'], [1, 'surprise'], [2, 'joy']]), F = Alive.gazeOf([[0, 'b'], [1.5, 'down'], [2.1, 'b']], 1), to = () => [30, -5], all = t => { const f = Alive.feel(L, t, 1), g = Alive.gaze(F, t, to, 1); return [f.face.brow || 0, f.face.smile || 0, f.body.pitch / 20, g.yaw / 40, g.pitch / 40]; }, one = all(1.7); for (let t = 3; t > 0; t -= .3) all(t); assert.deepEqual(all(1.7), one);

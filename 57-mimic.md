@@ -77,6 +77,8 @@ A mask with something hidden works like this: a flash of the truth for a fifth o
 
 Your own mask is one line: `[1.2, "anger", 0.8, { "hide": "polite", "with": { "shame": 0.3 }, "face": { "press": 0.6 } }]`. `hide` is what is shown over it, `with` adds another feeling, `face` adds single muscles.
 
+**With words on top** (`talk`), an open mouth of a feeling goes down to a fifth while the character speaks, and comes back in the pauses: somebody in horror still says the line. The eyes and the brows keep the whole feeling.
+
 ## Ready beats
 
 A beat is a feeling that turns into another one, with the looks and the blink that belong to it. Actors have used these for a hundred years. Take one before you invent.
@@ -97,6 +99,10 @@ A beat is a feeling that turns into another one, with the looks and the blink th
 | `caught` | laughs, sees the others, stops, and is ashamed | 3 s | `shame` |
 | `to-camera` | looks at them, then slowly at the lens, and says nothing | 2.4 s | `not-convinced` |
 | `relief` | afraid, holds the breath, and lets it go | 2.6 s | `joy` |
+
+The whole joke of [Everything is fine](examples/all-fine/spec.json) is made of these: `brave-face`, `double-take`, `slow-burn`, `forced-smile`, `horrified`, `to-camera`, and a cat who understands first.
+
+An animal has brows only when it feels something: with a `mood` they stay on for the whole shot.
 
 A look or a feeling you write inside a beat is stronger than the beat. See one moment by moment: `node render/faces.mjs klodik --beat slow-burn`.
 

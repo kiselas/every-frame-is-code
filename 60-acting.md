@@ -19,7 +19,7 @@ Here you write this in three lines. The timing is done for you.
 ]
 ```
 
-The film: [Coffee first](examples/coffee/spec.json). It works for [dolls](55-dolls.md) and for [people](56-people.md) in the block `play`.
+The films: [Coffee first](examples/coffee/spec.json), and [Everything is fine](examples/all-fine/spec.json), where the masks and the beats carry the whole joke. It works for [dolls](55-dolls.md) and for [people](56-people.md) in the block `play`.
 
 ## Mood: a feeling has a course
 
@@ -54,6 +54,7 @@ The anger flashes for a third of a second, then comes a smile that is a little u
 
 - The eyes jump in a few hundredths of a second. The head starts after them and takes a part of a long way. A small way is for the eyes alone.
 - Nobody stares: after about three seconds the eyes leave for a moment and come back. `{ "hold": true }` forbids it, for a threat or a comic stare.
+- A neck does not turn like that of an owl. What is behind the back is looked at over the shoulder, and the linter asks you to turn the body.
 - The eyes are never still: they jump a little between the eyes and the mouth of the other one.
 - Two who talk are turned out to the viewer by a third, as on a stage, or you would see two noses. `"cheat": false` switches it off.
 

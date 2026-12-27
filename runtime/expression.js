@@ -21,6 +21,10 @@ function lines(D, st) {
   const age = D.lines ?? 1 /* how deep this face folds: a young one less */;
   return { forehead: age * smooth((r - .25) / .6), worry: w * smooth(.35 + r), one: clamp(one, -1, 1), frown: smooth((g + .5 * sneer) / .9), crow: D.eyes && D.eyes.r > .175 ? 0 /* a big comic eye has no room for them */ : age * smooth((glad * 1.1 + under - .75) / .7), fold: D.folds ? 0 : age * clamp(.85 * smooth(glad * 1.1) + .8 * sneer), nose: sneer, blush: clamp(st.blush || 0) };
 }
+/** Where the red of the cheeks is: the middle, in degrees. Every surface that lies on the cheek (the skin, the lids, the ring round the eye) asks here */
+function cheek(S, D) { const E = D.eyes, N = D.nose || {}, R = Math.hypot(...S(E.at[0] * RAD, E.at[1] * RAD)); return [clamp((N.width || .12) / R / RAD * 1.15 + 2, 9, 20) + 15, (N.down ?? -6) + 1]; }
+/** What the colour of the skin at (a, e), in degrees, is multiplied by when the cheeks are red by k: the same sum as in the shader below */
+function flush([x, y], a, e, k) { const p = (Math.abs(a) - x) * .075, q = (e - y) * .09, b = .8 * clamp(k) * Math.exp(-p * p - q * q); return [1.02, .5, .46].map(v => lerp(1, v, b)); }
 // AE: side and up in degrees. A line is a valley with a soft bank; ln() is its depth, seg() the same for a stroke from a to b
 const SKIN = `uniform vec4 fA,fB,fC,fD,fE;
 float ln(float d,float w){d/=w;return exp(-d*d)-.32*exp(-(abs(d)-2.1)*(abs(d)-2.1)*1.2);}
@@ -36,12 +40,12 @@ float creases(vec2 q){float x=abs(q.x),s=sign(q.x),h=0.,b=fC.x,y=q.y-b;
 /** K: the kit of dolls.js; the head must have its mouth already (mouth.js gives AE to the shader). -> move(state) */
 function build(K, head, skull, S, D) {
   const { tube, mat } = K, B = D.brows, E = D.eyes, on = (a, e, out = 0) => { const p = S(a * RAD, e * RAD); return p.map((v, i) => v + [Math.sin(a * RAD) * Math.cos(e * RAD), Math.sin(e * RAD), Math.cos(a * RAD) * Math.cos(e * RAD)][i] * out); };
-  const PLACES = [0, .25, .5, .75, 1], at = (s, st) => PLACES.map(k => on(...browAt(B, s, k, st))), key = st => [st.brow, st.raise, st.oneBrow].map(v => Math.round((v || 0) * 200)).join();
+  const PLACES = [0, .25, .5, .75, 1], at = (s, st) => PLACES.map(k => on(...browAt(B, s, k, st))), key = st => [st.brow, st.raise, st.oneBrow, st.browed].map(v => Math.round((v || 0) * 200)).join();
   const brows = B ? [-1, 1].map(s => { const m = tube(head, mat(B.kind || 'hair', B.color, { n: [16, 40] }), at(s, {}), B.r, { seg: [14, 18] }); m.castShadow = true; return { m, s }; }) : [];
   const U = { fA: { value: [0, 0, 0, 0] }, fB: { value: [0, 0, 0, 0] }, fC: { value: [B ? B.at[2] : 34, 0, B ? B.at[1] : 34, 0] }, fD: { value: [0, 0, 0, 0] }, fE: { value: [0, 0, 1, 1] } }, bare = !D.fur && D.mouth && skull.material.customProgramCacheKey && E;
   if (bare) {
     const R = Math.hypot(...S(E.at[0] * RAD, E.at[1] * RAD)), wide = Math.asin(clamp(E.r * Math.sqrt(1 - (E.deep ?? .35) ** 2) / R)) / RAD, N = D.nose || {}, down = N.down ?? -6, M = D.mouth; U.fD.value = [E.at[0] + wide * 1.12, E.at[1] - 1, E.at[1] - 8, 0];
-    U.fE.value = [clamp((N.width || .12) / R / RAD * 1.15 + 2, 9, 20), down + 3, M.w + 8, M.at + 2];
+    const red = cheek(S, D); U.fE.value = [red[0] - 15, red[1] + 2, M.w + 8, M.at + 2];
     const m = skull.material, was = m.onBeforeCompile, key_ = m.customProgramCacheKey;
     m.onBeforeCompile = (s, r) => { was.call(m, s, r); Object.assign(s.uniforms, U); s.fragmentShader = s.fragmentShader.replace('void main() {', `${SKIN}\nvoid main() {`).replace('{float h=', '{float h=-.0135*creases(AE)+').replace('#include <roughnessmap_fragment>', `{float k=creases(AE);diffuseColor.rgb*=1.-vec3(.3,.42,.46)*clamp(k,0.,.72);vec2 q=vec2(abs(AE.x)-fE.x-15.,AE.y-fE.y+2.);float b=fB.w*exp(-dot(q*vec2(.075,.09),q*vec2(.075,.09)));diffuseColor.rgb*=mix(vec3(1.),vec3(1.02,.5,.46),.8*b);}\n#include <roughnessmap_fragment>`); };
     m.customProgramCacheKey = () => 'feel' + key_.call(m); m.needsUpdate = true;
@@ -51,9 +55,9 @@ function build(K, head, skull, S, D) {
   const weep = st => tears.forEach(({ m, pts, s }) => { const k = st.tear || 0; m.visible = k > .1; if (!m.visible) return; const q = ((st.clock || 0) * .55 + (s > 0 ? .45 : 0)) % 1, r = .034 * Math.min(1, k) * smooth(q * 6) * smooth((1 - q) * 8); m.move(pts(q * q * .85), [.25 * r, .7 * r, r, .8 * r].map(v => Math.max(.001, v))); });
   let last = '';
   return st => {
-    const k = key(st); if (k !== last) { last = k; brows.forEach(b => { if (!B.quiet) return b.m.move(at(b.s, st)); /* the brows of an animal are there only when they say something */ const h = smooth((Math.abs(st.brow || 0) + Math.max(0, st.raise || 0) * .8 + Math.abs(st.oneBrow || 0) - .12) / .4); b.m.visible = h > .02; b.m.move(at(b.s, st), B.r * h); }); }
+    const k = key(st); if (k !== last) { last = k; brows.forEach(b => { if (!B.quiet) return b.m.move(at(b.s, st)); /* the brows of an animal are there only when they say something; browed: it feels something in this shot, so they stay for all of it and do not blink on and off */ const h = Math.max(clamp(st.browed || 0), smooth((Math.abs(st.brow || 0) + Math.max(0, st.raise || 0) * .8 + Math.abs(st.oneBrow || 0) - .12) / .4)); b.m.visible = h > .02; b.m.move(at(b.s, st), B.r * h); }); }
     weep(st); if (!bare) return; const L = lines(D, st), W = D.mouth.w * (1 + .3 * clamp(st.smile || 0)) * (1 - .3 * clamp(st.round || 0)); U.fA.value = [L.forehead, L.worry, L.one, L.frown]; U.fB.value = [L.crow, L.fold, L.nose, L.blush]; U.fC.value[0] = (B ? B.at[2] : 34) + 5 * clamp(st.raise || 0) - 3 * clamp(st.brow || 0); U.fE.value = [U.fE.value[0], U.fE.value[1], W + 8, D.mouth.at + 2 + 4 * clamp(st.smile || 0)];
   };
 }
-return { browAt, lines, build, SKIN };
+return { browAt, lines, cheek, flush, build, SKIN };
 });

@@ -22,7 +22,7 @@ Each lip is a surface swept along the edge of the opening with a profile of its 
 
 The lips move with the mouth. A smile stretches and thins them and makes small dimples beside the corners, `round` gathers them into one closed ring around an ellipse, as thick in the corners as above and below, pushes them forward and leaves the teeth in the dark, `press` rolls them in to a thin line, `grin` and an open jaw draw them thinner. Closed, they touch in one slightly wavy line.
 
-In talk (`mouth` under 0.5 without `grin`) the lower teeth wait behind the lower lip and come up as the mouth opens. In a smile the upper lip never goes up into the gums; a rage (`smile` below zero) shows them.
+In talk (`mouth` without `grin`) the lower teeth stay behind the lower lip however wide the mouth opens: from the side they would be a lump in one corner. Only bared teeth (`grin` above 0.25) bring both rows out. In a crooked mouth (`side`) the lower row leans with the lips and never goes through the upper one. In a smile the upper lip never goes up into the gums; a rage (`smile` below zero) shows them.
 
 ## What to show
 

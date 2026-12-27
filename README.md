@@ -262,7 +262,7 @@ node render.mjs ../examples/demo/demo.html ../examples/demo/demo.mp4
 | [57-mimic.md](57-mimic.md) | Faces that feel something, on any character: 24 feelings, 16 masks for a phrase of the script ("hurt, but holds on"), 8 ready beats (a double take, a slow burn), a sheet of all feelings with one command, and a real performance taken from a video |
 | [58-natural.md](58-natural.md) | Natural and of one piece: 18 checks for a film with characters before you call it ready |
 | [59-dance.md](59-dance.md) | A dance in one line: twelve moves, or your own poses on the beat; the engine keeps the weight, the feet and the flow |
-| [60-acting.md](60-acting.md) | Acting: feelings that begin, peak and leak, looks that lead, hands that meet, and a check that names a dead scene. [Coffee first](examples/coffee/spec.json) |
+| [60-acting.md](60-acting.md) | Acting: feelings that begin, peak and leak, looks that lead, hands that meet, and a check that names a dead scene. [Coffee first](examples/coffee/spec.json), [Everything is fine](examples/all-fine/spec.json) |
 | [61-mouth.md](61-mouth.md) | The mouth of a character: teeth that stay on the skull, a jaw that moves, lips that open over them |
 | [62-features.md](62-features.md) | The rest of a face in a close-up: a nose, ears, eyelids and lashes that grow out of it |
 | [63-hands.md](63-hands.md) | Hands with bones that hold things, and a card table: seven tricks as a list of names. [Nobody goes in there](examples/cards/spec.json) |

@@ -51,8 +51,10 @@ function gazeOf(see, seed = 0, end = 60) {
 /** dirTo(target) -> [yaw, elevation] in degrees from the front of the body, or null. Gives the eyes, the head and the chest, and the lids that close on the way */
 /** Turned out to the lens: somebody who looks at a partner in full profile shows the white of the eye and no pupil. So a turn away from the lens is taken whole up to 38 degrees and then only by a third */
 const cheat = (yaw, lens) => { const d = yaw - lens, a = Math.abs(d); return a < 38 || a > 125 ? yaw : lens + Math.sign(d) * (38 + (a - 38) * .34); };
+/** How far round somebody looks, in degrees from the front of the body. What is behind is looked at over the shoulder, from the corner of the eye: a neck does not go round like that of an owl */
+const NECK = 100;
 function gaze(fix, t, dirTo, seed = 0, lens = null) {
-  const dir = f => { const d = raw(f); return lens === null ? d : [cheat(d[0], lens), d[1]]; }, raw = f => { const r = typeof f.to === 'string' && REST[f.to]; if (r) return r.map((v, i) => v * (f.small || 1) * (i ? 1 : f.side || (rnd(seed + 5) > .5 ? 1 : -1))); return dirTo(f.to) || [0, 0]; };
+  const dir = f => { const d = raw(f); return [clamp(lens === null ? d[0] : cheat(d[0], lens), -NECK, NECK), d[1]]; }, raw = f => { const r = typeof f.to === 'string' && REST[f.to]; if (r) return r.map((v, i) => v * (f.small || 1) * (i ? 1 : f.side || (rnd(seed + 5) > .5 ? 1 : -1))); return dirTo(f.to) || [0, 0]; };
   // the head does what is over 12 degrees, the chest helps when it is far
   const share = d => { const a = Math.abs(d[0]), s = Math.sign(d[0]), chest = Math.max(0, a - 48) * .5; return { chest: s * chest, yaw: s * Math.max(0, a - 12) * .72 - s * chest * .72, up: Math.sign(d[1]) * Math.max(0, Math.abs(d[1]) - 10) * .5 }; };
   let was = dir(fix[0]), h = share(was), eye = [...was], head = { ...h }, blink = 0; const jitter = [0, 0];
@@ -112,5 +114,5 @@ function problems(p, seconds) {
     if ((w.mood || acts.some(a => a.who === id || a.to === id)) && !see.length && !acts.some(a => a.who === id || a.to === id) && !w.look && !w.act) add(`"${id}" feels something and looks at nothing`, `say where: "see": [[0, "${ids.find(x => x !== id) || 'camera'}"]]`); }
   starts.sort((a, b) => a[0] - b[0]); starts.forEach(([t, id], i) => { const q = starts[i + 1]; if (q && q[1] !== id && q[0] - t < .1) add(`"${id}" and "${q[1]}" change their faces at the same moment (${t})`, 'one of them causes it and the other answers .2 to .5 s later'); }); return out;
 }
-return { TIMING, NAMES: [...Object.keys(TIMING), ...Beats.NAMES], sight: Beats.sight, ACTS, REST, LAG, moodOf, feel, gazeOf, gaze, cheat, blinks, looks, sides, owners, hands, problems, mj, bump, LEAD, DEG, rnd };
+return { TIMING, NECK, NAMES: [...Object.keys(TIMING), ...Beats.NAMES], sight: Beats.sight, ACTS, REST, LAG, moodOf, feel, gazeOf, gaze, cheat, blinks, looks, sides, owners, hands, problems, mj, bump, LEAD, DEG, rnd };
 });

@@ -41,8 +41,9 @@ function build({ T3, sheet, tube, ball, group, mat, lin }, g, E, o) {
   // the colour is that of the face at the same place, when the head is painted; the line of a shut eye thins out to both corners
   // the painted shadow of the socket is not on what stands out of it: the lid has it where it meets the face and is lighter in front
   const lit = (c, out) => c.map((v, i) => lerp(v, skin[i], .8 * smooth(out)));
+  let red = 0; /* the red of the cheeks goes over the lids and the ring too, or they stay as a pale disc */
   const lid = (rim, sign, weight, nv) => { const G = group(g), m = sheet(G, M, N, nv, () => [0, 0, r], { wrap: false, paint: () => skin }), C = m.geometry.attributes.color, R = m.geometry.attributes.rest;
-    return (rows, shut) => { let n = 0; m.put((u, v, i, j) => { const a = (u - .5) * 2 * SIDE * sign, q = rows[j], thin = 1 - shut * .8 * smooth((Math.abs(a) / S.wide - .45) / .5), d = q[0] > -1 && q[0] < 6 ? q[0] * lerp(1, thin * (1 + .8 * S.glee()), shut) : q[0], p = point(a, clamp(rim(a) + sign * d * RAD, -115 * RAD, 122 * RAD), q[1] * r * big), h = o.tone ? lit(o.tone(p), (p[2] / (q[1] * r * big) - .3) / .55) : skin, c = tone(q, lerp(weight, sign > 0 ? Math.max(weight, .92) : weight, shut) * thin, a, h) /* a shut eye has to be read from afar: its line is always dark */, w = o.head ? o.head(p) : p; R.setXYZ(n, w[0], w[1], w[2]); /* the grain of the skin is that of the head, so the join is not seen */ C.setXYZ(n++, c[0], c[1], c[2]); return p; }); C.needsUpdate = R.needsUpdate = true; }; };
+    return (rows, shut) => { let n = 0; m.put((u, v, i, j) => { const a = (u - .5) * 2 * SIDE * sign, q = rows[j], thin = 1 - shut * .8 * smooth((Math.abs(a) / S.wide - .45) / .5), d = q[0] > -1 && q[0] < 6 ? q[0] * lerp(1, thin * (1 + .8 * S.glee()), shut) : q[0], p = point(a, clamp(rim(a) + sign * d * RAD, -115 * RAD, 122 * RAD), q[1] * r * big), h = o.tone ? lit(o.tone(p), (p[2] / (q[1] * r * big) - .3) / .55) : skin, c = tone(q, lerp(weight, sign > 0 ? Math.max(weight, .92) : weight, shut) * thin, a, h) /* a shut eye has to be read from afar: its line is always dark */, w = o.head ? o.head(p) : p; if (red && o.flush) o.flush(w, red).forEach((v, i) => { c[i] *= v; }); R.setXYZ(n, w[0], w[1], w[2]); /* the grain of the skin is that of the head, so the join is not seen */ C.setXYZ(n++, c[0], c[1], c[2]); return p; }); C.needsUpdate = R.needsUpdate = true; }; };
   const fold = () => ({ at: lerp(15, 30, S.closed()), deep: (E.crease ?? .85) * (1 - smooth((S.closed() - .2) / .7)) });
   const up = lid(S.up, 1, line, fine(UPPER({ at: 15, deep: 0 })).length - 1), low = lid(S.low, -1, E.lineLow ?? (L ? .3 : .06), fine(LOWER()).length - 1);
   // lashes: every hair is made once and its root is carried with the rim
@@ -83,7 +84,7 @@ function build({ T3, sheet, tube, ball, group, mat, lin }, g, E, o) {
     });
     ring.put((u, v, i, j) => cols[i % AROUND][j].p);
     const G = ring.geometry.attributes, N = G.normal, C = G.color, R = G.rest;
-    for (let j = 0, n = 0; j <= ACROSS; j++) for (let i = 0; i <= AROUND; i++, n++) { const q = cols[i % AROUND][j], a = q.gone ? 0 : 1 - smooth(q.t / .4), b = q.gone ? 1 : smooth((q.t - .5) / .45), v = unit([N.getX(n), N.getY(n), N.getZ(n)].map((g_, c) => lerp(lerp(g_, q.n0[c], a), q.n1[c], b))); N.setXYZ(n, ...v); C.setXYZ(n, ...q.c); R.setXYZ(n, ...q.p); }
+    for (let j = 0, n = 0; j <= ACROSS; j++) for (let i = 0; i <= AROUND; i++, n++) { const q = cols[i % AROUND][j], a = q.gone ? 0 : 1 - smooth(q.t / .4), b = q.gone ? 1 : smooth((q.t - .5) / .45), v = unit([N.getX(n), N.getY(n), N.getZ(n)].map((g_, c) => lerp(lerp(g_, q.n0[c], a), q.n1[c], b))); N.setXYZ(n, ...v); C.setXYZ(n, ...(red && o.flush ? o.flush(q.p, red).map((v, c) => v * q.c[c]) : q.c)); R.setXYZ(n, ...q.p); }
     C.needsUpdate = R.needsUpdate = N.needsUpdate = true;
     // a lash whose root the ring covers would show as a dot: the tip of it, coming out of the skin
     for (const h of hairs) { const [x, y, q] = h.G.position.toArray(), i = (Math.round(-Math.atan2(y, x) / (2 * Math.PI) * AROUND) + 2 * AROUND) % AROUND; h.G.visible = Math.acos(q / Math.hypot(x, y, q)) < edge[i] + .02; }
@@ -92,11 +93,11 @@ function build({ T3, sheet, tube, ball, group, mat, lin }, g, E, o) {
     /** a part of the eyeball of one colour: it gets the shadow of the lid */
     shaded(mesh, color) { mesh.material = mat('gloss', null); const n = mesh.geometry.attributes.position.count, c = lin(color), C = new Float32Array(n * 3); for (let i = 0; i < n; i++) C.set(c, i * 3); mesh.geometry.setAttribute('color', new T3.BufferAttribute(C, 3)); painted.push({ m: mesh, base: c }); return mesh; },
     set(state, turn) {
-      S.set(state); const shut = S.closed(), k = S.shut(); up(fine(UPPER(fold(), k)), k); low(fine(LOWER(k)), k); if (!E.lens) g.scale.z = 1 - (o.corner === false ? .1 : FLAT) * k; /* a cat's lids would sink into the fur */ /* a shut eye does not stand out as far as an open one */
+      S.set(state); red = state.blush || 0; const shut = S.closed(), k = S.shut(); up(fine(UPPER(fold(), k)), k); low(fine(LOWER(k)), k); if (!E.lens) g.scale.z = 1 - (o.corner === false ? .1 : FLAT) * k; /* a cat's lids would sink into the fur */ /* a shut eye does not stand out as far as an open one */
       for (const h of hairs) { const q = root(S, h.a, r * big, h.under); h.G.position.set(...q.at); h.G.quaternion.setFromRotationMatrix(Mx.makeBasis(X.set(...q.x), Y.set(...q.y), Z.set(...q.z))); h.G.quaternion.multiply(turnX.setFromAxisAngle(AXIS, (h.under ? lerp(24, 6, shut) : lerp(-4, 58, smooth((shut - .08) / .8))) * RAD)); }
       if (corner) { const a = -s * S.wide; corner.position.set(...point(a, (S.up(a) + S.low(a)) / 2, r * .985)); corner.rotation.y = a; corner.visible = k < .5; }
       shade(turn);
-      const key = [state.lid, state.under, state.brow, state.glee].join(); if (ring && key !== was) { was = key; fillet(fine(UPPER(fold(), k)), fine(LOWER(k)), k); }
+      const key = [state.lid, state.under, state.brow, state.glee, red].join(); if (ring && key !== was) { was = key; fillet(fine(UPPER(fold(), k)), fine(LOWER(k)), k); }
     } };
 }
 return { shape, seat, root, point, build, UPPER, LOWER };

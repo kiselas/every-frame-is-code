@@ -60,7 +60,7 @@ All [20 places](45-places.md) work here too.
 
 ## What else
 
-- `props`: `{ "is": "glass", "in": "k.right" }` is in the right hand of `k`; without `in` it stands at `x`, `y`, `z`. `glass`, `pouch`, `wand`, `brush`, `bucket`, `photo`, `dish`, `armchair`, `table`, `plant`, `pine`, `shot`, `decanter`, a `reflex` camera, a `piranha` (`bite`, `look`, `swim`), and every [thing](50-things.md).
+- `props`: `{ "is": "glass", "in": "k.right" }` is in the right hand of `k`; without `in` it stands at `x`, `y`, `z`. `glass`, `pouch`, `wand`, `brush`, `bucket`, `photo`, `rod` (a fishing rod whose line hangs down however it leans), `dish`, `armchair`, `table`, `plant`, `pine`, `shot`, `decanter`, a `reflex` camera, a `piranha` (`bite`, `look`, `swim`), and every [thing](50-things.md).
 - Drinking: `"lips": [[0, 0], [0.8, 1]]` at a glass brings it to the mouth of its holder, and the hand follows. `"level": true` keeps a full glass upright on the way.
 - `bits`: `bubbles`, `drops`, `shards`, `sparks`, `puff`. `"at": [[3.2, 90, 1.2]]` throws 90 of them at 3.2 s.
 - A thing in a fist: `"level": "grip"` counts `x`, `y`, `z` from the hand, so it stays upright between the fingers. `held` and [acts](60-acting.md) do it for you.
