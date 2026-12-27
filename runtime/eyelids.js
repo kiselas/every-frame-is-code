@@ -7,17 +7,17 @@
 'use strict';
 const RAD = Math.PI / 180, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, smooth = x => { x = clamp(x); return x * x * (3 - 2 * x); };
 // elevations in degrees round the axis that goes through the eye from side to side: the middle of the open rims, of the closed line and the corners
-const UP = 58, DOWN = -62, RAISED = -12, CLOSE = -16, CORNER = -4, SIDE = 89 * RAD;
+const UP = 58, DOWN = -62, RAISED = -12, CLOSE = -16, HAPPY = 14 /* eyes shut by a laugh: the line goes up, the cheeks push it */, CORNER = -4, SIDE = 89 * RAD;
 const FLAT = .4 /* how much flatter a shut eye is: without it the lids stand out of the face as a ball */, AROUND = 48, ACROSS = 8 /* the ring of skin round an eye */;
 /** A point of the ball of radius p: a to the side, b up; radians */
 const point = (a, b, p) => [p * Math.sin(a), p * Math.cos(a) * Math.sin(b), p * Math.cos(a) * Math.cos(b)];
-/** The rims of an eye E on the side s (-1 left of the picture, 1 right). set({ lid, under, brow }) first; then up(a), low(a) in radians for a, the angle to the side */
+/** The rims of an eye E on the side s (-1 left of the picture, 1 right). set({ lid, under, brow, glee }) first; then up(a), low(a) in radians for a, the angle to the side */
 function shape(E, s = 1) {
-  const wide = (E.almond ?? clamp(Math.acos(clamp((E.deep ?? .35) * .9)) / RAD, 58, 80)) * RAD, tilt = E.tilt ?? 2.5, st = { lid: .2, under: .1, brow: 0 };
-  const arch = a => Math.max(0, 1 - (a / wide) ** 2) ** .62, corner = a => CORNER + tilt * s * clamp(a / wide, -1, 1), shut = () => smooth((st.lid - .7) / .3);
-  const up = a => corner(a) + (lerp(UP, CLOSE, st.lid) - CORNER) * arch(a) - 18 * st.brow * s * Math.sin(a) * (1 - clamp(st.lid) ** 3);
-  const low = a => Math.min(up(a), corner(a) + (lerp(lerp(DOWN, RAISED, st.under), CLOSE, shut()) - CORNER) * arch(a));
-  return { wide, set(v) { st.lid = clamp(v.lid ?? .2, -.2, 1); st.under = clamp(v.under ?? .1); st.brow = v.brow || 0; }, up: a => up(a) * RAD, low: a => low(a) * RAD, corner: a => corner(a) * RAD, /** 0 open .. 1 closed */ closed: () => smooth(st.lid), /** 0 till the lids are near each other .. 1 they have met */ shut };
+  const wide = (E.almond ?? clamp(Math.acos(clamp((E.deep ?? .35) * .9)) / RAD, 58, 80)) * RAD, tilt = E.tilt ?? 2.5, st = { lid: .2, under: .1, brow: 0, glee: 0 };
+  const arch = a => Math.max(0, 1 - (a / wide) ** 2) ** .62, corner = a => CORNER + tilt * s * clamp(a / wide, -1, 1), shut = () => smooth((st.lid - .7) / .3), meet = () => lerp(CLOSE, HAPPY, st.glee);
+  const up = a => corner(a) + (lerp(UP, meet(), st.lid) - CORNER) * arch(a) + 18 * st.brow * s * Math.sin(a) * (1 - clamp(st.lid) ** 3);
+  const low = a => Math.min(up(a), corner(a) + (lerp(lerp(DOWN, RAISED, st.under), meet(), shut()) - CORNER) * arch(a));
+  return { wide, set(v) { st.lid = clamp(v.lid ?? .2, -.2, 1); st.under = clamp(v.under ?? .1); st.brow = v.brow || 0; st.glee = clamp(v.glee || 0); }, glee: () => st.glee, up: a => up(a) * RAD, low: a => low(a) * RAD, corner: a => corner(a) * RAD, /** 0 open .. 1 closed */ closed: () => smooth(st.lid), /** 0 till the lids are near each other .. 1 they have met */ shut };
 }
 // a lid from its inner edge outwards and away from the opening: [degrees from the rim, radius in eyes, the dark line, the wet pink, the shade of the fold].
 // k 0 open .. 1 shut: shut, the lids lie flatter, the fold is gone and one thin line is left, with no wet edge and no step
@@ -42,7 +42,7 @@ function build({ T3, sheet, tube, ball, group, mat, lin }, g, E, o) {
   // the painted shadow of the socket is not on what stands out of it: the lid has it where it meets the face and is lighter in front
   const lit = (c, out) => c.map((v, i) => lerp(v, skin[i], .8 * smooth(out)));
   const lid = (rim, sign, weight, nv) => { const G = group(g), m = sheet(G, M, N, nv, () => [0, 0, r], { wrap: false, paint: () => skin }), C = m.geometry.attributes.color, R = m.geometry.attributes.rest;
-    return (rows, shut) => { let n = 0; m.put((u, v, i, j) => { const a = (u - .5) * 2 * SIDE * sign, q = rows[j], thin = 1 - shut * .8 * smooth((Math.abs(a) / S.wide - .45) / .5), d = q[0] > -1 && q[0] < 6 ? q[0] * lerp(1, thin, shut) : q[0], p = point(a, clamp(rim(a) + sign * d * RAD, -115 * RAD, 122 * RAD), q[1] * r * big), h = o.tone ? lit(o.tone(p), (p[2] / (q[1] * r * big) - .3) / .55) : skin, c = tone(q, lerp(weight, sign > 0 ? Math.max(weight, .92) : weight, shut) * thin, a, h) /* a shut eye has to be read from afar: its line is always dark */, w = o.head ? o.head(p) : p; R.setXYZ(n, w[0], w[1], w[2]); /* the grain of the skin is that of the head, so the join is not seen */ C.setXYZ(n++, c[0], c[1], c[2]); return p; }); C.needsUpdate = R.needsUpdate = true; }; };
+    return (rows, shut) => { let n = 0; m.put((u, v, i, j) => { const a = (u - .5) * 2 * SIDE * sign, q = rows[j], thin = 1 - shut * .8 * smooth((Math.abs(a) / S.wide - .45) / .5), d = q[0] > -1 && q[0] < 6 ? q[0] * lerp(1, thin * (1 + .8 * S.glee()), shut) : q[0], p = point(a, clamp(rim(a) + sign * d * RAD, -115 * RAD, 122 * RAD), q[1] * r * big), h = o.tone ? lit(o.tone(p), (p[2] / (q[1] * r * big) - .3) / .55) : skin, c = tone(q, lerp(weight, sign > 0 ? Math.max(weight, .92) : weight, shut) * thin, a, h) /* a shut eye has to be read from afar: its line is always dark */, w = o.head ? o.head(p) : p; R.setXYZ(n, w[0], w[1], w[2]); /* the grain of the skin is that of the head, so the join is not seen */ C.setXYZ(n++, c[0], c[1], c[2]); return p; }); C.needsUpdate = R.needsUpdate = true; }; };
   const fold = () => ({ at: lerp(15, 30, S.closed()), deep: (E.crease ?? .85) * (1 - smooth((S.closed() - .2) / .7)) });
   const up = lid(S.up, 1, line, fine(UPPER({ at: 15, deep: 0 })).length - 1), low = lid(S.low, -1, E.lineLow ?? (L ? .3 : .06), fine(LOWER()).length - 1);
   // lashes: every hair is made once and its root is carried with the rim
@@ -96,7 +96,7 @@ function build({ T3, sheet, tube, ball, group, mat, lin }, g, E, o) {
       for (const h of hairs) { const q = root(S, h.a, r * big, h.under); h.G.position.set(...q.at); h.G.quaternion.setFromRotationMatrix(Mx.makeBasis(X.set(...q.x), Y.set(...q.y), Z.set(...q.z))); h.G.quaternion.multiply(turnX.setFromAxisAngle(AXIS, (h.under ? lerp(24, 6, shut) : lerp(-4, 58, smooth((shut - .08) / .8))) * RAD)); }
       if (corner) { const a = -s * S.wide; corner.position.set(...point(a, (S.up(a) + S.low(a)) / 2, r * .985)); corner.rotation.y = a; corner.visible = k < .5; }
       shade(turn);
-      const key = [state.lid, state.under, state.brow].join(); if (ring && key !== was) { was = key; fillet(fine(UPPER(fold(), k)), fine(LOWER(k)), k); }
+      const key = [state.lid, state.under, state.brow, state.glee].join(); if (ring && key !== was) { was = key; fillet(fine(UPPER(fold(), k)), fine(LOWER(k)), k); }
     } };
 }
 return { shape, seat, root, point, build, UPPER, LOWER };

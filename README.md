@@ -253,7 +253,7 @@ node render.mjs ../examples/demo/demo.html ../examples/demo/demo.mp4
 | [54-klodik.md](54-klodik.md) | Klodik: a small square character with 14 ready looks and 22 things to put on. [Were you good this year?](examples/klodik-eve/spec.json) |
 | [55-dolls.md](55-dolls.md) | Dolls of latex, wool and plush on a puppet stage, and a cyberpunk street |
 | [56-people.md](56-people.md) | Eleven ready people with a theme: New Year, an office, a cafe, a party, a feast. [Five girls, five themes](examples/people/spec.json) |
-| [57-mimic.md](57-mimic.md) | Faces that feel something: sixteen feelings by name, and a real performance taken from a video |
+| [57-mimic.md](57-mimic.md) | Faces that feel something: 24 feelings by name, brows that bend, skin that folds and blushes, and a real performance taken from a video |
 | [58-natural.md](58-natural.md) | Natural and of one piece: 18 checks for a film with characters before you call it ready |
 | [59-dance.md](59-dance.md) | A dance in one line: twelve moves, or your own poses on the beat; the engine keeps the weight, the feet and the flow |
 | [60-acting.md](60-acting.md) | Acting: feelings that begin, peak and leak, looks that lead, hands that meet, and a check that names a dead scene. [Coffee first](examples/coffee/spec.json) |

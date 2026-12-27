@@ -147,7 +147,7 @@ function noseFields(N, rest) {
   return { wide, sniff, droop };
 }
 /** How much of each the state of a doll asks for */
-const feeling = s => [clamp(.75 * clamp(s.grin || 0) + .5 * clamp(s.smile || 0) + .5 * clamp(s.brow || 0)), clamp(s.sniff || 0), smooth(((s.mouth || 0) - .35) / .55)].map(v => Math.round(v * 100) / 100);
+const feeling = s => [clamp(.75 * clamp(s.grin || 0) + .5 * clamp(s.smile || 0) + .5 * clamp(s.brow || 0) + clamp(s.sneer || 0)), clamp(s.sniff || 0), smooth(((s.mouth || 0) - .35) / .55)].map(v => Math.round(v * 100) / 100);
 function nose(K, o = {}) {
   const { sheet, lin, D } = K, S = K.S, N = shapeFor(K, o), { m, base } = flesh(K), red = lin(o.redden || '#bf5f4a'), dark = lin('#2c0d09'), blush = o.red ?? .22;
   const mesh = sheet(K.under || K.head, m, N.nu, N.nv, (u, v) => N.point(u, v), { paint: (u, v, p) => { const [a, e] = N.F.angles(p[0], p[1]); let c = base(a, e); const q = sub(p, N.T), k = Math.max(gauss(Math.hypot(...q) / (N.tip * 1.5)), ...N.W.map(w => .8 * gauss(Math.hypot(...sub(p, w)) / (N.tip * .8)))); c = mix(c, red, blush * k * smooth(N.F.off(...p) / .04)); const h = N.hole(...p); return mix(c, dark, .94 * smooth((.02 - h) / .018)); } });

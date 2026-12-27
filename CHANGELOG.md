@@ -14,7 +14,7 @@ Sketches are put together from ready pieces now: who, where, what they do, how i
 - Remake a short you like: [one command](52-remake.md) takes it apart, another holds your version against it, a third turns the film into another style with another cast.
 - Meet [Klodik](54-klodik.md): 14 ready looks, from Father Frost to a cyborg, and 22 things to put on.
 - Cast [people](56-people.md): eleven ready models with a theme, from a New Year girl to a guest in a golden helmet.
-- Give a face a [feeling by name](57-mimic.md), or take the whole performance from a video.
+- Give a face a [feeling by name](57-mimic.md): 24 of them, or take the whole performance from a video. On a doll the brows bend, the forehead folds, the cheeks get red, and sad no longer looks cross.
 - Let them [act](60-acting.md): a feeling begins, peaks and settles, the eyes lead the head and the hand, a cup goes from hand to hand. Three lines of the script, and the kit says when a scene is dead. See [Coffee first](examples/coffee/spec.json).
 - See dolls talk and smile with a [real mouth](61-mouth.md): the upper teeth stay on the skull, the jaw takes the chin and the beard down, and behind the lips there is a tongue and the dark.
 - Come close to a doll: it has a sculpted [nose and ears](62-features.md), lids that grow out of the face, lashes that sweep down with them, and full lips that make a round "o".
