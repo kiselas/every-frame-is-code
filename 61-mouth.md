@@ -20,7 +20,9 @@ Each lip is a surface swept along the edge of the opening with a profile of its 
 - A design with a colour (`lips`) has **full lips**: two peaks and a dip on the upper one, a fuller lower one with a soft double curve, fine folds, a wetter highlight below. The colour fades into the skin; with `rouge: true` its edge is clean, like lipstick.
 - A design without a colour has a **comic mouth line**: a soft rim of the same skin, a little rosier towards the inside.
 
-The lips move with the mouth. A smile stretches and thins them and makes small dimples beside the corners, `round` gathers them and pushes them forward, `press` rolls them in to a thin line, `grin` and an open jaw draw them thinner. Closed, they touch in one slightly wavy line.
+The lips move with the mouth. A smile stretches and thins them and makes small dimples beside the corners, `round` gathers them into a ring, pushes them forward and leaves the teeth in the dark, `press` rolls them in to a thin line, `grin` and an open jaw draw them thinner. Closed, they touch in one slightly wavy line.
+
+In talk (`mouth` under 0.5 without `grin`) the lower teeth wait behind the lower lip and come up as the mouth opens. In a smile the upper lip never goes up into the gums; a rage (`smile` below zero) shows them.
 
 ## What to show
 
@@ -30,7 +32,7 @@ The lips move with the mouth. A smile stretches and thins them and makes small d
 | a happy smile | `smile` 1, `grin` 0.6 to 1 | the upper row, the lower one only a little |
 | talk | `mouth` 0 to 0.5 | the edge of the upper row; between words the lips meet |
 | a shout, a laugh | `mouth` 0.8 to 1 | both edges, the dark, the tongue; the chin goes down |
-| "oh", a kiss | `round` 0.7 to 1 | a small opening |
+| "oh", a kiss | `round` 0.7 to 1 | a round opening, dark inside |
 | rage | `grin` 0.9, `smile` -0.6, `mouth` 0.3 | both rows and the gums |
 
 `grin` opens the lips, `mouth` opens the jaw. A joy with `mouth` and no `grin` looks like a yawn, so the `mood` of [60-acting.md](60-acting.md) turns an open smile into `grin` by itself. A rage with `grin` and no `mouth` is somebody who speaks through their teeth.
