@@ -503,6 +503,11 @@ export function lintSpec(spec, { voice = null, blocks = null, voiceText = null, 
       blockFiles(); const told = new Set(), list = shots.map((s, i) => ({ id: name(s, i), dur: T ? T.shots[i].dur : undefined, start: T ? T.shots[i].start : 0, pictures: isObj(s) ? blocksOf(s).filter(b => b.block === 'play').map(b => { try { return T ? T.resolveDeep(i, b) : b; } catch { return b; } }) : [] }));
       for (const r of require('../runtime/blocks-play.js').review(list, isObj(spec.format) ? spec.format : {})) { const k = r.shot + r.message; if (told.has(k)) continue; told.add(k); (r.level === 'error' ? err : warn)(r.rule, r.shot, r.message, r.fix); }
     }
+    // drawn people (65-drawn.md): names, and bodies that cannot do it
+    if (shots.some(s => isObj(s) && blocksOf(s).some(b => b.block === 'drawn'))) {
+      blockFiles(); const told = new Set(), list = shots.map((s, i) => ({ id: name(s, i), dur: T ? T.shots[i].dur : undefined, pictures: isObj(s) ? blocksOf(s).filter(b => b.block === 'drawn').map(b => { try { return T ? T.resolveDeep(i, b) : b; } catch { return b; } }) : [] }));
+      for (const r of require('../runtime/blocks-drawn.js').review(list)) { const k = r.shot + r.message; if (told.has(k)) continue; told.add(k); (r.level === 'error' ? err : warn)(r.rule, r.shot, r.message, r.fix); }
+    }
     // the card table (63-hands.md): the tricks and the length of the shot have to agree
     if (shots.some(s => isObj(s) && blocksOf(s).some(b => b.block === 'cardtable'))) {
       blockFiles(); const list = shots.flatMap((s, i) => isObj(s) ? blocksOf(s).filter(b => b.block === 'cardtable').map(b => ({ id: name(s, i), dur: T ? T.shots[i].dur : undefined, start: T ? T.shots[i].start : 0, picture: b })) : []);

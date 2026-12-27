@@ -80,6 +80,9 @@
     'boardroom': { title: 'Boardroom', use: 'business, reports, interfaces', pack: 'report', look: { name: 'film', amount: .5 }, light: 'day', finish: 'blocks', backdrop: { name: 'aurora', amount: .6 } },
     'plasticine': { title: 'Plasticine', use: 'the whole frame is modelled, with its letters', pack: 'riso', look: 'clay', light: 'day', finish: 'clay' },
     'cartoon': { title: 'Drawn cartoon', use: 'dialogue jokes, dubbed scenes, tired people', pack: 'archive', light: 'day', finish: 'clay' },
+    'cut-paper': { title: 'Cut paper', use: 'children, kind stories, explainers with people', pack: 'riso', look: { name: 'film', amount: .4 }, light: 'day', finish: 'paper', way: 'paper' },
+    'sketchbook': { title: 'Sketchbook', use: 'diaries, quiet jokes, how it was', pack: 'atlas', light: 'day', finish: 'paper', way: 'pencil' },
+    'shadow-theatre': { title: 'Shadow theatre', use: 'legends, fairy tales, a story at night', pack: 'observatory', look: { name: 'film', amount: .5 }, light: 'evening', finish: 'paper', way: 'shadow' },
     'dollhouse': { title: 'Doll film', use: 'remakes with latex and plush dolls, clay and knitwear', pack: 'riso', look: { name: 'film', amount: .6 }, light: 'evening', finish: 'clay' },
     'cyberpunk': { title: 'Cyberpunk', use: 'neon streets, chrome, rain, tough characters', pack: 'terminal', look: { name: 'neon', amount: .7 }, light: 'neon', finish: 'vinyl', weather: 'rain' },
     'pool-party': { title: 'Pool party', use: 'summer, music, light sketches', pack: 'swiss', look: 'film', light: 'evening', finish: 'vinyl', backdrop: 'water' },
@@ -92,7 +95,7 @@
     if (!keep && v.backdrop !== undefined) for (const s of out.shots || []) if (s.backdrop) delete s.backdrop;
     (function walk(p) {
       if (Array.isArray(p)) return p.forEach(walk); if (!p || typeof p !== 'object') return;
-      if (LIT.includes(p.block)) put(p, 'light', v.light); if (['sketch', 'scene', 'play'].includes(p.block)) { put(p, 'finish', v.finish); put(p, 'weather', v.weather); }
+      if (LIT.includes(p.block)) put(p, 'light', v.light); if (['sketch', 'scene', 'play'].includes(p.block)) { put(p, 'finish', v.finish); put(p, 'weather', v.weather); } if (p.block === 'drawn') put(p, 'way', v.way);
       for (const x of Object.values(p)) if (x && typeof x === 'object') walk(x);
     })((out.shots || []).map(s => s && s.picture));
     return out;

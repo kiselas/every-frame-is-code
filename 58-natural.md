@@ -22,7 +22,7 @@ Styles can be mixed when the story has a reason for it (a dream, a memory, a vis
 7. **Nothing passes through anything.** Look at the hand near the face, the glass near the mouth, the knees near the table.
 8. **A held thing is held.** It belongs to a hand, and there are fingers on two sides of it. Two hands on a camera are at its two sides.
 9. **The cup finds the lips,** tilts, and the head goes back. Use `lips`, not keys for the hand.
-10. **The weight is over the support.** Somebody who gets up first moves the weight over a hand or the feet. Nobody rises by bending the back.
+10. **The weight is over the support.** Somebody who gets up first moves the weight over a hand or the feet. Nobody rises by bending the back. Steps, turns, sitting down and gestures by name do this by themselves: [64-body.md](64-body.md).
 11. **Speed grows and falls.** A reach starts slowly, is fastest in the middle and settles. Getting up from a chair takes one or two seconds, a sip about as long.
 12. **Parts do not start together.** The eyes go before the head, the hips before the hands. Left and right are not a mirror.
 13. **A hold is alive.** Breath, a blink, a shift of weight. Half a second of a frozen body looks like a fault.

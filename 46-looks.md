@@ -34,6 +34,9 @@ The second command draws your film in nine mixtures and puts them on one sheet, 
 | `plasticine` | the whole frame is modelled | riso, clay look, day, clay |
 | `pool-party` | summer, music | swiss, film, evening, vinyl, water |
 | `cartoon` | dialogues of drawn characters, memes | archive |
+| `cut-paper` | children, kind stories, explainers with people | risograph, a little film, day; draws with card |
+| `sketchbook` | diaries, quiet jokes, how it was | atlas; draws with pencil and water-colour |
+| `shadow-theatre` | legends, fairy tales, a story at night | observatory, a little film; draws with shadows |
 | `dollhouse` | remakes with latex and plush dolls, clay and knitwear | risograph, film, evening light, clay |
 | `cyberpunk` | neon streets, chrome, rain, tough characters | terminal, neon, neon light, vinyl, rain |
 

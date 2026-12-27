@@ -248,7 +248,7 @@ node render.mjs ../examples/demo/demo.html ../examples/demo/demo.mp4
 | [43-sketch.md](43-sketch.md) | A sketch short from a spec: two block characters, one joke in five shots, speech bubbles, reactions, a still beat before the punchline. [The smart lock](examples/sketch/spec.json) is the example |
 | [44-light.md](44-light.md) | Light, shaders and materials: a mood in one word for a sketch, a teardown, a block world or a Three.js scene of your own. Lamps that light a town at night, metal and glass that mirror a studio. Contact shade, edges, glow, shadows on the page, and a light that closes in on the punchline, never stronger than the text can bear |
 | [45-places.md](45-places.md) | Places and materials for a sketch: a mall, a busy street, a metro train, a forest, a boat on a lake, a beach, a kitchen, a gym, a classroom, a supermarket, a yard, a clinic, a petrol station, each with a life of its own and one thing that joins the joke. Built of blocks, clay, vinyl, felt, paper or wood |
-| [46-looks.md](46-looks.md) | The finish of a whole film in one word (film, vhs, print, clay, neon), backgrounds that live on the beat, twelve ready mixtures, and a sheet that shows your film in them to choose by eye |
+| [46-looks.md](46-looks.md) | The finish of a whole film in one word (film, vhs, print, clay, neon), backgrounds that live on the beat, 18 ready mixtures, and a sheet that shows your film in them to choose by eye |
 | [47-cast.md](47-cast.md) | Ten ready characters for sketches: the cashier, the yard keeper, the guard, the plumber, the granny from the bench and others, each with a look, a thing in the hand, a line and a manner |
 | [48-scene.md](48-scene.md) | Scenes put together from pieces: whole characters who walk, sit, slip and fall, nineteen stagings from a bench to a rowing boat, twelve camera shots, replays in slow motion. [A wet floor in a supermarket](examples/wet-floor/spec.json) |
 | [49-pets.md](49-pets.md) | Ten cats and dogs for scenes: they jump on the table, wash a paw, chase a tail, talk with a meow. [A cat, a vase and a courier](examples/cat-vase/spec.json) |
@@ -266,6 +266,8 @@ node render.mjs ../examples/demo/demo.html ../examples/demo/demo.mp4
 | [61-mouth.md](61-mouth.md) | The mouth of a character: teeth that stay on the skull, a jaw that moves, lips that open over them |
 | [62-features.md](62-features.md) | The rest of a face in a close-up: a nose, ears, eyelids and lashes that grow out of it |
 | [63-hands.md](63-hands.md) | Hands with bones that hold things, and a card table: seven tricks as a list of names. [Nobody goes in there](examples/cards/spec.json) |
+| [64-body.md](64-body.md) | The body in words: 12 ways to stand, 13 ways to walk, 36 gestures, for any character and any style. [One body for all](examples/one-body/spec.json) |
+| [65-drawn.md](65-drawn.md) | Drawn people on a real skeleton: cut paper, a sketchbook, a shadow theatre |
 | [bench/](bench/) | The benchmark: the same film tasks given to an agent with the kit and without it, rendered, measured and put side by side for a blind vote. Shows what the kit adds on a new model and which chapters it no longer needs |
 | [sources.md](sources.md) | Sources and further reading |
 

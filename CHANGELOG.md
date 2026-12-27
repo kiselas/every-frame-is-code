@@ -20,6 +20,7 @@ Sketches are put together from ready pieces now: who, where, what they do, how i
 - See dolls talk and smile with a [real mouth](61-mouth.md): the upper teeth stay on the skull, the jaw takes the chin and the beard down, and behind the lips there is a tongue and the dark.
 - Come close to a doll: it has a sculpted [nose and ears](62-features.md), lids that grow out of the face, lashes that sweep down with them, and full lips that make a round "o".
 - Put somebody at a [card table](63-hands.md): real hands with bones, a deck of 52 sheets that bend, and seven tricks as a list of names. The arms have limits and everything is solid, so a broken wrist or a finger in a card is never drawn. `render/hold.mjs` finds how a hand holds a thing of yours. The looks, the camera and the sounds come with them. See [Nobody goes in there](examples/cards/spec.json).
+- Write what the [body](64-body.md) does in words: 12 ways to stand, 13 ways to walk, 36 gestures. The weight, the steps, the counter-swing and the rest follow, on dolls, people, block figures and drawn characters alike. The linter plays every script and says when a foot slides, a hand is thrown or a gesture is cut off. See [One body for all](examples/one-body/spec.json).
 - Make them [dance](59-dance.md): twelve moves or your own poses on the beat, with weight, planted feet and hands that flow.
 - Hold a film against [18 checks](58-natural.md) for natural movement and one style.
 - Start from pieces: `node render/new.mjs my-film --genre sketch --look scene --cast granny,courier --set yard`. `--pieces` lists them all.
@@ -27,8 +28,10 @@ Sketches are put together from ready pieces now: who, where, what they do, how i
 ### Looks
 
 - Three new styles: a [drawn cartoon](53-cartoon.md), [dolls](55-dolls.md) of latex, wool and plush, and cyberpunk.
+- Three styles for [drawn people](65-drawn.md): cut paper on brass brads, a sketchbook with a living pencil line, and a shadow theatre.
+- Floors and table tops of the doll stages lost a dark spot in the middle.
 - Let it snow: outdoors a scene gets drifts, a white ground and caps on the roofs.
-- Pick one of 15 [ready mixtures](46-looks.md) of style, light and material, or see your film in several of them in one image.
+- Pick one of 18 [ready mixtures](46-looks.md) of style, light and material, or see your film in several of them in one image.
 - Set the [light](44-light.md) with a word in sketches, teardowns and block worlds, and make things of clay, paper, felt, wood or vinyl.
 - Ten [style packs](39-style-packs.md) and a pack made of your brand's colours.
 
