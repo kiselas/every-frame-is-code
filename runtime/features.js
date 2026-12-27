@@ -1,35 +1,38 @@
 // The nose and the ears of a doll (62-features.md): sculpted, each one surface that grows out of the head, not balls and pipes stuck to it.
 // In a design: nose: { long, width, tip, ... }, ears: { size, out, ... }. They are built once. The maths loads in plain Node; nose() and ears() need the kit of dolls.js.
 (function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory(); else root.Features = factory();
-})(typeof self !== 'undefined' ? self : this, function () {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./mouth.js')); else root.Features = factory(root.Mouth);
+})(typeof self !== 'undefined' ? self : this, function (Mouth) {
 'use strict';
-const RAD = Math.PI / 180, TAU = Math.PI * 2, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, smooth = x => { x = clamp(x); return x * x * (3 - 2 * x); }, gauss = x => Math.exp(-x * x);
+const TURNS = 14, RAD = Math.PI / 180, TAU = Math.PI * 2, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, smooth = x => { x = clamp(x); return x * x * (3 - 2 * x); }, gauss = x => Math.exp(-x * x);
 const add = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k], sub = (a, b) => add(a, b, -1), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], unit = a => { const l = Math.hypot(...a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }, mix = (a, b, k) => [lerp(a[0], b[0], k), lerp(a[1], b[1], k), lerp(a[2], b[2], k)], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const dirOf = (a, e) => [Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e)];
 /** A point of the face: side and up in degrees, out along the look of the head */
 const onto = S => (a, e, out = 0) => add(S(a * RAD, e * RAD), dirOf(a * RAD, e * RAD), out);
 
 // ---------------------------------------------------------------- the front of the head as a height over x, y: for a distance to it, and for the angles (the colour) under a point
-const X0 = -1.1, Y0 = -.9, CELL = .01, NX = 221, NY = 181;
+const X0 = -.9, Y0 = -.75, CELL = .012, NX = 151, NY = 126;
 function front(S) {
-  const Z = new Float32Array(NX * NY).fill(-9), A = new Float32Array(NX * NY), E = new Float32Array(NX * NY), na = 100, ne = 84, P = [];
-  for (let j = 0; j <= ne; j++) for (let i = 0; i <= na; i++) { const a = -82 + 164 * i / na, e = -66 + 132 * j / ne; P.push([...S(a * RAD, e * RAD), a, e]); }
-  const tri = (p, q, r) => { const d = (q[1] - r[1]) * (p[0] - r[0]) + (r[0] - q[0]) * (p[1] - r[1]); if (Math.abs(d) < 1e-12) return; const lo = (k, o) => Math.max(0, Math.ceil((Math.min(p[k], q[k], r[k]) - o) / CELL)), hi = (k, o, n) => Math.min(n - 1, Math.floor((Math.max(p[k], q[k], r[k]) - o) / CELL));
-    for (let y = lo(1, Y0); y <= hi(1, Y0, NY); y++) for (let x = lo(0, X0); x <= hi(0, X0, NX); x++) { const px = X0 + x * CELL, py = Y0 + y * CELL, u = ((q[1] - r[1]) * (px - r[0]) + (r[0] - q[0]) * (py - r[1])) / d, v = ((r[1] - p[1]) * (px - r[0]) + (p[0] - r[0]) * (py - r[1])) / d, w = 1 - u - v; if (u < -1e-6 || v < -1e-6 || w < -1e-6) continue; const z = u * p[2] + v * q[2] + w * r[2], k = y * NX + x; if (z > Z[k]) { Z[k] = z; A[k] = u * p[3] + v * q[3] + w * r[3]; E[k] = u * p[4] + v * q[4] + w * r[4]; } } };
-  for (let j = 0; j < ne; j++) for (let i = 0; i < na; i++) { const a = j * (na + 1) + i, b = a + na + 1; tri(P[a], P[a + 1], P[b]); tri(P[b], P[a + 1], P[b + 1]); }
-  const read = (G, x, y) => { const fx = clamp((x - X0) / CELL, 0, NX - 1.001), fy = clamp((y - Y0) / CELL, 0, NY - 1.001), i = Math.floor(fx), j = Math.floor(fy), k = j * NX + i, u = fx - i, v = fy - j; return lerp(lerp(G[k], G[k + 1], u), lerp(G[k + NX], G[k + NX + 1], u), v); };
+  const Z = new Float32Array(NX * NY).fill(-9), A = new Float32Array(NX * NY), E = new Float32Array(NX * NY), na = 72, ne = 60, P = new Float64Array((na + 1) * (ne + 1) * 5);
+  for (let j = 0, k = 0; j <= ne; j++) for (let i = 0; i <= na; i++, k += 5) { const a = -75 + 150 * i / na, e = -64 + 128 * j / ne, p = S(a * RAD, e * RAD); P[k] = p[0]; P[k + 1] = p[1]; P[k + 2] = p[2]; P[k + 3] = a; P[k + 4] = e; }
+  const tri = (p, q, r) => { const d = (P[q + 1] - P[r + 1]) * (P[p] - P[r]) + (P[r] - P[q]) * (P[p + 1] - P[r + 1]); if (Math.abs(d) < 1e-12) return; const x0 = Math.max(0, Math.ceil((Math.min(P[p], P[q], P[r]) - X0) / CELL)), x1 = Math.min(NX - 1, Math.floor((Math.max(P[p], P[q], P[r]) - X0) / CELL)), y0 = Math.max(0, Math.ceil((Math.min(P[p + 1], P[q + 1], P[r + 1]) - Y0) / CELL)), y1 = Math.min(NY - 1, Math.floor((Math.max(P[p + 1], P[q + 1], P[r + 1]) - Y0) / CELL));
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const px = X0 + x * CELL - P[r], py = Y0 + y * CELL - P[r + 1], u = ((P[q + 1] - P[r + 1]) * px + (P[r] - P[q]) * py) / d, v = ((P[r + 1] - P[p + 1]) * px + (P[p] - P[r]) * py) / d, w = 1 - u - v; if (u < -1e-6 || v < -1e-6 || w < -1e-6) continue; const z = u * P[p + 2] + v * P[q + 2] + w * P[r + 2], k = y * NX + x; if (z > Z[k]) { Z[k] = z; A[k] = u * P[p + 3] + v * P[q + 3] + w * P[r + 3]; E[k] = u * P[p + 4] + v * P[q + 4] + w * P[r + 4]; } } };
+  for (let j = 0; j < ne; j++) for (let i = 0; i < na; i++) { const a = (j * (na + 1) + i) * 5, b = a + (na + 1) * 5; tri(a, a + 5, b); tri(b, a + 5, b + 5); }
+  const read = (G, x, y) => { let fx = (x - X0) / CELL, fy = (y - Y0) / CELL; fx = fx < 0 ? 0 : fx > NX - 1.001 ? NX - 1.001 : fx; fy = fy < 0 ? 0 : fy > NY - 1.001 ? NY - 1.001 : fy; const i = fx | 0, j = fy | 0, k = j * NX + i, u = fx - i, v = fy - j, a = G[k] + (G[k + 1] - G[k]) * u, b = G[k + NX] + (G[k + NX + 1] - G[k + NX]) * u; return a + (b - a) * v; };
   const z = (x, y) => read(Z, x, y), normal = (x, y) => unit([z(x - .012, y) - z(x + .012, y), z(x, y - .012) - z(x, y + .012), .024]);
-  return { z, normal, angles: (x, y) => [read(A, x, y), read(E, x, y)], /** how far a point is in front of the face, about */ off: p => (p[2] - z(p[0], p[1])) * normal(p[0], p[1])[2] };
+  const Nz = new Float32Array(NX * NY); for (let j = 0, k = 0; j < NY; j++) for (let i = 0; i < NX; i++, k++) Nz[k] = normal(X0 + i * CELL, Y0 + j * CELL)[2];
+  return { z, normal, angles: (x, y) => [read(A, x, y), read(E, x, y)], /** how far a point is in front of the face, about */ off: (x, y, pz) => (pz - read(Z, x, y)) * read(Nz, x, y) };
 }
 
 // ---------------------------------------------------------------- distances (below 0: inside)
 const smin = (a, b, k) => { const h = Math.max(0, k - Math.abs(a - b)) / k; return Math.min(a, b) - h * h * k * .25; };
 /** The same, but it leaves the other surface without a corner: the edge of a nose on the face is not seen */
 const melt = (a, b, k) => { const h = Math.max(0, k - Math.abs(a - b)) / k; return Math.min(a, b) - h * h * h * k / 6; };
-const cone = (p, a, b, ra, rb, flat = 1) => { const d = sub(b, a), q = sub(p, a); q[0] /= flat; const t = clamp(dot(q, d) / dot(d, d)); return (Math.hypot(q[0] - d[0] * t, q[1] - d[1] * t, q[2] - d[2] * t) - lerp(ra, rb, t)) * Math.min(1, flat); };
-const oval = (x, y, z, r) => { const k0 = Math.hypot(x / r[0], y / r[1], z / r[2]), k1 = Math.hypot(x / r[0] ** 2, y / r[1] ** 2, z / r[2] ** 2); return k1 ? k0 * (k0 - 1) / k1 : -Math.min(...r); };
-const toLine = (p, a, b) => { const d = sub(b, a), q = sub(p, a), t = clamp(dot(q, d) / dot(d, d)); return Math.hypot(q[0] - d[0] * t, q[1] - d[1] * t, q[2] - d[2] * t); };
+/** Distance to a round cone from a to b: -> (x, y, z); flat: narrower to the sides */
+const coneOf = (a, b, ra, rb, flat = 1) => { const [ax, ay, az] = a, dx = b[0] - ax, dy = b[1] - ay, dz = b[2] - az, dd = dx * dx + dy * dy + dz * dz, thin = Math.min(1, flat); return (x, y, z) => { const qx = (x - ax) / flat, qy = y - ay, qz = z - az; let t = (qx * dx + qy * dy + qz * dz) / dd; t = t < 0 ? 0 : t > 1 ? 1 : t; const ex = qx - dx * t, ey = qy - dy * t, ez = qz - dz * t; return (Math.sqrt(ex * ex + ey * ey + ez * ez) - ra - (rb - ra) * t) * thin; }; };
+const ovalOf = (c, r) => { const [cx, cy, cz] = c, [rx, ry, rz] = r, ix = 1 / rx, iy = 1 / ry, iz = 1 / rz, least = -Math.min(rx, ry, rz); return (x, y, z) => { const a = (x - cx) * ix, b = (y - cy) * iy, d = (z - cz) * iz, k0 = Math.sqrt(a * a + b * b + d * d), k1 = Math.sqrt(a * ix * a * ix + b * iy * b * iy + d * iz * d * iz); return k1 ? k0 * (k0 - 1) / k1 : least; }; };
+/** Distance to a line of two pieces */
+const lineOf = ([a, b, c]) => { const f = coneOf(a, b, 0, 0), g = coneOf(b, c, 0, 0); return (x, y, z) => Math.min(f(x, y, z), g(x, y, z)); };
 
 /** A nose on a head S(side, up) in radians. o, all optional: up, down: the height of the root of the bridge and of the tip, degrees; long: how far the tip stands from the face; width: of the bridge; tip: its size; lift: the tip goes up;
  *  hump; wings: 0..1.5; nostrils: 0..1.5; crooked: -1..1; mouth: the height of the mouth, the nose stays above it. -> point(u, v): u goes round, v from the tip (0) to the edge (1) */
@@ -40,42 +43,47 @@ function noseShape(S, o = {}) {
   const rw = [tip * .42 * wings, tip * .44 * wings, tip * .6 * wings], W = [-1, 1].map(s => add(T, [s * tip * .72, -tip * .2, -tip * .68])), comic = smooth((long - .28) / .14);
   const crease = W.map((c, i) => { const s = i ? 1 : -1; return [add(c, [s * rw[0] * .05, rw[1] * 1.05, rw[2] * .25]), add(c, [s * rw[0] * .85, rw[1] * .6, -rw[2] * .2]), add(c, [s * rw[0] * 1.08, -rw[1] * .25, -rw[2] * .35])]; });
   const holes = [-1, 1].map(s => ({ c: add(T, [s * r * .52, -r * .8, -r * .1]), s })), hr = [r * .27 * nostrils, r * .42 * nostrils, r * .46 * nostrils], turn = 28 * RAD;
-  const hole = p => { let k = 9; if (!nostrils) return k; for (const { c, s } of holes) { const q = sub(p, c), cs = Math.cos(s * turn), sn = Math.sin(s * turn); k = Math.min(k, oval(q[0] * cs - q[2] * sn, q[1], q[0] * sn + q[2] * cs, hr)); } return k; };
+  const slots = nostrils ? holes.map(({ c, s }) => ({ x: c[0], y: c[1], z: c[2], cs: Math.cos(s * turn), sn: Math.sin(s * turn), of: ovalOf([0, 0, 0], hr) })) : [];
+  const hole = (x, y, z) => { let k = 9; for (const h of slots) { const qx = x - h.x, qz = z - h.z; k = Math.min(k, h.of(qx * h.cs - qz * h.sn, y - h.y, qx * h.sn + qz * h.cs)); } return k; };
   const long_ = long > .35, C0 = on(0, long_ ? lerp(down, up, .3) : down, -.05), knee = add(mix(C0, T, .42), [0, hump, 0]);
-  const field = p => {
-    let n = long_ ? smin(smin(cone(p, C0, knee, width * .6, width * .38), cone(p, knee, T, width * .38, tip * .5), .03), cone(p, top, knee, width * .26, width * .3), .04) : smin(cone(p, top, mid, width * .27, width * .34 + hump * .25, .92), cone(p, mid, T, width * .34 + hump * .25, tip * .55, .95), .03); n = smin(n, oval(p[0] - T[0], p[1] - T[1], p[2] - T[2], [r * 1.03, r * .93, r]), long_ ? .03 : .05);
-    if (wings) for (let i = 0; i < 2; i++) n = smin(n, oval(p[0] - W[i][0], p[1] - W[i][1], p[2] - W[i][2], rw), .016);
-    if (!long_) n = smin(smin(n, cone(p, on(0, lerp(down, up, .5), -.03), mid, width * .26, width * .28), .03), cone(p, on(0, down, -.03), T, Math.max(tip * .5, width * .34), r * .8), .025);
-    let f = melt(F.off(p), n, .085); if (wings) for (const c of crease) f += .011 * Math.min(1, wings) * gauss(Math.min(toLine(p, c[0], c[1]), toLine(p, c[1], c[2])) / .017);
-    return -smin(-f, hole(p), .016);
-  };
+  const stem = long_ ? [coneOf(C0, knee, width * .6, width * .38), coneOf(knee, T, width * .38, tip * .5), coneOf(top, knee, width * .26, width * .3)] : [coneOf(top, mid, width * .27, width * .34 + hump * .25, .92), coneOf(mid, T, width * .34 + hump * .25, tip * .55, .95)];
+  const ball_ = ovalOf(T, [r * 1.03, r * .93, r]), lobes = wings ? W.map(w => ovalOf(w, rw)) : [], fill = long_ ? null : [coneOf(on(0, lerp(down, up, .5), -.03), mid, width * .26, width * .28), coneOf(on(0, down, -.03), T, Math.max(tip * .5, width * .34), r * .8)], lines = wings ? crease.map(lineOf) : [], deep = .011 * Math.min(1, wings);
+  const f3 = (x, y, z) => {
+    let n = long_ ? smin(smin(stem[0](x, y, z), stem[1](x, y, z), .03), stem[2](x, y, z), .04) : smin(stem[0](x, y, z), stem[1](x, y, z), .03); n = smin(n, ball_(x, y, z), long_ ? .03 : .05);
+    for (const w of lobes) n = smin(n, w(x, y, z), .016);
+    if (fill) n = smin(smin(n, fill[0](x, y, z), .03), fill[1](x, y, z), .025);
+    let f = melt(F.off(x, y, z), n, .085); for (const c of lines) { const d = c(x, y, z) / .017; if (d < 3.5) f += deep * Math.exp(-d * d); }
+    return slots.length ? -smin(-f, hole(x, y, z), .016) : f;
+  }, field = p => f3(p[0], p[1], p[2]);
   // the edge of the nose on the face: an oval, narrow at the top, above the mouth
   const base = lerp(Math.max(tip * 1.3, width * 1.2), width * 1.25, comic), wide = Math.asin(Math.min(.9, base / R)) / RAD + 8, deg = x => Math.asin(Math.min(.9, x / R)) / RAD, midE = down + 1, hi = up + 7, lo = Math.max(mouth + 7.5, down - deg(lerp(r, width * .6, comic) + Math.max(0, -lift)) - 9);
   const edge = f => { const c = Math.cos(f), s = Math.sin(f); return [s * wide * (c > 0 ? 1 - .42 * c : 1), c >= 0 ? midE + (hi - midE) * c : midE + (midE - lo) * c]; };
   // rays go out from inside. A short nose is seen whole from one point under the skin; a long one is a tip, then a stem, then it opens onto the face
   const Z = long_ ? [0, 0, 1] : unit(sub(T, C0)), Xa = unit(cross([0, 1, 0], Z)), Ya = cross(Z, Xa), PART = .36, STEM = .36;
   /** From inside: the first place that is outside */
-  const meet = (q, d) => { let a = 0, b = .012; while (field(add(q, d, b)) < 0 && b < 1.2) { a = b; b += .012; } for (let i = 0; i < 9; i++) { const m = (a + b) / 2; if (field(add(q, d, m)) < 0) a = m; else b = m; } return add(q, d, (a + b) / 2); };
+  const meet = (q, d) => { const [x, y, z] = q, [i, j, k] = d; let a = 0, b = .012; while (b < 1.2 && f3(x + i * b, y + j * b, z + k * b) < 0) { a = b; b += .012; } for (let n = 0; n < 7; n++) { const m = (a + b) / 2; if (f3(x + i * m, y + j * m, z + k * m) < 0) a = m; else b = m; } const m = (a + b) / 2; return [x + i * m, y + j * m, z + k * m]; };
   /** Sideways from the stem, more and more forward near the face, so that a ray does not run off inside the head */
   const lean_ = (d, k) => unit(add(d, [0, 0, 1], .85 * k ** 3));
   /** From the direction d (k 0) towards e (k 1) */
   const turned = (d, e, k) => { const t = Math.acos(clamp(dot(d, e), -1, 1)); return t < 1e-4 ? d : unit(add(d.map(x => x * Math.sin(t * (1 - k))), e, Math.sin(t * k))); };
   const cast = (u, v) => {
-    const f = u * TAU, radial = add(Xa.map(x => x * Math.sin(f)), Ya, Math.cos(f)), [a, e] = edge(f), at = on(a, e), goal = unit(sub(at, C0)); let p, sunk = 0, s = 0;
+    const f = u * TAU, radial = add(Xa.map(x => x * Math.sin(f)), Ya, Math.cos(f)), [a, e] = edge(f), at = on(a, e), goal = unit(sub(at, C0)); let p, s = 0;
     if (!long_) { s = v; p = meet(C0, turned(Z, goal, v)); }
     else if (v <= PART) { const t = v / PART * Math.PI / 2; p = meet(T, unit(add(Z.map(x => x * Math.cos(t)), radial, Math.sin(t)))); }
     else if (v < PART + STEM) { const k = (v - PART) / STEM; p = meet(mix(T, C0, k), lean_(radial, k)); }
     else { s = (v - PART - STEM) / (1 - PART - STEM); p = meet(C0, turned(lean_(radial, 1), goal, s)); }
     return s >= 1 - 1e-9 ? at : p;
   };
-  // the net is pulled even over the surface: what a ray missed (under a wing, inside a nostril) is taken by the points around it
-  const nu = 104, nv = 76, W1 = nu + 1, G = []; for (let j = 0; j <= nv; j++) for (let i = 0; i < nu; i++) G.push(cast(i / nu, j / nv));
-  const onSkin = p => { const e = .0015, f = field(p); const g = [field([p[0] + e, p[1], p[2]]) - f, field([p[0], p[1] + e, p[2]]) - f, field([p[0], p[1], p[2] + e]) - f], n = dot(g, g); if (!n) return p; let k = f * e / n; const far = Math.abs(k) * Math.sqrt(n) / e; if (far > .012) k *= .012 / far; return add(p, g, -k); };
-  for (let turn_ = 0; turn_ < 14; turn_++) { const was = G.slice(); for (let j = long_ && turn_ > 2 ? Math.round(nv * .56) : 1; j < nv; j++) for (let i = 0; i < nu; i++) { const q = j * nu + i, l = was[j * nu + (i + nu - 1) % nu], r = was[j * nu + (i + 1) % nu], d = was[q - nu], t = was[q + nu]; G[q] = onSkin(mix(was[q], [0, 1, 2].map(c => (l[c] + r[c] + d[c] + t[c]) / 4), .7)); }
-    if (!long_ || turn_ < 3) { const pole = onSkin([0, 1, 2].map(c => G.slice(nu, 2 * nu).reduce((a, p) => a + p[c], 0) / nu)); for (let i = 0; i < nu; i++) G[i] = pole; } }
-  for (let j = 0; j <= nv; j++) { const s = j / nv; for (let i = 0; i < nu; i++) { const q = j * nu + i; let p = G[q]; if (j < nv && j) p = onSkin(p); /* where there is no nose the sheet goes just under the skin of the head, so the two never fight */ const h = F.off(p), k = .0011 * Math.max(smooth((s - .9) / .1), 1 - smooth(h / .008)); G[q] = k ? add(p, F.normal(p[0], p[1]), -k) : p; } }
-  const point = (u, v) => { const x = clamp(u) * nu, y = clamp(v) * nv, i = Math.floor(x), j = Math.min(nv - 1, Math.floor(y)), a = j * nu + i % nu, b = j * nu + (i + 1) % nu, fx = x - i, fy = y - j; return mix(mix(G[a], G[b], fx), mix(G[a + nu], G[b + nu], fx), fy); };
-  return { nu, nv, pole: Z, point, field, hole, F, T, W, tip: r, edge, on };
+  // the net is pulled even: what a ray missed (under a wing, inside a nostril) is taken by the points around it. Plain numbers in one array: there are many turns
+  const nu = 104, nv = 76, N3 = nu * 3; let G = new Float64Array((nv + 1) * N3), was = new Float64Array(G.length);
+  for (let j = 0; j <= nv; j++) for (let i = 0; i < nu; i++) G.set(cast(i / nu, j / nv), j * N3 + i * 3);
+  for (let turn_ = 0; turn_ < TURNS; turn_++) { was.set(G); for (let j = long_ && turn_ > 2 ? Math.round(nv * .56) : 1; j < nv; j++) for (let i = 0; i < nu; i++) { const q = j * N3 + i * 3, l = j * N3 + (i ? i - 1 : nu - 1) * 3, r = j * N3 + (i < nu - 1 ? i + 1 : 0) * 3; for (let c = 0; c < 3; c++) G[q + c] = was[q + c] * .3 + (was[l + c] + was[r + c] + was[q - N3 + c] + was[q + N3 + c]) * .175; }
+    if (!long_ || turn_ < 3) for (let c = 0; c < 3; c++) { let a = 0; for (let i = 0; i < nu; i++) a += G[N3 + i * 3 + c]; for (let i = 0; i < nu; i++) G[i * 3 + c] = a / nu; } }
+  // where there is no nose the sheet goes just under the skin of the head, so the two never fight
+  for (let j = 0; j <= nv; j++) for (let i = 0; i < nu; i++) { const q = j * N3 + i * 3, x = G[q], y = G[q + 1], z = G[q + 2], k = .0011 * Math.max(smooth((j / nv - .9) / .1), 1 - smooth(F.off(x, y, z) / .008)); if (k) { const n = F.normal(x, y); G[q] = x - n[0] * k; G[q + 1] = y - n[1] * k; G[q + 2] = z - n[2] * k; } }
+  const at3 = q => [G[q], G[q + 1], G[q + 2]];
+  const point = (u, v) => { const x = clamp(u) * nu, y = clamp(v) * nv, i = Math.floor(x), j = Math.min(nv - 1, Math.floor(y)), a = j * N3 + (i % nu) * 3, b = j * N3 + ((i + 1) % nu) * 3, fx = x - i, fy = y - j; return mix(mix(at3(a), at3(b), fx), mix(at3(a + N3), at3(b + N3), fx), fy); };
+  return { nu, nv, pole: Z, point, field, hole, holes, F, T, W, tip: r, edge, on };
 }
 
 // ---------------------------------------------------------------- an ear. In its own plane: x to the back of the head, y up, z away from the head
@@ -126,12 +134,54 @@ function flesh(K) {
   const { D, mat, lin, skin } = K, tone = D.head.tone; if (tone) return { m: mat(D.skinKind || 'latex', null), base: tone };
   let m = painted.get(skin); if (!m) { m = skin.clone(); m.vertexColors = true; m.color.set('#ffffff'); m.onBeforeCompile = skin.onBeforeCompile; m.customProgramCacheKey = () => 'flesh' + skin.customProgramCacheKey(); painted.set(skin, m); } const c = lin(D.skin); return { m, base: () => c };
 }
-function nose(K, o = {}) {
-  const { sheet, lin, S, D } = K, N = noseShape(S, { mouth: D.mouth ? D.mouth.at : -45, ...o }), { m, base } = flesh(K), red = lin(o.redden || '#bf5f4a'), dark = lin('#2c0d09'), blush = o.red ?? .22;
-  const mesh = sheet(K.under || K.head, m, N.nu, N.nv, (u, v) => N.point(u, v), { paint: (u, v, p) => { const [a, e] = N.F.angles(p[0], p[1]); let c = base(a, e); const q = sub(p, N.T), k = Math.max(gauss(Math.hypot(...q) / (N.tip * 1.5)), ...N.W.map(w => .8 * gauss(Math.hypot(...sub(p, w)) / (N.tip * .8)))); c = mix(c, red, blush * k * smooth(N.F.off(p) / .04)); const h = N.hole(p); return mix(c, dark, .94 * smooth((.02 - h) / .018)); } });
-  const normals = mesh.geometry.attributes.normal; for (let i = 0; i <= N.nu; i++) normals.setXYZ(i, ...N.pole);
-  mesh.name = 'nose'; mesh.userData = { S, shape: N }; return mesh;
+const shapes = new WeakMap();
+/** The shape of the nose of a design: two dolls of one kind build it once */
+function shapeFor(K, o) { const all = { mouth: K.D.mouth ? K.D.mouth.at : -45, ...o }, key = JSON.stringify(all), of = shapes.get(K.D.head) || new Map(); shapes.set(K.D.head, of); if (!of.has(key)) of.set(key, noseShape(K.S, all)); return of.get(key); }
+/** What moves on a nose, as offsets of its points: wide (a grin, a smile, anger), sniff (the nostrils flare), droop (the mouth is wide open). Nothing of it reaches the edge */
+function noseFields(N, rest) {
+  const n = rest.length, wide = new Float32Array(n), sniff = new Float32Array(n), droop = new Float32Array(n), t = N.tip / .76, near = (p, c, r) => { const x = (p[0] - c[0]) / r, y = (p[1] - c[1]) / r, z = (p[2] - c[2]) / r; return Math.exp(-(x * x + y * y + z * z)); };
+  for (let q = 0; q < n; q += 3) { const p = [rest[q], rest[q + 1], rest[q + 2]], edge = smooth(N.F.off(...p) / (.3 * t)); if (!edge) continue;
+    N.W.forEach((c, i) => { const s = i ? 1 : -1, w = near(p, c, t * .8) * edge; wide[q] += s * .2 * t * w; wide[q + 1] += .15 * t * w; sniff[q] += s * .25 * t * w; sniff[q + 1] += .08 * t * w; });
+    for (const h of N.holes) { const g = near(p, h.c, t * .34) * edge * .17 * t, x = p[0] - h.c[0], z = p[2] - h.c[2], l = Math.hypot(x, z, .02); sniff[q] += x / l * g; sniff[q + 2] += z / l * g; }
+    const d = near(p, N.T, t * 1.25) * edge; droop[q + 1] -= .17 * t * d; droop[q + 2] += .03 * t * d; }
+  return { wide, sniff, droop };
 }
+/** How much of each the state of a doll asks for */
+const feeling = s => [clamp(.75 * clamp(s.grin || 0) + .5 * clamp(s.smile || 0) + .5 * clamp(s.brow || 0)), clamp(s.sniff || 0), smooth(((s.mouth || 0) - .35) / .55)].map(v => Math.round(v * 100) / 100);
+function nose(K, o = {}) {
+  const { sheet, lin, D } = K, S = K.S, N = shapeFor(K, o), { m, base } = flesh(K), red = lin(o.redden || '#bf5f4a'), dark = lin('#2c0d09'), blush = o.red ?? .22;
+  const mesh = sheet(K.under || K.head, m, N.nu, N.nv, (u, v) => N.point(u, v), { paint: (u, v, p) => { const [a, e] = N.F.angles(p[0], p[1]); let c = base(a, e); const q = sub(p, N.T), k = Math.max(gauss(Math.hypot(...q) / (N.tip * 1.5)), ...N.W.map(w => .8 * gauss(Math.hypot(...sub(p, w)) / (N.tip * .8)))); c = mix(c, red, blush * k * smooth(N.F.off(...p) / .04)); const h = N.hole(...p); return mix(c, dark, .94 * smooth((.02 - h) / .018)); } });
+  const pole = () => { const normals = mesh.geometry.attributes.normal; for (let i = 0; i <= N.nu; i++) normals.setXYZ(i, ...N.pole); }; pole();
+  mesh.name = 'nose'; mesh.userData = { S, shape: N };
+  const rest = Float32Array.from(mesh.geometry.attributes.position.array), F = noseFields(N, rest), row = N.nu + 1; let last = '0,0,0';
+  mesh.userData.move = s => { const k = feeling(s); if (String(k) === last) return; last = String(k); const [a, b, c] = k, P = [0, 0, 0]; mesh.put((u, v, i, j) => { const q = (j * row + i) * 3; for (let n = 0; n < 3; n++) P[n] = rest[q + n] + a * F.wide[q + n] + b * F.sniff[q + n] + c * F.droop[q + n]; return P; }); pole(); };
+  return mesh;
+}
+
+// ---------------------------------------------------------------- the fold of a cheek: a soft ridge from behind the wing of the nose, that melts into the face
+/** F: { to: [[side, up], ...] in degrees, the way of the ridge from the nose; h: how high; w: how wide }; from: [side, up] behind the wing. -> at(u, v): [side, up, how far out, across -1 (the mouth) .. 1 (the cheek), how much of the ridge] for side 1 */
+function foldShape(S, F, from) {
+  const P = [from, ...F.to], R = Math.hypot(...S(0, from[1] * RAD)), h = F.h ?? .03, w = (F.w ?? .07) / R / RAD;
+  const line = v => { const s = clamp(v) * (P.length - 1), k = Math.min(P.length - 2, Math.floor(s)), t = s - k, q = i => P[clamp(i, 0, P.length - 1)]; return [0, 1].map(c => { const a = q(k - 1)[c], b = q(k)[c], d = q(k + 1)[c], e = q(k + 2)[c]; return .5 * (2 * b + (d - a) * t + (2 * a - 5 * b + 4 * d - e) * t * t + (3 * b - a - 3 * d + e) * t ** 3); }); };
+  return { at: (u, v) => {
+    const x = u * 2 - 1, c = line(v), a = line(v - .02), b = line(v + .02), da = b[0] - a[0], de = b[1] - a[1], l = Math.hypot(da, de) || 1, env = smooth(v / .22) * (1 - smooth((v - .4) / .6)), across = x * (x < 0 ? .5 : 1.4) * w * (.5 + .5 * Math.sin(Math.PI * (v * .86 + .07))), k = env * (1 - x * x) ** 2;
+    return [c[0] - de / l * across, c[1] + da / l * across, h * k - .0012 * (1 - smooth(k / .12)), x, env];
+  } };
+}
+function folds(K, D) {
+  const { sheet, lin, S } = K, { m, base } = flesh(K), shade = lin('#9a5640'), N = D.nose ? shapeFor(K, D.nose) : null, M = D.mouth ? Mouth.shape(D.mouth, S) : null;
+  return [-1, 1].map(side => {
+    const long = N && D.nose.long > .35, R = Math.hypot(...S(0, (D.nose?.down ?? -6) * RAD)), from = D.folds.from || (!N ? [14, -8] : [Math.asin((long ? D.nose.width * 1.1 : Math.abs(N.W[1][0]) + N.tip * .25) / R) / RAD, (D.nose.down ?? -6) + 1]), G = foldShape(S, D.folds, from);
+    const nu = 20, nv = 44, pts = []; for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) pts.push(G.at(side > 0 ? 1 - i / nu : i / nu, j / nv));
+    const lies = onto(S), mesh = sheet(K.under || K.head, m, nu, nv, (u, v, i, j) => { const [a, e, out] = pts[j * (nu + 1) + i]; return lies(side * a, e, out); }, { wrap: false, paint: (u, v) => { const [a, e, , x, env] = G.at(side > 0 ? 1 - u : u, v); return mix(base(side * a, e), shade, .2 * env * gauss((x + .45) / .3)); } });
+    mesh.name = 'fold'; let last = '';
+    /* it lies on the living skin of mouth.js, and goes aside when the mouth is wide */
+    mesh.userData = { S, side, move: s => { if (!M) return; const st = M.set(s), key = JSON.stringify(st); if (key === last) return; last = key; mesh.put((u, v, i, j) => { const [a, e, out] = pts[j * (nu + 1) + i], p = side * a, aside = side * Math.max(0, M.W() + 6 - Math.abs(p - st.x)) * gauss((e - D.mouth.at - M.bend() * .8) / 17); return M.on(p + aside, e, out); }); } };
+    mesh.userData.move({});
+    return mesh;
+  });
+}
+
 function ears(K, o = {}) {
   const { sheet, lin, S, mat, ball } = K, { m, base } = flesh(K), red = lin(o.redden || '#bd5a48'), deep = lin('#713023');
   return [-1, 1].map(side => {
@@ -145,7 +195,7 @@ function ears(K, o = {}) {
     return mesh;
   });
 }
-/** What the design asks for */
-function build(K, D) { if (D.nose) nose(K, D.nose); if (D.ears) ears(K, D.ears); }
-return { front, noseShape, earShape, nose, ears, build };
+/** What the design asks for. -> move(state): the nose and the folds react to the face; call it with the state the mouth is told */
+function build(K, D) { const live = []; if (D.nose) live.push(nose(K, D.nose)); if (D.ears) ears(K, D.ears); if (D.folds) live.push(...folds(K, D)); return s => { for (const m of live) m.userData.move(s); }; }
+return { front, noseShape, earShape, foldShape, nose, ears, folds, build };
 });

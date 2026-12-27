@@ -22,6 +22,14 @@ The dolls of [55-dolls.md](55-dolls.md) have a sculpted nose and sculpted ears (
 | `wings`, `nostrils` | 1 is ordinary |
 | `red` | how red the tip is, 0.22 by default |
 
+## It reacts
+
+The nose moves a little with the face, from the same state as the mouth. `grin`, `smile` and an angry `brow` widen and lift the wings, `sniff` (0..1) flares the nostrils (anger, smelling), a mouth wide open pulls the tip down.
+
+## The folds of the cheeks
+
+`folds: { to: [[31, -16], [44, -29], [47, -43]], h: .045, w: .085 }` is a soft ridge on each cheek. It starts behind the wing of the nose, goes through the points of `to` (side and up in degrees) and melts into the face. It lies on the living skin of the mouth and goes aside when the mouth is wide. `h` is how high, `w` how wide.
+
 ## The ears
 
 A rim that rolls over, a ridge inside it, a hollow that is darker by its depth and by its paint, the small flap before the hole, a lobe. The rim and the lobe are a little red. The root is under the skin of the head, so there is no gap from any side. The left ear is the mirror of the right one.
