@@ -498,6 +498,11 @@ export function lintSpec(spec, { voice = null, blocks = null, voiceText = null, 
       blockFiles(); const local = shots.map((s, i) => isObj(s) ? blocksOf(s).filter(b => b.block === 'scene').map(b => { try { return T ? T.resolveDeep(i, b) : b; } catch { return b; } }) : []), timed = T ? Timing.follow(local, T.shots.map(x => x.dur)) : local, told = new Set();
       for (const r of require('../runtime/blocks-stage.js').review(shots.map((s, i) => ({ id: name(s, i), pictures: timed[i] })), T && T.shots.map(x => x.dur))) { if (told.has(r.message)) continue; told.add(r.message); (r.level === 'error' ? err : warn)(r.rule, r.shot, r.message, r.fix); }
     }
+    // the card table (63-hands.md): the tricks and the length of the shot have to agree
+    if (shots.some(s => isObj(s) && blocksOf(s).some(b => b.block === 'cardtable'))) {
+      blockFiles(); const list = shots.flatMap((s, i) => isObj(s) ? blocksOf(s).filter(b => b.block === 'cardtable').map(b => ({ id: name(s, i), dur: T ? T.shots[i].dur : undefined, start: T ? T.shots[i].start : 0, picture: b })) : []);
+      for (const r of require('../runtime/blocks-cardtable.js').review(list)) (r.level === 'error' ? err : warn)(r.rule, r.shot, r.message, r.fix);
+    }
     // a light that does not exist (44-light.md); the sketch checks its own
     { const { MOODS } = require('../runtime/light.js'), moods = Object.keys(MOODS);
       shots.forEach((s, i) => { if (isObj(s)) for (const b of blocksOf(s)) if (['teardown', 'voxel'].includes(b.block)) for (const l of [b.light, ...arr(b.moves).filter(m => isObj(m) && m.do === 'light').map(m => m.to ?? 'none')]) if (l !== undefined && !moods.includes(l) && !hasTodo(String(l))) err('light', where(i), `${b.block}: unknown light ${JSON.stringify(l)}`, `one of: ${moods.join(', ')}`); }); }

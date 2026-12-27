@@ -121,9 +121,9 @@
   const SHARED = { sketch: ['cast', 'set', 'light', 'finish', 'weather', 'sign', 'prop'] };
   /** A copy of the spec whose pictures know the scene. A picture without a block, { "camera": "close" }, is a shot of the scene. */
   function staged(spec) { return worded(staged_(shared(spec))); }
-  /** "play" and "toon" at the top of a spec: what all its pictures of that block have in common */
+  /** "play", "toon" and "cardtable" at the top of a spec: what all its pictures of that block have in common */
   function shared(spec) {
-    if (!spec || !Array.isArray(spec.shots) || !['play', 'toon'].some(k => spec[k] && typeof spec[k] === 'object')) return spec; const one = p => p && typeof p === 'object' && ['play', 'toon'].includes(p.block) && spec[p.block] ? { ...spec[p.block], ...p } : p;
+    if (!spec || !Array.isArray(spec.shots) || !['play', 'toon', 'cardtable'].some(k => spec[k] && typeof spec[k] === 'object')) return spec; const one = p => p && typeof p === 'object' && ['play', 'toon', 'cardtable'].includes(p.block) && spec[p.block] ? { ...spec[p.block], ...p } : p;
     return { ...spec, shots: spec.shots.map(s => !s || typeof s !== 'object' || !s.picture ? s : { ...s, picture: Array.isArray(s.picture) ? s.picture.map(one) : one(s.picture) }) };
   }
   /** "words" at the top of a spec: they lie over every picture, on the clock of the film */

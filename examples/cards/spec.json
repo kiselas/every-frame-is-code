@@ -1,0 +1,27 @@
+{
+  "id": "cards",
+  "title": "Nobody goes in there",
+  "lang": "en",
+  "genre": "remake",
+  "thesis": "The one who does tricks all evening is the one who guards the door.",
+  "hook": "Why does he not let them look at the door?",
+  "format": { "W": 1080, "H": 1920, "FPS": 30 },
+  "tempo": 100,
+  "voice": null,
+  "style": { "mix": "dollhouse" },
+  "hud": { "kind": "none" },
+  "music": { "seed": 7, "key": "D minor", "style": "chill", "gain": 0.3 },
+  "words": [{ "text": "Your friend is stuck in there\nand the guests must not know", "from": 0, "to": 12.7, "y": 0.09, "size": 52, "style": "label" }],
+  "shots": [
+    {
+      "id": "act", "dur": 12.7,
+      "picture": {
+        "block": "cardtable", "who": "photographer", "look": "ink", "sign": "WC",
+        "tricks": ["bridge", "spring", { "do": "aces", "cards": ["AC", "AD"] }, { "do": "rest", "for": 1.9 }, "waterfall"],
+        "door": [8.1],
+        "mood": [[0, "smug"], [5.95, "joy"], [8.25, "surprise"], [8.85, "fear", 1, { "hide": "joy" }], [10.9, "joy", 0.8]],
+        "cam": [[0, "wide"], [2.5, "close"], [7.1, "face", 0.12], [9.4, "wide"]]
+      }
+    }
+  ]
+}

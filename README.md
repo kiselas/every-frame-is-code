@@ -259,6 +259,7 @@ node render.mjs ../examples/demo/demo.html ../examples/demo/demo.mp4
 | [60-acting.md](60-acting.md) | Acting: feelings that begin, peak and leak, looks that lead, hands that meet, and a check that names a dead scene. [Coffee first](examples/coffee/spec.json) |
 | [61-mouth.md](61-mouth.md) | The mouth of a character: teeth that stay on the skull, a jaw that moves, lips that open over them |
 | [62-features.md](62-features.md) | The rest of a face in a close-up: a nose, ears, eyelids and lashes that grow out of it |
+| [63-hands.md](63-hands.md) | Hands with bones that hold things, and a card table: seven tricks as a list of names. [Nobody goes in there](examples/cards/spec.json) |
 | [bench/](bench/) | The benchmark: the same film tasks given to an agent with the kit and without it, rendered, measured and put side by side for a blind vote. Shows what the kit adds on a new model and which chapters it no longer needs |
 | [sources.md](sources.md) | Sources and further reading |
 

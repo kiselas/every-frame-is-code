@@ -134,7 +134,8 @@ function create(spec, voice) {
   const recorded = k => !!(spec.sfx && spec.sfx[k] && spec.sfx[k].file);        // a kind with a recording is mixed by render/make.mjs (sfx-fit.mjs), not synthesized here
   spec.shots.forEach((sh, i) => (sh.sfx || []).forEach(e => { if (!recorded(e.kind)) SFX.push({ t: T.shots[i].start + T.anchor(i, e.at ?? 0), kind: e.kind, o: e }); }));
   // a body that lands is heard: the scene knows when (48-scene.md). "sounds": false in the scene, or an effect of the author's own near it, keeps it quiet
-  if (global.Stage) PICTURES.forEach((list, i) => { for (const p of list || []) if (p && p.block === 'scene' && p.sounds !== false) for (const e of global.Stage.sounds(p, T.shots[i].dur)) { const t = T.shots[i].start + e.at; if (!SFX.some(x => x.kind === e.kind && Math.abs(x.t - t) < .25)) SFX.push({ t, kind: e.kind, o: e }); } });
+  const NOISY = { scene: global.Stage, cardtable: global.CardTable };
+  PICTURES.forEach((list, i) => { for (const p of list || []) { const lib = p && NOISY[p.block]; if (lib && p.sounds !== false) for (const e of lib.sounds(p, T.shots[i].dur, T.shots[i].start)) { const t = T.shots[i].start + e.at; if (!recorded(e.kind) && !SFX.some(x => x.kind === e.kind && Math.abs(x.t - t) < (lib === global.Stage ? .25 : .08))) SFX.push({ t, kind: e.kind, o: e }); } } });
   function score(ac, bus, f, at) {
     const zero = at(f.DURATION) - f.DURATION, now = ac.currentTime || 0;       // film time -> context time, also mid-film in the live preview
     if (SCORE) global.Chip.playScore(ac, 0, bus.out, SCORE, { timeOf: b => zero + f.time(b), from: now, gain: mu.gain ?? .55 });

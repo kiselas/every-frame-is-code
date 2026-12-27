@@ -18,6 +18,7 @@ Sketches are put together from ready pieces now: who, where, what they do, how i
 - Let them [act](60-acting.md): a feeling begins, peaks and settles, the eyes lead the head and the hand, a cup goes from hand to hand. Three lines of the script, and the kit says when a scene is dead. See [Coffee first](examples/coffee/spec.json).
 - See dolls talk and smile with a [real mouth](61-mouth.md): the upper teeth stay on the skull, the jaw takes the chin and the beard down, and behind the lips there is a tongue and the dark.
 - Come close to a doll: it has a sculpted [nose and ears](62-features.md), lids that grow out of the face, lashes that sweep down with them, and full lips that make a round "o".
+- Put somebody at a [card table](63-hands.md): real hands with bones, a deck of 52 sheets that bend, and seven tricks as a list of names. The arms have limits and everything is solid, so a broken wrist or a finger in a card is never drawn. `render/hold.mjs` finds how a hand holds a thing of yours. The looks, the camera and the sounds come with them. See [Nobody goes in there](examples/cards/spec.json).
 - Make them [dance](59-dance.md): twelve moves or your own poses on the beat, with weight, planted feet and hands that flow.
 - Hold a film against [18 checks](58-natural.md) for natural movement and one style.
 - Start from pieces: `node render/new.mjs my-film --genre sketch --look scene --cast granny,courier --set yard`. `--pieces` lists them all.

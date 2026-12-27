@@ -48,6 +48,7 @@ jobs:
           - runtime/test/scene.check.mjs 2/3
           - runtime/test/scene.check.mjs 3/3
           - runtime/test/look.check.mjs
+          - runtime/test/cardtable.check.mjs
           - render/test/studies.check.mjs
           - render/test/dialogue.check.mjs
           - render/test/moon.check.mjs
