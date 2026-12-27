@@ -6,6 +6,11 @@
 'use strict';
 const RAD = Math.PI / 180, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, smooth = x => { x = clamp(x); return x * x * (3 - 2 * x); }, dirOf = (a, e) => [Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e)], gauss = x => Math.exp(-x * x);
 const PIVOT = .16, CURL = 11.5, OPEN = .62, SEEN = .8;
+/** The profile of a lip, from the skin over the edge of the opening into the mouth: [away from the edge in heights of the lip, forward in its thickness, how much of the lip colour, how dark].
+ *  The first row lies under the skin, so the lip comes out of the face without a step; the last ones are behind the cut, so no edge of the skin is ever seen */
+const LIP = [[1.5, -.12, 0, 0], [1.2, .01, 0, 0], [1, .22, .3, 0], [.82, .56, .72, 0], [.58, .85, .95, 0], [.34, 1, 1, 0], [.14, .9, 1, .06], [0, .66, 1, .5], [-.2, .36, 1, .75], [-.4, -.1, 1, .85], [-.34, -.9, 1, 1]];
+/** The places along a lip, -1 to 1: closer to each other at the corners, where the opening turns sharply */
+const ALONG = Array.from({ length: 37 }, (_, i) => Math.sin((i / 36 * 2 - 1) * Math.PI / 2));
 /** The movement of a mouth M on a surface S(side, up) in radians. All angles outside are degrees: side 0 is the front, up 0 the middle of the head.
  *  set(state) first; then up(u), low(u): the edges of the lips for u -1..1; on(side, up, out, w): a point of the living face; w: how much of the jaw is in it */
 function shape(M, S) {
@@ -17,16 +22,28 @@ function shape(M, S) {
   const weight = (a, e, z) => { const u = (a - st.x) / W(), k = Math.abs(u), far = 1.5 + 5 * Math.min(1, k) ** 8 + clamp((k - 1) / .9) * 27; return smooth(.5 + (cy + mid(clamp(u, -1, 1)) - e) / (2 * far)) * smooth((z + .15 * R) / (.5 * R)); };
   const move = (p, w) => { const t = st.open * full * RAD * w; if (!t) return p; const c = Math.cos(t), s = Math.sin(t), y = p[1] - hinge[0], z = p[2] - hinge[1]; return [p[0], hinge[0] + y * c - z * s, lerp(p[2], hinge[1] + y * s + z * c, .4)]; }; // the jaw also slides forward when it opens, so the chin goes down more than back
   /** What a smile and a kiss do to the skin around */
-  const swell = (a, e) => { let k = 0; const g = Math.max(0, st.smile); if (g) for (const s of [-1, 1]) k += .055 * R * g * gauss(Math.hypot(a - st.x - s * (W() + 13), (e - cy - 19 - 4 * g) * 1.1) / 15); if (st.round) k += .09 * R * st.round * gauss(Math.hypot(a - st.x, e - cy) / (half * .8 + 8)); return k; };
+  const swell = (a, e) => { let k = 0; const g = Math.max(0, st.smile); if (g) for (const s of [-1, 1]) k += .055 * R * g * gauss(Math.hypot(a - st.x - s * (W() + 13), (e - cy - 19 - 4 * g) * 1.1) / 15); if (st.round) k += .09 * R * st.round * gauss(Math.hypot(a - st.x, e - cy) / (half * .8 + 8)); if (g) for (const s of [-1, 1]) k -= .01 * R * Math.min(1, g) * gauss(Math.hypot(a - st.x - s * (W() + 3.5), e - cy - mid(s)) / 3.4); /* a dimple */ return k; };
   const live = (p, a, e, out = 0, w) => { const d = dirOf(a * RAD, e * RAD), o = out + swell(a, e); return move(o ? p.map((v, i) => v + d[i] * o) : p, w ?? weight(a, e, p[2])); }, on = (a, e, out, w) => live(S(a * RAD, e * RAD), a, e, out, w);
   /** A point behind the lips, on the bone: no skin moves it */
   const bone = (a, e, deep, w) => { const p = S(a * RAD, e * RAD), d = dirOf(a * RAD, e * RAD); return move(p.map((v, i) => v - d[i] * deep * R), w); };
   // the teeth: how wide the arch is, where each one begins, how long it is
+  // the lips: full ones have a colour of their own, the others are a soft rim of the same skin
+  const full2 = !!M.lips, T = Math.max(...[].concat(M.lip || .035)), deg = T / R / RAD, part = M.part ?? deg * .5, tall = full2 ? deg * .9 + part * .85 : deg * 1.3, thickness = T * (full2 ? .9 : 1.05);
+  /** How high (degrees) and how far forward a lip is at u; i: 0 the upper one, 1 the lower one */
+  const flesh = (i, u) => { const k = Math.abs(u), end = Math.max(0, 1 - u * u), g = clamp(st.smile), p = st.press, r = st.round; let h = .07 + .93 * end ** .62, d = .1 + .9 * end ** .55;
+    if (!i) { h *= .95 * (1 + (full2 ? .24 : .07) * gauss((k - .25) / .14) - (full2 ? .2 : .06) * gauss(u / .1)); d *= 1 + .16 * gauss(u / .17); } else { h *= (full2 ? 1.16 : 1) * (1 - .06 * gauss(u / .12)); d *= (full2 ? 1.22 : 1.1) * (1 + .12 * gauss((k - .34) / .2) - .08 * gauss(u / .11)); }
+    return [tall * h * (1 - .3 * g) * (1 + .12 * r) * (1 - (full2 ? .68 : .45) * p) * (1 - .14 * st.grin) * (1 - .1 * st.open), thickness * d * (1 - .22 * g) * (1 + .75 * r) * (1 - .55 * p) * (1 - .1 * st.open)]; };
+  /** The line a lip follows: the edge of the opening; closed lips meet in a line that is a little wavy */
+  const edge = (i, u) => (i ? low(u) : up(u)) + (full2 ? 1 : .3) * Math.min(1, tall / 4.5) * (1 - clamp(gap() / SEEN)) /* only while nothing is cut */ * (1 - .6 * clamp(st.smile)) * (.22 * gauss((Math.abs(u) - .34) / .17) - .6 * gauss(u / .18));
+  /** The points of a lip: [place along ALONG][row of LIP] -> { a, e: on the head in degrees, p: in space } */
+  const lip = i => { const c = Math.cos(cy * RAD), w = W(), L = ALONG.map(u => [(st.x + u * w) * c, edge(i, u)]), flip = i ? -1 : 1;
+    return ALONG.map((u, k) => { const A = L[Math.max(0, k - 1)], B = L[Math.min(L.length - 1, k + 1)], ta = B[0] - A[0], te = B[1] - A[1], l = Math.hypot(ta, te) || 1, na = -te / l * flip, ne = ta / l * flip, [h, d] = flesh(i, u), end = Math.abs(u) > .9999, inner = Math.max(h, Math.min(2.2 * deg * Math.max(0, 1 - u * u) ** .6, .6 * gap())), /* behind the edge it reaches over the gums, but leaves a small opening open */ a0 = L[k][0] / c, e0 = L[k][1], p0 = S(a0 * RAD, e0 * RAD);
+      return LIP.map(([n, o]) => { const q = end ? n * .5 : n, far = n < 0 ? inner : h, a = a0 + na * q * far / c, e = e0 + ne * q * far, p = S(a * RAD, e * RAD); return { a, e, p: live(p, a, e, o * d * (end ? .4 : 1), n > 0 ? weight(a, e, p[2]) : weight(a0, e0, p0[2])) }; }); }); };
   const n = Math.max(2, Math.round((M.count || 8) / 2)), arch = M.arch ?? Math.min(66, half * 1.4 + 6), wide = [1.24, 1, 1.04, .92, .88, .84, .8, .8].slice(0, n), long = [1, .93, .97, .92, .88, .84, .8, .8], sum = wide.reduce((a, b) => a + b), H = M.tooth ?? clamp(arch * .35, 8.5, 14), bounds = [0], sunk = 5 * Math.sin(-cy * RAD) + Math.max(0, .5 * Math.max(...[].concat(M.lip || .035).flat()) / R / RAD - 1); /* the rows stand deeper than the lips, and on a face that looks down deeper means higher; full lips hide more of them */ wide.forEach(w => bounds.push(bounds[bounds.length - 1] + w / sum * arch));
   const TEETH = Array.from({ length: 2 * n }, (_, i) => { const s = i < n ? -1 : 1, j = i < n ? n - 1 - i : i - n; return { from: s < 0 ? -bounds[j + 1] : bounds[j], to: s < 0 ? -bounds[j] : bounds[j + 1], long: long[j], fang: j === 2 }; });
   /** The line where the rows meet: it bends with the lips a little, all of it together, so the row never breaks. lower: the edge of the lower row */
   const bite = (a, lower) => { const u = clamp(a / arch, -1, 1), b = (M.bite ?? -.52) * H - sunk; return cy + (lower ? Math.min(b - .4, .12 * H - sunk - drop()) : b) + .5 * bend() * u * u + .3 * tilt() * u; };
-  return { st, R, W, H, n, arch, TEETH, mid, up, low, raise, drop, gap, bend, tilt, weight, move, swell, live, on, bone, bite, shows: () => gap() > SEEN,
+  return { st, R, W, full: full2, lip, H, n, arch, TEETH, mid, up, low, raise, drop, gap, bend, tilt, weight, move, swell, live, on, bone, bite, shows: () => gap() > SEEN,
     set(s = {}) { Object.assign(st, { open: clamp(s.mouth || 0), smile: clamp(s.smile || 0, -1.2, 1.4), grin: clamp(s.grin || 0), round: clamp(s.round || 0), x: s.mouthX || 0, side: clamp(s.side || 0, -1, 1), press: clamp(s.press || 0) }); return st; } };
 }
 /** The angles of a net over a head, closer to each other around the mouth: [side of every column], [up of every row] */
@@ -37,7 +54,7 @@ const CUT = 'float u=(AE.x-cutA.x)/cutA.y,k=abs(u);if(cutB.z+cutB.w>.8&&k<1.){fl
 const XS = [-1, -.93, -.62, 0, .62, .93], ROWS = [[.62, 1], [.06, 1], [0, .45], [.07, .08], [.3, 0], [.6, .02], [1, .1]]; // the profile of a tooth from behind over the edge to the gum: [how far from the edge, how deep]
 /** K: the kit of dolls.js ({ sheet, tube, mat, lin }); skull: the head, whose points were laid by net(). -> speak(state) */
 function build(K, head, skull, S, M, skin, soft = []) {
-  const { sheet, tube, mat, lin } = K, F = shape(M, S), { st, R } = F, mix = (a, b, k) => a.map((v, i) => lerp(v, b[i], k)), inside = [], hide = (m, r = false) => { m.castShadow = false; m.receiveShadow = r; inside.push(m); return m; };
+  const { sheet, mat, lin } = K, F = shape(M, S), { st, R } = F, mix = (a, b, k) => a.map((v, i) => lerp(v, b[i], k)), inside = [], hide = (m, r = false) => { m.castShadow = false; m.receiveShadow = r; inside.push(m); return m; };
   const D = lin(M.dark || '#4a141a');
   // the skin has a real opening: what is between the lips is not drawn
   const cut = { a: { value: [0, 1, 0, 0] }, b: { value: [0, 0, 0, 0] } }, open = m => { const was = m.onBeforeCompile, key = m.customProgramCacheKey; m.onBeforeCompile = (s, r) => { was.call(m, s, r); s.uniforms.cutA = cut.a; s.uniforms.cutB = cut.b; s.uniforms.within = { value: D.map(v => v * .3) }; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 ae;varying vec2 AE;').replace('#include <begin_vertex>', '#include <begin_vertex>\nAE=ae;');
@@ -54,9 +71,14 @@ function build(K, head, skull, S, M, skin, soft = []) {
     const m = hide(sheet(head, mat('gloss', null), nu, L.length - 1, at, { wrap: false, paint: (u, v) => { const { x } = T(Math.round(u * nu)), [q, back] = L[Math.round(v * (L.length - 1))]; return mix(mix(enamel, root, .8 * smooth((q - .35) / .65) + (lower ? .12 : 0)), slit, Math.abs(x) > .9 ? .8 : back > .9 ? .6 : 0); } }));
     const g = hide(sheet(head, mat('gloss', null), nu, 5, () => [0, 0, 0], { wrap: false, paint: (u, v) => mix(gumC, D, .15 + .3 * (lower ? 1 - v : v)) })), gum = (u, v, i) => { const { x, a } = T(i), q = lower ? 1 - v : v, line = h * (.9 - .16 * x * x), e = F.bite(a, lower) + s * lerp(line, h + 13, q); return F.bone(a, e, (q === 0 ? .1 : .058 + .05 * q) + (lower ? .018 : 0), lower ? 1 : 0); }; return () => { m.put(at); g.put(gum); }; };
   const rows = M.toothless ? [] : M.upper ? [row(false)] : [row(false), row(true)], pink = lin(M.tongue || '#c8505a'), tongue = hide(sheet(head, mat('gloss', null), 18, 12, () => [0, 0, 0], { wrap: false, paint: (u, v) => mix(pink, D, .5 * smooth((v - .45) / .5) + .35 * gauss((u - .5) * 16) * smooth(v * 3)) })), tongueAt = (u, v) => { const x = u * 2 - 1, w = Math.min(F.arch * .8, M.w * .95), k = Math.sqrt(Math.max(0, 1 - x * x)), base = F.bite(0, true) - F.H * .9, deep = v < .3 ? .2 - .02 * Math.sin(v / .3 * Math.PI / 2) : lerp(.18, .24, (v - .3) / .7); return F.bone(st.x + x * w * (.75 + .25 * k), base + (v < .3 ? smooth(v / .3) * .7 : .7 + .4 * Math.sin((v - .3) / .7 * Math.PI)) * F.H * .8 * k - .5 * gauss(x * 5) * smooth(v * 3), deep, 1); };
-  // the lips
-  const thick = [].concat(M.lip || .035), lipM = M.lips ? mat('latex', M.lips) : skin, U = [-1, -.97, -.88, -.7, -.36, 0, .36, .7, .88, .97, 1], lips = [1, 0].map(() => tube(head, lipM, U.map(u => F.on(u * M.w, M.at, .01)), M.lip || .035, { seg: [12, 34] })), seam = M.part ? tube(head, mat('matt', '#4a1f1c'), U.map(u => F.on(u * M.w, M.at, .02)), [.003, .011, .012, .011, .003], { seg: [6, 24] }) : null;
-  const bow = (u, i) => M.part ? (i ? -1 : 1) * M.part * (1 - .55 * st.press) * (1 - .3 * clamp(st.smile)) * Math.max(0, 1 - u * u) ** .5 * (i ? 1 : 1 - .3 * gauss(u / .16)) : 0;
+  // the lips: swept surfaces with the colour of the skin at the outer edge
+  const at = skull.geometry.attributes.color, skinAt = (a, e) => { if (!at) return [own.color.r, own.color.g, own.color.b]; const find = (L, x) => { let i = 0; while (i < L.length - 2 && L[i + 1] < x) i++; return [i, clamp((x - L[i]) / (L[i + 1] - L[i]))]; }, [i, s] = find(A, a), [j, t] = find(E, e), c = (i, j, k) => at.array[(j * A.length + i) * 3 + k]; return [0, 1, 2].map(k => lerp(lerp(c(i, j, k), c(i + 1, j, k), s), lerp(c(i, j + 1, k), c(i + 1, j + 1, k), s), t)); };
+  const base = own.roughness < 1 ? own : mat('latex', null) /* under fur there is no skin to match */, colour = M.lips && lin(M.lips);
+  const lipMat = i => { const m = base.clone(), was = base.onBeforeCompile, key = base.customProgramCacheKey; m.color.setRGB(1, 1, 1); m.vertexColors = true; const wet = F.full ? (i ? .75 : .3) : 0, peak = i ? .55 : .5, fold = F.full ? '.0004' : '.00018';
+    m.onBeforeCompile = (s, r) => { was.call(m, s, r); const lip = `smoothstep(.05,.3,V.y)*smoothstep(.95,.7,V.y)`; s.fragmentShader = s.fragmentShader.replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.24,${wet.toFixed(2)}*exp(-pow((V.y-${peak.toFixed(2)})/.2,2.)));`).replace('{float h=', `{float h=${fold}*${lip}*sin(V.x*125.+vnoise(R*13.)*6.)*(.4+1.2*vnoise(R*9.))+`); }; m.customProgramCacheKey = () => 'lip' + wet + peak + fold + key.call(base); return m; };
+  const across = LIP.length, lipRow = (i, j) => i ? j : across - 1 - j; // the upper one is wound from the inside out, so both face forward
+  F.set({});
+  const lips = [0, 1].map(i => { const P = F.lip(i), put = P => (u, v, k, j) => P[k][lipRow(i, j)].p, m = sheet(head, lipMat(i), ALONG.length - 1, across - 1, put(P), { wrap: false, paint: (u, v) => { const k = Math.round(u * (ALONG.length - 1)), j = lipRow(i, Math.round(v * (across - 1))), [n, , much, deep] = LIP[j], q = P[k][j], skinC = skinAt(q.a, q.e), body = colour || [skinC[0] * .97, skinC[1] * .8, skinC[2] * .78], edge = M.rouge ? clamp(much * 2.6) : much, c = mix(skinC, body, colour ? edge : much), shade = mix(body, [body[0] * .34, body[1] * .2, body[2] * .2], 1), under = i && n === 1.2 ? .9 : 1; return mix(c, shade, deep * (colour ? .85 : .9)).map(x => x * under); } }); return { move: () => m.put(put(F.lip(i))) }; });
   // beards and other things on the chin go down with it
   const line = S(0, M.at * RAD)[1] - .03, chin = soft.map(m => { const p = m.geometry.attributes.position; return { p, was: Float32Array.from(p.array), fold: m.fold }; }); let last = '';
   return s => {
@@ -67,10 +89,8 @@ function build(K, head, skull, S, M, skin, soft = []) {
       if (side || down) { const q = S((a + side) * RAD, (e - down) * RAD), o = S(a * RAD, e * RAD); p = p.map((v, k) => v + q[k] - o[k]); } if (out) { const d = dirOf(a * RAD, e * RAD); p = p.map((v, k) => v + d[k] * out * 1.3); }
       F.move(p, smooth((line - p[1]) / (.2 * R) + .5) * smooth((p[2] + .15 * R) / (.5 * R))).forEach((v, k) => { c.p.array[i + k] = v; }); } c.p.needsUpdate = true; }
     inside.forEach(m => { m.visible = shows; }); if (shows) { wall.put(wallAt); rows.forEach(f => f()); tongue.visible = st.open > .12; if (tongue.visible) tongue.put(tongueAt); }
-    const thin = 1 - .3 * clamp(st.smile) * clamp(F.gap() / 6); // a wide smile stretches the lips, and they get thinner
-    lips.forEach((l, i) => l.move(U.map(u => { const e = (shows ? (i ? F.low(u) : F.up(u)) : (F.low(u) + F.up(u)) / 2) + bow(u, i); return F.on(st.x + u * F.W(), e, M.part ? .004 + .022 * (1 - u * u) : i ? .02 : .012, undefined); }), M.part ? thick.map(r => r * thin) : undefined));
-    if (seam) { seam.visible = !shows; if (!shows) seam.move(U.map(u => F.on(st.x + u * .97 * F.W(), M.at + F.mid(u * .97), .02 + .014 * (1 - u * u), .5))); }
+    lips.forEach(l => l.move());
   };
 }
-return { shape, net, build, CUT };
+return { shape, net, build, CUT, LIP, ALONG };
 });
