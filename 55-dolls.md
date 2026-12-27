@@ -33,7 +33,7 @@ The block `play` is a puppet stage with a camera. Its dolls are soft: latex skin
 And everybody else of the kit: [people](56-people.md), [Klodik](54-klodik.md), the [ready characters](47-cast.md), [cats and dogs](49-pets.md).
 
 - Where: `x`, `y`, `z`, `face` in degrees (0 looks at us, 90 to the right), `size`. The floor is at 0. `pitchAll: -90` lays somebody on the back.
-- The face of a doll: `mouth`, `smile`, `grin`, `lid`, `blink`, `brow`, `raise`, `look: [x, y]`, `yaw`, `pitch`, `roll`.
+- The face of a doll: `mouth`, `smile`, `grin`, `lid`, `blink`, `brow`, `raise`, `look: [x, y]`, `yaw`, `pitch`, `roll`. How the teeth and the jaw work, and what to show for a smile or a shout: [61-mouth.md](61-mouth.md).
 - The body of a doll: `left` and `right` are the places of the hands `[x, y, z]`, `curlL` and `curlR` how far the fingers are closed, `footL`, `footR`, `bend`, `lean`, `twist`, `tail`.
 - A figure or a pet takes a move by its name, `"do": [[0, "walk"], [1.5, "sit"]]`, and `pose` for the rest.
 - `front: true` puts somebody close to the lens and blurs them.

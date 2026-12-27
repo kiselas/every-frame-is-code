@@ -112,3 +112,9 @@ The [study catalogue](22-style-studies.md) links to the techniques behind these 
 - Flash and Hogan, [the minimum jerk model](https://mplab.ucsd.edu/75/media/minimumJerk.pdf): the path and the speed of a hand.
 - [Overlap in the body](https://blog.animschool.edu/2018/01/23/loosening-up-animation-with-overlap-in-the-body/), AnimSchool: why parts must not start together.
 - Daniel Holden, [Spring-It-On](https://theorangeduck.com/page/spring-roll-call): springs that follow a goal, the base of the delays in `runtime/dance.js`.
+
+## The mouth
+
+- [The smile arc: review and synthesis](https://www.scielo.br/j/dpjo/a/38hCYMgzVLvScdrKB4cXQcd/?lang=en): the edges of the upper teeth follow the curve of the lower lip.
+- [AnimSchool on the design of teeth](https://blog.animschool.edu/?p=670): show the upper teeth in a smile, let the row follow the lips, hide the back teeth.
+- [Blender Studio, Facial rigging: the mouth](https://studio.blender.org/training/facial-rigging/mouth/) and [Mastering facial rigging: guidelines for game developers](https://80.lv/articles/animating-speech-mastering-facial-rigging-guidelines-for-game-developers): the jaw, the lips and the tongue move apart from each other. The numbers in `runtime/mouth.js` are our choice by eye.

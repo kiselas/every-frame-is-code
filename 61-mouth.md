@@ -1,0 +1,54 @@
+# The mouth: teeth, jaw, lips
+
+A model that draws a mouth by itself puts white boxes on a face. In a wide picture it passes. In a close-up the teeth lie on the lips like sugar cubes, they slide when the character smiles, and the chin stands still while somebody shouts.
+
+The dolls of [55-dolls.md](55-dolls.md) have a mouth built like a real one (`runtime/mouth.js`). You write the same keys as before, `mouth`, `smile`, `grin`, `round`, `side`, `press`, and the rest follows.
+
+## How it is built
+
+1. **The upper teeth belong to the skull.** Nothing moves them, neither a smile nor a word. The lips open and show more of them.
+2. **The lower teeth belong to the jaw.** It turns around a point near the ears and slides a little forward, and takes the chin, the lower lip, the tongue and the beard with it. The cheek stretches between.
+3. **The lips are a window.** There is a real opening in the skin, and the teeth stand behind it. They are never cut to fit it and never shrink.
+4. **A row is one piece.** The teeth touch. The two in the middle are the widest, the next ones are a little shorter, and to the sides they get smaller and go away around the arch.
+5. **Behind the teeth it is dark.** There are gums, a tongue behind the lower row, and a hollow. The brightest thing in a mouth is the front of the upper row.
+6. **The cheeks answer.** They rise in a smile, and the skin comes forward in a kiss.
+
+## What to show
+
+| Feeling or sound | Keys | What is seen |
+|---|---|---|
+| a quiet smile | `smile` 0.6 to 1 | lips only, no teeth |
+| a happy smile | `smile` 1, `grin` 0.6 to 1 | the upper row, the lower one only a little |
+| talk | `mouth` 0 to 0.5 | the edge of the upper row; between words the lips meet |
+| a shout, a laugh | `mouth` 0.8 to 1 | both edges, the dark, the tongue; the chin goes down |
+| "oh", a kiss | `round` 0.7 to 1 | a small opening |
+| rage | `grin` 0.9, `smile` -0.6, `mouth` 0.3 | both rows and the gums |
+
+`grin` opens the lips, `mouth` opens the jaw. A joy with `mouth` and no `grin` looks like a yawn, so the `mood` of [60-acting.md](60-acting.md) turns an open smile into `grin` by itself. A rage with `grin` and no `mouth` is somebody who speaks through their teeth.
+
+## A mouth of your own
+
+In a design of a doll: `mouth: { w: 24, at: -35, tall: 26, grin: 16, count: 8 }`.
+
+| Option | What it is |
+|---|---|
+| `w`, `at` | half of the width and the height on the head, in degrees |
+| `tall`, `grin` | how far the lips open, in degrees |
+| `jaw` | how far the jaw turns, 19 by default. A heavy face: 14, a cartoon: 26 |
+| `count` | teeth in a row. Fewer and larger is a toy, more and smaller is a person |
+| `tooth`, `arch`, `bite` | the height of a tooth, half of the width of the row, how much of a tooth the upper lip leaves open |
+| `upper: true`, `toothless: true` | only the upper row, or none |
+| `lip`, `lips`, `part` | how thick the lips are, their colour, two full lips with a line between |
+| `teeth`, `gum`, `tongue`, `dark` | colours. Teeth are cream, not white |
+| `deep` | how deep the hollow is, 1 by default. Less for a head with a thick neck |
+
+What lies on the skin has to go with it. In `dress`, wrap a beard, a strap or a plate in `k.jaw(...)`: it goes down with the chin, rises with the cheek and makes room for the lower lip. Wrap a fold of the cheek in `k.fold(...)`: it gives way to a wide mouth.
+
+## Look at it
+
+Take a still of every state at 500 px or more, from the front and from 40 degrees to the side:
+
+- Do the upper teeth stand still between two frames of a word?
+- Does the chin go down when the mouth opens?
+- Is there anything behind the teeth that does not belong there: a wall, a collar?
+- Are the lower teeth quieter than the upper ones? If not, make `mouth` smaller and `grin` larger.
