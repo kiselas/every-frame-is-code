@@ -1,0 +1,962 @@
+{
+ "id": "one-body",
+ "title": "One body for all",
+ "lang": "en",
+ "genre": "remake",
+ "thesis": "What a body does is written once, and then anything can be made of it.",
+ "hook": "Card",
+ "format": {
+  "W": 1080,
+  "H": 1920,
+  "FPS": 30
+ },
+ "tempo": 96,
+ "voice": null,
+ "style": {
+  "mix": "cut-paper"
+ },
+ "hud": {
+  "kind": "none"
+ },
+ "music": {
+  "seed": 5,
+  "key": "G major",
+  "style": "chill",
+  "gain": 0.5
+ },
+ "words": [
+  {
+   "text": "Card",
+   "from": 0.12,
+   "to": 2.38,
+   "y": 0.125,
+   "size": 84,
+   "style": "label",
+   "comes": "pop"
+  },
+  {
+   "text": "Rubber",
+   "from": 2.62,
+   "to": 4.88,
+   "y": 0.125,
+   "size": 84,
+   "style": "label",
+   "comes": "pop"
+  },
+  {
+   "text": "Pencil",
+   "from": 5.12,
+   "to": 7.38,
+   "y": 0.125,
+   "size": 84,
+   "style": "label",
+   "comes": "pop"
+  },
+  {
+   "text": "Shadow",
+   "from": 7.62,
+   "to": 9.879999999999999,
+   "y": 0.125,
+   "size": 84,
+   "style": "label",
+   "comes": "pop"
+  },
+  {
+   "text": "Toon",
+   "from": 10.12,
+   "to": 12.379999999999999,
+   "y": 0.125,
+   "size": 84,
+   "style": "label",
+   "comes": "pop"
+  },
+  {
+   "text": "Card again",
+   "from": 12.62,
+   "to": 14.879999999999999,
+   "y": 0.125,
+   "size": 84,
+   "style": "label",
+   "comes": "pop"
+  },
+  {
+   "text": "Cubes",
+   "from": 15.12,
+   "to": 17.38,
+   "y": 0.125,
+   "size": 84,
+   "style": "label",
+   "comes": "pop"
+  },
+  {
+   "text": "One body for all",
+   "from": 17.62,
+   "to": 22.2,
+   "y": 0.125,
+   "size": 84,
+   "style": "label",
+   "comes": "pop"
+  }
+ ],
+ "shots": [
+  {
+   "id": "card",
+   "dur": 2.5,
+   "in": "cut",
+   "picture": {
+    "block": "drawn",
+    "way": "paper",
+    "set": "street",
+    "cam": {
+     "at": [
+      0,
+      2.75
+     ],
+     "wide": 5.1
+    },
+    "who": [
+     {
+      "as": "clerk",
+      "x": -4.2,
+      "face": 70,
+      "mood": [
+       [
+        0,
+        "calm"
+       ]
+      ],
+      "see": "camera",
+      "body": [
+       [
+        0,
+        "walk",
+        {
+         "to": [
+          0,
+          0
+         ],
+         "manner": "brisk",
+         "face": 14
+        }
+       ],
+       [
+        2.8,
+        "explain",
+        {
+         "for": 2.3
+        }
+       ],
+       [
+        5.25,
+        "shrug"
+       ],
+       [
+        7.05,
+        "point",
+        {
+         "at": [
+          4,
+          4,
+          2
+         ]
+        }
+       ],
+       [
+        8.9,
+        "threaten",
+        {
+         "slow": 0.8
+        }
+       ],
+       [
+        10.15,
+        "cheer"
+       ],
+       [
+        12.4,
+        "laugh",
+        {
+         "for": 2.2
+        }
+       ],
+       [
+        15,
+        "walk",
+        {
+         "to": [
+          0.8,
+          0.4
+         ],
+         "face": -12
+        }
+       ],
+       [
+        17.6,
+        "bow"
+       ]
+      ],
+      "cut": true,
+      "held": {
+       "left": "bag"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "rubber",
+   "dur": 2.5,
+   "in": "cut",
+   "picture": {
+    "block": "play",
+    "set": "den",
+    "light": "day",
+    "finish": "clay",
+    "cam": {
+     "at": [
+      0,
+      2.75,
+      0
+     ],
+     "dist": 19,
+     "fov": 27,
+     "pitch": 3
+    },
+    "who": [
+     {
+      "as": "photographer",
+      "x": -4.2,
+      "face": 70,
+      "mood": [
+       [
+        0,
+        "calm"
+       ],
+       [
+        0.4,
+        "joy"
+       ]
+      ],
+      "see": "camera",
+      "body": [
+       [
+        -2.5,
+        "walk",
+        {
+         "to": [
+          0,
+          0
+         ],
+         "manner": "brisk",
+         "face": 14
+        }
+       ],
+       [
+        0.3,
+        "explain",
+        {
+         "for": 2.3
+        }
+       ],
+       [
+        2.75,
+        "shrug"
+       ],
+       [
+        4.55,
+        "point",
+        {
+         "at": [
+          4,
+          4,
+          2
+         ]
+        }
+       ],
+       [
+        6.4,
+        "threaten",
+        {
+         "slow": 0.8
+        }
+       ],
+       [
+        7.65,
+        "cheer"
+       ],
+       [
+        9.9,
+        "laugh",
+        {
+         "for": 2.2
+        }
+       ],
+       [
+        12.5,
+        "walk",
+        {
+         "to": [
+          0.8,
+          0.4
+         ],
+         "face": -12
+        }
+       ],
+       [
+        15.1,
+        "bow"
+       ]
+      ],
+      "cut": true,
+      "size": 1.04
+     }
+    ]
+   }
+  },
+  {
+   "id": "pencil",
+   "dur": 2.5,
+   "in": "cut",
+   "picture": {
+    "block": "drawn",
+    "way": "pencil",
+    "set": "park",
+    "cam": {
+     "at": [
+      0,
+      2.75
+     ],
+     "wide": 5.1
+    },
+    "who": [
+     {
+      "as": "student",
+      "x": -4.2,
+      "face": 70,
+      "mood": [
+       [
+        0,
+        "doubt"
+       ]
+      ],
+      "see": "camera",
+      "body": [
+       [
+        -5,
+        "walk",
+        {
+         "to": [
+          0,
+          0
+         ],
+         "manner": "brisk",
+         "face": 14
+        }
+       ],
+       [
+        -2.2,
+        "explain",
+        {
+         "for": 2.3
+        }
+       ],
+       [
+        0.25,
+        "shrug"
+       ],
+       [
+        2.05,
+        "point",
+        {
+         "at": [
+          4,
+          4,
+          2
+         ]
+        }
+       ],
+       [
+        3.9,
+        "threaten",
+        {
+         "slow": 0.8
+        }
+       ],
+       [
+        5.15,
+        "cheer"
+       ],
+       [
+        7.4,
+        "laugh",
+        {
+         "for": 2.2
+        }
+       ],
+       [
+        10,
+        "walk",
+        {
+         "to": [
+          0.8,
+          0.4
+         ],
+         "face": -12
+        }
+       ],
+       [
+        12.6,
+        "bow"
+       ]
+      ],
+      "cut": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "shadow",
+   "dur": 2.5,
+   "in": "cut",
+   "picture": {
+    "block": "drawn",
+    "way": "shadow",
+    "set": "street",
+    "cam": {
+     "at": [
+      0,
+      2.75
+     ],
+     "wide": 5.1
+    },
+    "who": [
+     {
+      "as": "grandpa",
+      "x": -4.2,
+      "face": 70,
+      "mood": [
+       [
+        0,
+        "suspicion"
+       ]
+      ],
+      "see": "camera",
+      "body": [
+       [
+        -7.5,
+        "walk",
+        {
+         "to": [
+          0,
+          0
+         ],
+         "manner": "brisk",
+         "face": 14
+        }
+       ],
+       [
+        -4.7,
+        "explain",
+        {
+         "for": 2.3
+        }
+       ],
+       [
+        -2.25,
+        "shrug"
+       ],
+       [
+        -0.45,
+        "point",
+        {
+         "at": [
+          4,
+          4,
+          2
+         ]
+        }
+       ],
+       [
+        1.4,
+        "threaten",
+        {
+         "slow": 0.8
+        }
+       ],
+       [
+        2.65,
+        "cheer"
+       ],
+       [
+        4.9,
+        "laugh",
+        {
+         "for": 2.2
+        }
+       ],
+       [
+        7.5,
+        "walk",
+        {
+         "to": [
+          0.8,
+          0.4
+         ],
+         "face": -12
+        }
+       ],
+       [
+        10.1,
+        "bow"
+       ]
+      ],
+      "cut": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "model",
+   "dur": 2.5,
+   "in": "cut",
+   "picture": {
+    "block": "play",
+    "set": "mall",
+    "light": "day",
+    "finish": "clay",
+    "cam": {
+     "at": [
+      0,
+      2.75,
+      0
+     ],
+     "dist": 19,
+     "fov": 27,
+     "pitch": 3
+    },
+    "who": [
+     {
+      "as": "barista",
+      "x": -4.2,
+      "face": 70,
+      "mood": [
+       [
+        0,
+        "joy"
+       ]
+      ],
+      "see": "camera",
+      "body": [
+       [
+        -10,
+        "walk",
+        {
+         "to": [
+          0,
+          0
+         ],
+         "manner": "brisk",
+         "face": 14
+        }
+       ],
+       [
+        -7.2,
+        "explain",
+        {
+         "for": 2.3
+        }
+       ],
+       [
+        -4.75,
+        "shrug"
+       ],
+       [
+        -2.95,
+        "point",
+        {
+         "at": [
+          4,
+          4,
+          2
+         ]
+        }
+       ],
+       [
+        -1.1,
+        "threaten",
+        {
+         "slow": 0.8
+        }
+       ],
+       [
+        0.15,
+        "cheer"
+       ],
+       [
+        2.4,
+        "laugh",
+        {
+         "for": 2.2
+        }
+       ],
+       [
+        5,
+        "walk",
+        {
+         "to": [
+          0.8,
+          0.4
+         ],
+         "face": -12
+        }
+       ],
+       [
+        7.6,
+        "bow"
+       ]
+      ],
+      "cut": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "card2",
+   "dur": 2.5,
+   "in": "cut",
+   "picture": {
+    "block": "drawn",
+    "way": "paper",
+    "set": "room",
+    "cam": {
+     "at": [
+      0,
+      2.75
+     ],
+     "wide": 5.1
+    },
+    "who": [
+     {
+      "as": "granny",
+      "x": -4.2,
+      "face": 70,
+      "mood": [
+       [
+        0,
+        "laugh"
+       ]
+      ],
+      "see": "camera",
+      "body": [
+       [
+        -12.5,
+        "walk",
+        {
+         "to": [
+          0,
+          0
+         ],
+         "manner": "brisk",
+         "face": 14
+        }
+       ],
+       [
+        -9.7,
+        "explain",
+        {
+         "for": 2.3
+        }
+       ],
+       [
+        -7.25,
+        "shrug"
+       ],
+       [
+        -5.45,
+        "point",
+        {
+         "at": [
+          4,
+          4,
+          2
+         ]
+        }
+       ],
+       [
+        -3.6,
+        "threaten",
+        {
+         "slow": 0.8
+        }
+       ],
+       [
+        -2.35,
+        "cheer"
+       ],
+       [
+        -0.1,
+        "laugh",
+        {
+         "for": 2.2
+        }
+       ],
+       [
+        2.5,
+        "walk",
+        {
+         "to": [
+          0.8,
+          0.4
+         ],
+         "face": -12
+        }
+       ],
+       [
+        5.1,
+        "bow"
+       ]
+      ],
+      "cut": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "cubes",
+   "dur": 2.5,
+   "in": "cut",
+   "picture": {
+    "block": "play",
+    "set": "street",
+    "light": "day",
+    "finish": "clay",
+    "cam": {
+     "at": [
+      0,
+      2.75,
+      0
+     ],
+     "dist": 19,
+     "fov": 27,
+     "pitch": 3
+    },
+    "who": [
+     {
+      "as": "janitor",
+      "x": -4.2,
+      "face": 70,
+      "mood": [
+       [
+        0,
+        "joy"
+       ]
+      ],
+      "see": "camera",
+      "body": [
+       [
+        -15,
+        "walk",
+        {
+         "to": [
+          0,
+          0
+         ],
+         "manner": "brisk",
+         "face": 14
+        }
+       ],
+       [
+        -12.2,
+        "explain",
+        {
+         "for": 2.3
+        }
+       ],
+       [
+        -9.75,
+        "shrug"
+       ],
+       [
+        -7.95,
+        "point",
+        {
+         "at": [
+          4,
+          4,
+          2
+         ]
+        }
+       ],
+       [
+        -6.1,
+        "threaten",
+        {
+         "slow": 0.8
+        }
+       ],
+       [
+        -4.85,
+        "cheer"
+       ],
+       [
+        -2.6,
+        "laugh",
+        {
+         "for": 2.2
+        }
+       ],
+       [
+        0,
+        "walk",
+        {
+         "to": [
+          0.8,
+          0.4
+         ],
+         "face": -12
+        }
+       ],
+       [
+        2.6,
+        "bow"
+       ]
+      ],
+      "cut": true,
+      "size": 0.62
+     }
+    ]
+   }
+  },
+  {
+   "id": "all",
+   "dur": 5,
+   "in": "cut",
+   "picture": {
+    "block": "drawn",
+    "way": "paper",
+    "set": "stage",
+    "cam": {
+     "at": [
+      0,
+      2.75
+     ],
+     "wide": 7.3
+    },
+    "who": [
+     {
+      "as": "clerk",
+      "id": "clerk",
+      "x": -2.75,
+      "z": -0.6,
+      "face": 14,
+      "mood": [
+       [
+        0,
+        "joy"
+       ]
+      ],
+      "see": "camera",
+      "body": [
+       [
+        -1,
+        "easy"
+       ],
+       [
+        0.35,
+        "bow"
+       ],
+       [
+        2.9,
+        "wave"
+       ]
+      ]
+     },
+     {
+      "as": "student",
+      "id": "student",
+      "x": 2.7,
+      "z": -0.6,
+      "face": -14,
+      "mood": [
+       [
+        0,
+        "joy"
+       ]
+      ],
+      "see": "camera",
+      "body": [
+       [
+        -1,
+        "easy"
+       ],
+       [
+        0.4,
+        "bow"
+       ],
+       [
+        2.9,
+        "present"
+       ]
+      ]
+     },
+     {
+      "as": "granny",
+      "id": "granny",
+      "x": -1.0,
+      "z": 0.1,
+      "face": 8,
+      "mood": [
+       [
+        0,
+        "joy"
+       ]
+      ],
+      "see": "camera",
+      "body": [
+       [
+        -1,
+        "easy"
+       ],
+       [
+        0.25,
+        "bow"
+       ],
+       [
+        2.9,
+        "wave"
+       ]
+      ]
+     },
+     {
+      "as": "kid",
+      "id": "kid",
+      "x": 1.0,
+      "z": 0.3,
+      "face": -8,
+      "mood": [
+       [
+        0,
+        "joy"
+       ]
+      ],
+      "see": "camera",
+      "body": [
+       [
+        -1,
+        "easy"
+       ],
+       [
+        0.3,
+        "bow"
+       ],
+       [
+        2.9,
+        "present"
+       ]
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

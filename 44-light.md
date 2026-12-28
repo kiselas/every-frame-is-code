@@ -1,6 +1,6 @@
 # Light and shaders: a mood in one word
 
-A bare Three.js scene looks like a bare Three.js scene: even light, no contact between things, lamps that do not shine. [light.js](runtime/light.js) gives a scene a mood by name and finishes the picture with one shader pass. The [sketch](43-sketch.md) uses it, and any scene of your own can.
+A bare Three.js scene looks like a bare Three.js scene: even light, no contact between things, lamps that do not shine. [light.js](runtime/light.js) gives a scene a mood by name and finishes the picture with one shader pass. The [sketch](43-sketch.md) and the [teardown](40-teardown.md) use it, and any scene of your own can. The [block worlds](42-voxel.md) have the same moods in their own light.
 
 ## In a sketch
 
@@ -14,6 +14,7 @@ A bare Three.js scene looks like a bare Three.js scene: even light, no contact b
 | `evening` | a low warm sun from the side, long shadows, cool shade | home, the end of a day, a confession |
 | `night` | moonlight, and the lamps of the set do the rest | secrets, insomnia, work after hours |
 | `neon` | a pink and a blue light from the sides | the future, a bar, a game |
+| `window` | the day comes from a window behind: a bright edge, a soft face | a morning, a dance at home, a pet on the sill |
 | `stage` | a theatre spot that follows the speaker, the room falls away | a monologue, a duel of answers |
 
 Two things happen without a word from you:
@@ -22,6 +23,17 @@ Two things happen without a word from you:
 - **The lamps of the set are lamps.** When `cue` opens the door or turns on the café, light comes from there, falls on the counter and on the backs of the actors. The darker the mood, the more it matters: a `"cue": "on"` at `night` is an event.
 
 Keep one mood for the whole sketch. Change it once, at the turn, if the story has a reason.
+
+A wet or polished counter mirrors the actors: in the rain, and in the `vinyl` material of [45-places.md](45-places.md).
+
+## In a teardown and in a block world
+
+| Block | How | What it does there |
+|---|---|---|
+| [`teardown`](40-teardown.md) | `"light": "day"` | the line drawing becomes a solid object with materials; the light goes to the part being named |
+| [`voxel`](42-voxel.md) | `"light": "night"`, and the move `{ "do": "light", "to": "evening", "at": 2 }` | sun, moon and shadows change; windows and lamps light what is around them |
+
+One film may mix the blocks. Use one mood for all of them, and they look like one place.
 
 ## What the pass adds
 
@@ -49,13 +61,25 @@ window.__draw = t => {
 };
 ```
 
-`theme` needs `bg`, `ink` and `accent`. Create the renderer with `alpha: true` and turn its shadow map on. Do not add lights of your own: the rig brings them, and the wall that takes the shadows stands at `z = -3.46`. For something that glows, use a `MeshBasicMaterial` and multiply its colour: above 1.45 it starts to shine.
+`theme` needs `bg`, `ink` and `accent`. Create the renderer with `alpha: true` and `antialias: false` (the pass smooths the edges itself) and turn its shadow map on. Do not add lights of your own: the rig brings them, and the wall that takes the shadows stands at `z = -3.46`. For something that glows, use a `MeshBasicMaterial` and multiply its colour: above 1.45 it starts to shine.
+
+### Materials
+
+Metal needs something to mirror. `Light.studio` is a small photo studio for that, in the colours of the mood:
+
+```js
+const rig = Light.rig(THREE, scene, { mood: 'day', theme: T, studio: true });     // weaker lamps: the studio gives light too
+scene.environment = Light.studio(THREE, renderer, 'day');
+const mesh = new THREE.Mesh(geometry, Light.material(THREE, 'brass'));            // or ('metal', '#8a93a0') with a colour of your own
+```
+
+The names: `matte`, `plastic`, `rubber`, `metal`, `steel`, `brass`, `copper`, `glass`, `glow`. The camera may be perspective or orthographic.
 
 `Light.render` takes `{ ao, edge, glow }` as a last argument (1, .2, .55) when a scene needs more or less of a layer.
 
 ## What it costs
 
-At 1080x1920 on a laptop's built-in graphics the pass took 17 ms a frame (38 ms with it, 21 ms without). It draws the scene twice and has seven small passes. That is fine for a render and close to the limit for a live preview at 30 frames a second.
+At 1080x1920 on a laptop's built-in graphics the pass took 17 ms a frame (38 ms with it, 21 ms without). It draws the scene twice and has seven small passes. That is fine for a render and close to the limit for a live preview at 30 frames a second. Without a graphics card (a server, a container) Chrome computes it on the processor: a frame of the sketch took 0.8 s instead of 0.25 s. The block worlds do not use the pass, their light is computed once.
 
 ## Mistakes
 

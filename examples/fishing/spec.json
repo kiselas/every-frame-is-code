@@ -1,0 +1,55 @@
+{
+  "id": "fishing",
+  "title": "It is not about the fish",
+  "lang": "en",
+  "genre": "sketch",
+  "thesis": "A man who has never caught a fish has a philosophy about it, until the first fish.",
+  "hook": "What do two people do in a boat for six hours?",
+  "format": { "W": 1080, "H": 1920, "FPS": 30 },
+  "tempo": 112,
+  "voice": null,
+  "style": { "mix": "felt-evening", "themes": ["paper", "blueprint"], "statementSize": 94 },
+  "music": { "seed": 11, "key": "G major", "style": "chill", "gain": 0.4 },
+  "hud": { "kind": "none" },
+  "shots": [
+    {
+      "id": "lake", "beats": 6, "claim": "identity", "energy": 0.2,
+      "say": { "text": "HOUR SIX|*OF SILENCE.*", "start": 0.1, "payoff": { "$beat": 1.5 } },
+      "picture": { "block": "sketch", "cast": { "kid": "nika", "pro": "tiko" }, "set": "fishing", "prop": "fish", "frame": "wide" }
+    },
+    {
+      "id": "doubt", "beats": 10, "claim": "change", "energy": 0.3, "in": "cut",
+      "picture": { "block": "sketch", "cast": { "kid": "nika", "pro": "tiko" }, "set": "fishing", "prop": "fish", "frame": "two", "lines": [
+        { "who": "kid", "text": "There is no fish here.", "act": "sigh", "react": "deadpan" },
+        { "who": "pro", "text": "The lake is testing us.", "act": "think", "react": "doubt" }
+      ] }
+    },
+    {
+      "id": "question", "beats": 12, "claim": "change", "energy": 0.4, "in": "cut",
+      "picture": { "block": "sketch", "cast": { "kid": "nika", "pro": "tiko" }, "set": "fishing", "prop": "fish", "lines": [
+        { "who": "kid", "text": "How many have you caught in eleven years?", "act": "ask", "react": "freeze" },
+        { "who": "pro", "text": "It was never about the fish.", "act": "proud", "react": "deadpan" }
+      ] }
+    },
+    {
+      "id": "bite", "beats": 7, "claim": "change", "energy": 0.9, "in": "cut",
+      "picture": { "block": "sketch", "cast": { "kid": "nika", "pro": "tiko" }, "set": "fishing", "prop": "fish", "frame": "wide", "lines": [
+        { "who": "kid", "text": "Behind you.", "at": { "$beat": 3 }, "act": "deadpan", "react": "shock" , "cue": "on" }
+      ] },
+      "sfx": [{ "at": { "$beat": 3.5 }, "kind": "whoosh" }]
+    },
+    {
+      "id": "button", "beats": 9, "claim": "change", "energy": 0.5, "in": "cut",
+      "picture": { "block": "sketch", "cast": { "kid": "nika", "pro": "tiko" }, "set": "fishing", "prop": "fish", "on": true, "frame": "two", "lines": [
+        { "who": "pro", "text": "Fine. It is about the fish.", "punch": true, "act": "cheer", "react": "viewer" }
+      ] },
+      "sfx": [{ "at": { "$beat": 1.5 }, "kind": "ping" }]
+    }
+  ],
+  "post": {
+    "title": "It is not about the fish",
+    "description": "Six hours in a boat, one philosophy, one fish.",
+    "tags": ["comedy", "animation", "creativecoding"],
+    "cover": { "shot": "bite", "at": 2.8 }
+  }
+}

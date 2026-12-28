@@ -20,8 +20,10 @@
       "say": { "text": "WHAT IS INSIDE|*A FLASHLIGHT?*", "start": 0.1, "payoff": { "$beat": 2 } },
       "picture": {
         "block": "teardown",
+        "light": "day",
         "area": [80, 540, 880, 950],
         "open": false,
+        "real": { "$beat": 3 },
         "parts": [
           {
             "id": "lens",
@@ -45,6 +47,7 @@
           {
             "id": "led",
             "shape": "cap",
+            "mat": "glow",
             "d": 15,
             "h": 7,
             "round": 0.9,
@@ -123,6 +126,7 @@
       ],
       "picture": {
         "block": "teardown",
+        "light": "day",
         "area": [80, 540, 880, 950],
         "open": { "$beat": 1 },
         "dur": 2,
@@ -159,6 +163,7 @@
           {
             "id": "led",
             "shape": "cap",
+            "mat": "glow",
             "d": 15,
             "h": 7,
             "round": 0.9,
@@ -239,6 +244,7 @@
       "say": { "text": "EIGHT PARTS,|*A FLASHLIGHT.*", "start": 0.2, "payoff": { "$beat": 4.5 } },
       "picture": {
         "block": "teardown",
+        "light": "day",
         "area": [80, 540, 880, 950],
         "open": -1,
         "close": 0,
@@ -276,6 +282,7 @@
           {
             "id": "led",
             "shape": "cap",
+            "mat": "glow",
             "d": 15,
             "h": 7,
             "round": 0.9,

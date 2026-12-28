@@ -68,7 +68,8 @@ function edit(){
   const labels={skin:'Основа',hair:'Волосы',outfit:'Одежда',accent:'Акцент',trim:'Отделка',iris:'Глаза',
     classic:'Классика',suit:'Скафандр',apron:'Фартук',jacket:'Куртка',none:'Нет',headphones:'Наушники',
     star:'Звезда',studs:'Серьги',antenna:'Антенна',beret:'Берет',visor:'Козырёк',beanie:'Шапка',
-    bob:'Каре',sweep:'Чёлка',quiff:'Хохолок',puffs:'Пучки',auto:'Авто',speaker:'Говорящий',listener:'Слушатель',wide:'Общий'};
+    bob:'Каре',sweep:'Чёлка',quiff:'Хохолок',puffs:'Пучки',crop:'Короткая',bun:'Гулька',bald:'Лысина',vest:'Жилет',uniform:'Форма',coat:'Халат',cardigan:'Кардиган',courier:'Курьер',
+    cap:'Фуражка',snapback:'Кепка',ushanka:'Ушанка',headscarf:'Платок',helmet:'Каска',medcap:'Медицинская шапочка',glasses:'Очки',moustache:'Усы',beard:'Борода',auto:'Авто',speaker:'Говорящий',listener:'Слушатель',wide:'Общий'};
   const gestures='Слушает|Спрашивает|Объясняет|Согласие|Отказ|Просит|Предлагает|Заказывает|Шепчет|Перебивает|Успокаивает|Настаивает|Любопытство|Думает|Сомнение|Недоумение|Догадка|Удивление|Изумление|Восхищение|Взгляд вверх|Ищет|Рассматривает|Подозрение|Радость|Смех|Гордость|Благодарность|Смущение|Облегчение|Волнение|Ликование|Игривость|Ухмылка|Скука|Тревога|Отпрянул|Паника|Ловит|Неловкость|Извинение|Грусть|Гнев|Пожимает плечами'.split('|');
   Acting.names.forEach((name,i)=>labels[name]=gestures[i]);
   const fill=(id,keys,fn=k=>labels[k])=>$(id).replaceChildren(...keys.map(k=>new Option(fn(k),k)));
@@ -125,9 +126,9 @@ function edit(){
   }
   function person(){
     const p=profiles[role];
-    for(const [key,values] of Object.entries(Puppets.options[p.type]))fill(key,values);
-    for(const key of ['name','preset','intensity','costume','accessory','haircut',...fields])$(key).value=p[key];
-    $('haircut').disabled=p.type==='bot';
+    for(const [key,values] of Object.entries({face:['none'],...Puppets.options[p.type]}))fill(key,values);
+    for(const key of ['name','preset','intensity','costume','accessory','haircut','face',...fields])$(key).value=p[key]??'none';
+    $('haircut').disabled=$('face').disabled=p.type==='bot';
     seek(0,role);
   }
   function line(){

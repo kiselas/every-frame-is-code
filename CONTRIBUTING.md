@@ -26,6 +26,8 @@ node runtime/test/teardown.check.mjs        # the teardown block
 node runtime/test/voxel.check.mjs           # the voxel block: pixels, labels, frame time
 node render/test/preflight.check.mjs         # the check before a render, the font cache, raw capture at half size
 node runtime/test/sketch.check.mjs          # the sketch block: bubbles, staging, the same pixels at the same time
+node runtime/test/scene.check.mjs           # the scene block: every place, staging and camera
+node runtime/test/look.check.mjs            # the looks and the living backgrounds: same pixels, readable text
 node render/test/studies.check.mjs          # the gallery examples
 node render/test/dialogue.check.mjs
 node render/test/moon.check.mjs

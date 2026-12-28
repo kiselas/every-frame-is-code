@@ -147,6 +147,7 @@ test('overlap: boxes of different kinds above 8% of the smaller fail; same kind,
 test('hook: a say or subtitle box by 2 s passes; later, never, or only a caption fails', () => {
   assert.equal(Q.checkHook([at(0, box('hud', 0, 0, 10, 10)), at(1.5, box('say', 0, 0, 10, 10, 'WHY?'))], film()).status, 'PASS');
   assert.equal(Q.checkHook([at(2, box('subtitle', 0, 0, 10, 10, 'why'))], film()).status, 'PASS');
+  assert.equal(Q.checkHook([at(.3, box('words', 0, 0, 10, 10, 'WHEN YOU'))], film()).status, 'PASS');
   const late = Q.checkHook([at(0), at(2.25, box('say', 0, 0, 10, 10, 'WHY?'))], film());
   assert.equal(late.status, 'FAIL');
   assert.equal(late.severity, 'fail');

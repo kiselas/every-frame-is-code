@@ -28,6 +28,7 @@ function allText(o, out = []) {
 }
 
 function create(spec, voice) {
+  spec = Timing.staged(spec);
   const T = Timing.resolve(spec, voice);
   const fmt = { W: 1080, H: 1920, FPS: 30, ...(spec.format || {}) }, style = spec.style || {};
   const display = style.display || 'Oswald', mono = style.mono || 'IBM Plex Mono';
@@ -58,9 +59,11 @@ function create(spec, voice) {
   }
 
   // ---------------------------------------------------------------- pictures: layers of blocks, anchors resolved to local seconds once
+  if (spec.mouths && global.Tracks) global.Tracks.voice(spec.mouths.mouth, spec.mouths.fps);
+  const PICTURES = Timing.follow(spec.shots.map((sh, i) => sh.picture && (Array.isArray(sh.picture) ? sh.picture : [sh.picture]).map(p => T.resolveDeep(i, p))), T.shots.map(s => s.dur));
   function pictureOf(i, pic) {
     if (!pic) return undefined;
-    const layers = (Array.isArray(pic) ? pic : [pic]).map(p => T.resolveDeep(i, p));
+    const layers = PICTURES[i];
     return (ctx, s, f) => {
       if (!global.Blocks) throw new Error('blocks.js is not loaded');
       for (const p of layers) global.Blocks.draw(ctx, s, f, p, p.area ? areaOf(p.area, f) : f.band);
@@ -124,11 +127,15 @@ function create(spec, voice) {
     else if (kind === 'ping') A.ping(ac, t, out, { g: g ?? .18 });
     else if (kind === 'tick') A.tick(ac, t, out, g ?? .12);
     else if (kind === 'print') for (let k = 0; k < (o.count ?? 20); k++) A.tick(ac, t + k * (o.every ?? .2), out, g ?? .1, 2200 + (k % 3) * 400);
+    else if (global.Foley && global.Foley.KINDS.includes(kind)) global.Foley.play(ac, t, out, kind, o);
     else throw new Error(`unknown sfx kind "${kind}"`);
   }
   const SFX = [];
   const recorded = k => !!(spec.sfx && spec.sfx[k] && spec.sfx[k].file);        // a kind with a recording is mixed by render/make.mjs (sfx-fit.mjs), not synthesized here
   spec.shots.forEach((sh, i) => (sh.sfx || []).forEach(e => { if (!recorded(e.kind)) SFX.push({ t: T.shots[i].start + T.anchor(i, e.at ?? 0), kind: e.kind, o: e }); }));
+  // a body that lands is heard: the scene knows when (48-scene.md). "sounds": false in the scene, or an effect of the author's own near it, keeps it quiet
+  const NOISY = { scene: global.Stage, cardtable: global.CardTable };
+  PICTURES.forEach((list, i) => { for (const p of list || []) { const lib = p && NOISY[p.block]; if (lib && p.sounds !== false) for (const e of lib.sounds(p, T.shots[i].dur, T.shots[i].start)) { const t = T.shots[i].start + e.at; if (!recorded(e.kind) && !SFX.some(x => x.kind === e.kind && Math.abs(x.t - t) < (lib === global.Stage ? .25 : .08))) SFX.push({ t, kind: e.kind, o: e }); } } });
   function score(ac, bus, f, at) {
     const zero = at(f.DURATION) - f.DURATION, now = ac.currentTime || 0;       // film time -> context time, also mid-film in the live preview
     if (SCORE) global.Chip.playScore(ac, 0, bus.out, SCORE, { timeOf: b => zero + f.time(b), from: now, gain: mu.gain ?? .55 });
@@ -144,6 +151,7 @@ function create(spec, voice) {
     }));
     const sd = { id: sh.id, beats: T.shots[i].beats, ...(sh.chapter !== undefined ? { chapter: sh.chapter } : {}), ...(sh.theme ? { theme: sh.theme } : {}), ...(sh.hud === false ? { hud: false } : {}) };
     if (set) sd.set = set;
+    const back = sh.backdrop ?? style.backdrop; if (global.Look && global.Look.on(back)) sd.backdrop = global.Look.backdrop(back);
     const tr = transition(spec, themeOf, sh, i ? spec.shots[i - 1].theme : undefined); if (tr && i) sd.in = tr;
     const pic = pictureOf(i, sh.picture); if (pic) sd.draw = pic;
     if (sh.say) sd.say = [].concat(sh.say).map(s => sayOf(i, s));
@@ -152,13 +160,16 @@ function create(spec, voice) {
 
   const voiceCfg = voice ? { words: voice.words, phrases: voice.phrases, offset: spec.voice?.offset || 0, ...(spec.voice?.src ? { src: spec.voice.src } : {}), ...(spec.voice?.subtitles || {}) } : undefined;
   const fonts = [`700 100px "${display}"`, `500 30px "${mono}"`, `600 30px "${mono}"`];
+  if (spec.motion && global.Motion) global.Motion.set(spec.motion);
   const f = Film.create({
+    ...(global.AvatarData ? { assets: [global.Avatar.ready()] } : {}),
     W: fmt.W, H: fmt.H, FPS: fmt.FPS, tempo: T.bpm,
     // sides, top, bottom: the HUD (a year and a rail) takes the top, so statements start lower when there is one
     ...(spec.safe ? { safe: spec.safe } : fmt.H > fmt.W && hudCfg.kind !== 'none' ? { safe: [.07, .17, .22] } : {}),
     type: { display: `"${display}", sans-serif`, mono: `"${mono}", monospace` }, fonts,
     fontText: style.fontText || allText([spec, voice && voice.words]).join(' ') + ' 0123456789 .,:;?!«»№·—-–→',
     themes, theme: style.theme || Object.keys(themes)[0], initial: firstSet, tween: 1,
+    ...(global.Look && global.Look.on(style.look) ? { post: global.Look.post(style.look) } : {}),
     hud, score: (SCORE || SFX.length) ? score : undefined, voice: voiceCfg, shots, duration: T.duration,
   });
   global.__short = { spec, timing: { duration: T.duration, bpm: T.bpm, shots: T.shots.map(s => ({ id: s.id, start: s.start, end: s.end, phrases: s.phrases })) } };

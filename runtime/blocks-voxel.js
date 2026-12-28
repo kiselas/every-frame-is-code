@@ -1,15 +1,15 @@
 // The voxel recipe of the short factory (42-voxel.md): one block, `voxel`, draws a small world built of cubes and gives it life with a few moves
-// placed in time: build, clear, paint, look, name, ride. The world is data (runtime/voxel.js); a picture is a pure function of local time.
-// needs: voxel.js
+// placed in time: build, clear, paint, look, name, ride, light. The world is data (runtime/voxel.js); a picture is a pure function of local time.
+// needs: light.js, voxel.js
 (function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory(require('./blocks.js'), require('./voxel.js')); else factory(root.Blocks, root.Voxel);
-})(typeof self !== 'undefined' ? self : this, function (Blocks, Voxel) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./blocks.js'), require('./voxel.js'), require('./light.js')); else factory(root.Blocks, root.Voxel, root.Light);
+})(typeof self !== 'undefined' ? self : this, function (Blocks, Voxel, Light) {
 'use strict';
 
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, p) => a + (b - a) * p;
 const inOut = p => p < .5 ? 4 * p * p * p : 1 - (-2 * p + 2) ** 3 / 2, out = p => 1 - (1 - p) ** 3;
 const seg = (t, a, d) => d > 0 ? clamp((t - a) / d) : t >= a ? 1 : 0;
-const DO = { build: ['part', 'order', 'how'], clear: ['part', 'order', 'how'], paint: ['part', 'of', 'order'], look: ['yaw', 'pitch', 'zoom', 'on'], name: ['part', 'label', 'out', 'dim'], ride: ['part', 'by', 'path', 'loop', 'swing', 'ease'] };
+const DO = { build: ['part', 'order', 'how'], clear: ['part', 'order', 'how'], paint: ['part', 'of', 'order'], look: ['yaw', 'pitch', 'zoom', 'on'], name: ['part', 'label', 'out', 'dim'], ride: ['part', 'by', 'path', 'loop', 'swing', 'ease'], light: ['to'] };
 
 // a world is an object, or the name of one of the spec's own "worlds": several shots then share it
 function worldOf(w) {
@@ -40,17 +40,30 @@ function rides(moves, t) {
 }
 const middle = (M, id) => { const c = M.parts[M.partOf(id)].cells, lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; for (const i of c) for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], M.pos[i * 3 + k]); hi[k] = Math.max(hi[k], M.pos[i * 3 + k] + 1); } return lo.map((v, k) => (v + hi[k]) / 2); };
 
+const rgba = (h, a) => { let s = h.slice(1); if (s.length === 3) s = [...s].map(c => c + c).join(''); return `rgba(${[0, 2, 4].map(i => parseInt(s.slice(i, i + 2), 16)).join()},${a})`; };
+/** The page around the world takes the shade of the mood and a pool of light, as strong as the text of the theme can bear (Light.bounds). */
+const rooms = new Map();
+function room(ctx, f, T, mood, k, x, y, r) {
+  if (mood === 'day' || k <= 0) return;
+  const id = [mood, T.bg, T.ink, T.accent].join(); if (!rooms.has(id)) rooms.set(id, Light.bounds(mood, T));
+  const b = rooms.get(id), m = Light.MOODS[mood], A = ctx.globalAlpha; ctx.save();
+  ctx.globalAlpha = A * k; const g = ctx.createRadialGradient(x, y, 0, x, y, r * 1.9); for (const s of [0, .2, .4, .6, .8, 1]) g.addColorStop(s, rgba(m.wall[0], b.wall * (1 - .8 * Math.exp(-((s * 1.9) ** 2))))); ctx.fillStyle = g; ctx.fillRect(0, 0, f.W, f.H);
+  const p = ctx.createRadialGradient(x, y, 0, x, y, r * 1.9); for (const s of [0, .2, .4, .6, .8, 1]) p.addColorStop(s, rgba(m.pool[0], s === 1 ? 0 : b.pool * Math.exp(-((s * 1.9) ** 2)))); ctx.fillStyle = p; ctx.fillRect(0, 0, f.W, f.H);
+  ctx.restore();
+}
+
 Blocks.register('voxel', {
   claim: 'structure, mechanism, identity, change, location, part of a whole, comparison',
   doc: 'A small world built of cubes, seen from above at an angle. It is described as parts (a box, a house, a tree, an island, layers of letters) and moves: parts are built cube by cube or change their material, the camera turns or comes closer, a part is named by a label whose line touches it, a part rides along a path. Without an area it takes the full width of the frame.',
   params: {
     world: { type: 'object', required: true, doc: '{ materials?, parts: [{ id, make, at: [x, y, z], of, ... }] } (42-voxel.md), or the name of a world in the "worlds" of the spec' },
-    moves: { type: 'array', default: [], doc: "[{ do: 'build' | 'clear' | 'paint' | 'look' | 'name' | 'ride', at: seconds, dur?: seconds, part?, ... }]: what happens and when; every at can be an anchor" },
+    moves: { type: 'array', default: [], doc: "[{ do: 'build' | 'clear' | 'paint' | 'look' | 'name' | 'ride' | 'light', at: seconds, dur?: seconds, part?, ... }]: what happens and when; every at can be an anchor" },
     hide: { type: 'array', default: [], doc: 'ids of the parts that are not there in this shot (a part with a build is absent until it starts)' },
     yaw: { type: 'number', default: 40, doc: 'the camera direction in degrees: 0 looks at the z+ side, 90 at the x+ side, 45 at the corner between them' },
     pitch: { type: 'number', default: 30, doc: 'how far the camera looks down, in degrees: 20 is a street, 50 a map' },
     zoom: { type: 'number', default: 1, doc: '1: the whole world fits the picture; 2: twice as close' },
     on: { type: 'string', doc: 'the part the camera looks at (default: the whole world)' },
+    light: { type: 'string', default: 'day', doc: `the light of the world: ${Object.keys(Light.MOODS).join(', ')} (44-light.md). In every mood but day the cubes of a glowing material light what is around them. The move { do: 'light', to, at, dur } changes it` },
     drift: { type: 'number', default: 1.6, doc: 'the slow turn of the camera, degrees a second, so that a held picture stays alive; 0 stops it' },
   },
   sample: {
@@ -92,7 +105,18 @@ Blocks.register('voxel', {
     const names = moves.filter(m => m.do === 'name' && t >= m.at).map(m => ({ ...m, ids: [].concat(m.part), q: out(seg(t, m.at, .35)) * (m.out === undefined ? 1 : 1 - seg(t, m.out + p.at, .3)) })).filter(m => m.q > 0);
     const dims = names.filter(m => m.dim !== false), focus = dims.length ? { ids: dims.flatMap(m => m.ids), q: Math.max(...dims.map(m => m.q)) } : null;
     const key = [T.bg, T.ink, T.accent, T.card, ...loose].join('|');
-    let P = own.painters.get(key); if (!P) { P = Voxel.painter(M, { colors: T, loose }); own.painters.set(key, P); }
+    // the parts that a paint move turns into lamps; the mood now, and the one it is changing to
+    const glowing = {}; for (const m of moves) if (m.do === 'paint' && M.mats[M.matOf(m.of)].kind === 'glow') for (const id of [].concat(m.part)) glowing[id] = m.of;
+    const painter = mood => { const k = `${key}|${mood}|${mood === 'day' ? '' : JSON.stringify(glowing)}`; let P = own.painters.get(k); if (!P) own.painters.set(k, P = Voxel.painter(M, { colors: T, loose, light: mood, glowing })); return P; };
+    let mood = p.light, next = null, turn = 0;
+    for (const m of moves.filter(m => m.do === 'light').sort((a, b) => a.at - b.at)) { if (!Light.MOODS[m.to]) throw new Error(`block "voxel": no light "${m.to}" (${Object.keys(Light.MOODS).join(', ')})`); if (t < m.at) break; if (next) mood = next; next = m.to; turn = inOut(seg(t, m.at, m.dur ?? 1.5)); if (turn >= 1) { mood = next; next = null; } }
+    if (!Light.MOODS[mood]) throw new Error(`block "voxel": no light "${mood}" (${Object.keys(Light.MOODS).join(', ')})`);
+    if (free) { const r = Math.min(stage.w, stage.h) * .62; room(ctx, f, T, mood, next ? 1 - turn : 1, X, Y, r); if (next) room(ctx, f, T, next, turn, X, Y, r); }
+    const P = { paint(x, view) {
+      painter(mood).paint(x, view); if (!next) return;
+      const m = x.getTransform(), w = x.canvas.width, h = x.canvas.height, L = layer(w, h, 1), y = L.getContext('2d'); y.setTransform(1, 0, 0, 1, 0, 0); y.globalAlpha = 1; y.clearRect(0, 0, w, h); y.setTransform(m); painter(next).paint(y, view);
+      x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha *= turn; x.drawImage(L, 0, 0, w, h, 0, 0, w, h); x.restore();
+    } };
     const view = { x: X, y: Y, scale: S, centre: now.c, cam, prog, how, paint: Voxel.painted(M, moves, t), t, ride, focus };
 
     // ---- a close view runs past the picture: it fades under the statement (and at the bottom of an area), and runs on to the end of the frame
@@ -137,7 +161,7 @@ Blocks.register('voxel', {
   },
 });
 const lerpMid = lines => { let a = 1e9, b = -1e9; for (const l of lines) for (const q of l) { a = Math.min(a, q[0]); b = Math.max(b, q[0]); } return (a + b) / 2; };
-let sheet = null;
-function layer(w, h) { if (!sheet || sheet.width < w || sheet.height < h) sheet = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(w, h) : Object.assign(document.createElement('canvas'), { width: w, height: h }); return sheet; }
+const sheets = [];
+function layer(w, h, n = 0) { let sheet = sheets[n]; if (!sheet || sheet.width < w || sheet.height < h) sheet = sheets[n] = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(w, h) : Object.assign(document.createElement('canvas'), { width: w, height: h }); return sheet; }
 return { rides };
 });

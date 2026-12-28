@@ -7,7 +7,7 @@
     "SKETCH (15-30 s, 4-6 shots): two characters, one place, one joke. Read 43-sketch.md.",
     "Write the punchline first, then the shortest road to it. Every line that does not lead there goes.",
     "Repeat the same cast, in the same order, and the same set in every shot. Left is the first name of the cast.",
-    "Designs: nika, lika, kai, sora (people), beep, tiko, uno, pico (robots). Sets: plain, door, office, cafe. Props: cup, plant, laptop, box, phone.",
+    "Characters, places and mixtures: node render/new.mjs --pieces. They walk, fall and sit in --look scene (48-scene.md); here they talk behind a counter.",
     "A line has at most 10 words; the punchline and the last line at most 7. Leave out \"at\" and a line waits until the one before it has been read.",
     "The film is silent: read the lines aloud once, then only look at them. A joke that needs a tone of voice is the wrong joke.",
     "Replace every TODO, then: node render/lint-spec.mjs spec.json."

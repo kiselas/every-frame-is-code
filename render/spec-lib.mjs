@@ -19,7 +19,7 @@ const Timing = require('../runtime/timing.js');
 // ---------------------------------------------------------------- vocabulary
 export const CLAIMS = ['magnitude', 'comparison', 'change', 'part', 'ranking', 'mechanism', 'structure', 'location', 'identity', 'typographic'];
 export const TRANSITIONS = ['cut', 'push-up', 'push-down', 'dip', 'flash', 'punch', 'fade', 'zoom', 'iris', 'wipe'];
-export const SFX_KINDS = ['stamp', 'impact', 'whoosh', 'tick', 'riser', 'ping', 'print'];
+export const SFX_KINDS = ['stamp', 'impact', 'whoosh', 'tick', 'riser', 'ping', 'print', ...createRequire(import.meta.url)('../runtime/foley.js').KINDS];
 export const HUD_KINDS = ['rail', 'counter', 'none'];
 
 // The table of chapter 34: the promise, the length in seconds, the text budget in words (statements and captions), and a plausible number of shots.
@@ -37,6 +37,7 @@ export const GENRES = [
   { name: 'teardown', promise: 'See what is inside X', length: [20, 45], words: [16, 60], shots: [3, 6] },
   { name: 'beat-cut', promise: 'Feel this', length: [12, 30], words: [5, 40], shots: [6, 14] },
   { name: 'loop', promise: 'Watch this turn', length: [5, 15], words: [0, 6], shots: [1, 3] },
+  { name: 'remake', promise: 'The same joke, drawn anew', length: [3, 180], words: [0, 400], shots: [1, 80] },
   { name: 'sketch', promise: 'Two characters, one joke', length: [15, 30], words: [4, 65], shots: [4, 6] },
 ];
 export const genreByName = name => GENRES.find(g => g.name === name);
@@ -155,9 +156,13 @@ export function lintSpec(spec, { voice = null, blocks = null, voiceText = null, 
   if (!spec.genre) err('required', null, '"genre" is missing', `one of: ${GENRES.map(g => g.name).join(', ')}`);
   else if (!genre) err('genre', null, `unknown genre "${spec.genre}"`, `one of: ${GENRES.map(g => g.name).join(', ')}`);
   if (!Array.isArray(spec.shots) || !spec.shots.length) { err('required', null, '"shots" is missing or empty', 'add the shots: node render/new.mjs shows a skeleton'); return result(); }
+  const written = spec; spec = Timing.staged(spec);                                            // "scene" of the spec belongs to every shot (48-scene.md)
   const shots = spec.shots;
   const voiced = !!spec.voice;
   const name = (s, i) => (s && typeof s.id === 'string' && s.id) || `#${i}`;
+
+  // ---- the scene has a clock of its own: an anchor would mean another second in every shot
+  if (isObj(written.scene)) for (const [p, a] of anchorsIn(written.scene)) err('scene', null, `scene.${p}: ${JSON.stringify(a)} is an anchor of a shot, and the scene is one for all shots`, 'give seconds of the scene, or leave "at" out: the act follows the one before it');
 
   // ---- the voice engine
   if (voiced && spec.voice.engine !== undefined && !Object.hasOwn(ENGINES, spec.voice.engine)) err('voice', null, `unknown voice engine "${spec.voice.engine}"`, `one of ${Object.keys(ENGINES).join(', ')} (node render/voice.mjs --engines)`);
@@ -187,7 +192,7 @@ export function lintSpec(spec, { voice = null, blocks = null, voiceText = null, 
     if (typeof s.id !== 'string' || !s.id) err('required', id, 'the shot has no "id"', 'give it a short unique label');
     else if (seen.has(s.id)) err('shot-id', id, `the shot id "${s.id}" is used twice`, 'ids must be unique (they name stills and --shot)');
     seen.add(s.id);
-    if (!s.claim) err('required', id, 'the shot has no "claim"', `one of: ${CLAIMS.join(', ')} (35-infographics.md)`);
+    if (!s.claim) { if (spec.genre !== 'remake') err('required', id, 'the shot has no "claim"', `one of: ${CLAIMS.join(', ')} (35-infographics.md)`); }
     else if (!CLAIMS.includes(s.claim)) err('claim', id, `unknown claim "${s.claim}"`, `one of: ${CLAIMS.join(', ')}`);
     // phrases: covered in order, each used once
     if (s.phrases !== undefined) {
@@ -325,7 +330,7 @@ export function lintSpec(spec, { voice = null, blocks = null, voiceText = null, 
 
   // ---- the hook
   const first = shots[0];
-  if (isObj(first) && spec.genre !== 'loop') {
+  if (isObj(first) && !['loop', 'remake'].includes(spec.genre)) {
     const hid = name(first, 0);
     if (!statementsOf(first).length) err('hook-statement', hid, 'the first shot has no statement (say.text, or a type block)', 'the question must be in words by second 2: a title card is not a hook');
     else if (T) {
@@ -481,13 +486,40 @@ export function lintSpec(spec, { voice = null, blocks = null, voiceText = null, 
         all.forEach((s, i) => { if (statementsOf(s).length) err('genre-card', where(i), 'loop: the shot has text (a loop has no say, or a single line that stays)', 'remove "say"'); });
         break;
       case 'sketch': {                                                         // the rules live next to the block: runtime/blocks-sketch.js, 43-sketch.md
-        blockFiles();
+        blockFiles(); if (shots.some(s => isObj(s) && blocksOf(s).some(b => b.block === 'scene')) && !shots.some(s => isObj(s) && blocksOf(s).some(b => b.block === 'sketch'))) break;      // whole characters: checked below, in every genre
         const shown = shots.map((s, i) => ({ id: name(s, i), says: isObj(s) ? statementsOf(s).reduce((k, st) => k + wordsOf(st.text).length, 0) : 0, pictures: isObj(s) ? blocksOf(s).filter(b => b.block === 'sketch').map(b => { try { return T ? T.resolveDeep(i, b) : b; } catch { return b; } }) : [] }));
         for (const r of require('../runtime/blocks-sketch.js').review(shown, T && T.shots.map(x => x.dur))) (r.level === 'error' ? err : warn)(r.rule, r.shot, r.message, r.fix);
         break;
       }
       default: break;
     }
+    // the scenes (48-scene.md): the script, the reading times and the falls, on the clock the shots give them
+    if (shots.some(s => isObj(s) && blocksOf(s).some(b => b.block === 'scene'))) {
+      blockFiles(); const local = shots.map((s, i) => isObj(s) ? blocksOf(s).filter(b => b.block === 'scene').map(b => { try { return T ? T.resolveDeep(i, b) : b; } catch { return b; } }) : []), timed = T ? Timing.follow(local, T.shots.map(x => x.dur)) : local, told = new Set();
+      for (const r of require('../runtime/blocks-stage.js').review(shots.map((s, i) => ({ id: name(s, i), pictures: timed[i] })), T && T.shots.map(x => x.dur))) { if (told.has(r.message)) continue; told.add(r.message); (r.level === 'error' ? err : warn)(r.rule, r.shot, r.message, r.fix); }
+    }
+    // the play block (52, 57, 60): what is wrong in the picture, and feelings too small to be seen
+    if (shots.some(s => isObj(s) && blocksOf(s).some(b => b.block === 'play'))) {
+      blockFiles(); const told = new Set(), list = shots.map((s, i) => ({ id: name(s, i), dur: T ? T.shots[i].dur : undefined, start: T ? T.shots[i].start : 0, pictures: isObj(s) ? blocksOf(s).filter(b => b.block === 'play').map(b => { try { return T ? T.resolveDeep(i, b) : b; } catch { return b; } }) : [] }));
+      for (const r of require('../runtime/blocks-play.js').review(list, isObj(spec.format) ? spec.format : {})) { const k = r.shot + r.message; if (told.has(k)) continue; told.add(k); (r.level === 'error' ? err : warn)(r.rule, r.shot, r.message, r.fix); }
+    }
+    // drawn people (65-drawn.md): names, and bodies that cannot do it
+    if (shots.some(s => isObj(s) && blocksOf(s).some(b => b.block === 'drawn'))) {
+      blockFiles(); const told = new Set(), list = shots.map((s, i) => ({ id: name(s, i), dur: T ? T.shots[i].dur : undefined, pictures: isObj(s) ? blocksOf(s).filter(b => b.block === 'drawn').map(b => { try { return T ? T.resolveDeep(i, b) : b; } catch { return b; } }) : [] }));
+      for (const r of require('../runtime/blocks-drawn.js').review(list)) { const k = r.shot + r.message; if (told.has(k)) continue; told.add(k); (r.level === 'error' ? err : warn)(r.rule, r.shot, r.message, r.fix); }
+    }
+    // the card table (63-hands.md): the tricks and the length of the shot have to agree
+    if (shots.some(s => isObj(s) && blocksOf(s).some(b => b.block === 'cardtable'))) {
+      blockFiles(); const list = shots.flatMap((s, i) => isObj(s) ? blocksOf(s).filter(b => b.block === 'cardtable').map(b => ({ id: name(s, i), dur: T ? T.shots[i].dur : undefined, start: T ? T.shots[i].start : 0, picture: b })) : []);
+      for (const r of require('../runtime/blocks-cardtable.js').review(list)) (r.level === 'error' ? err : warn)(r.rule, r.shot, r.message, r.fix);
+    }
+    // a light that does not exist (44-light.md); the sketch checks its own
+    { const { MOODS } = require('../runtime/light.js'), moods = Object.keys(MOODS);
+      shots.forEach((s, i) => { if (isObj(s)) for (const b of blocksOf(s)) if (['teardown', 'voxel'].includes(b.block)) for (const l of [b.light, ...arr(b.moves).filter(m => isObj(m) && m.do === 'light').map(m => m.to ?? 'none')]) if (l !== undefined && !moods.includes(l) && !hasTodo(String(l))) err('light', where(i), `${b.block}: unknown light ${JSON.stringify(l)}`, `one of: ${moods.join(', ')}`); }); }
+    // the finish of the film, the backdrops and the mixture (46-looks.md)
+    { const style = isObj(spec.style) ? spec.style : {}, themes = arr(style.themes).filter(isObj).flatMap(t => Object.values(t));
+      if (style.mix !== undefined && !Object.hasOwn(Styles.MIXES, style.mix)) err('look', null, `unknown mixture ${JSON.stringify(style.mix)}`, `one of: ${Object.keys(Styles.MIXES).join(', ')}`);
+      for (const r of require('../runtime/look.js').problems(style, shots.filter(isObj), themes)) (r.level === 'error' ? err : warn)('look', r.shot, r.message, r.fix); }
     // the ending calls back to the first frame (rule 9)
     if (n > 1 && isObj(first) && isObj(shots[n - 1])) {
       const a = new Set(collectBlocks(first.picture).map(b => b.block)), b = collectBlocks(shots[n - 1].picture).map(x => x.block);
@@ -497,7 +529,7 @@ export function lintSpec(spec, { voice = null, blocks = null, voiceText = null, 
 
   // ---- TODO
   const todo = new Map();
-  for (const p of todosIn(spec)) {
+  for (const p of todosIn(written)) {
     const m = /^shots\[(\d+)\]/.exec(p), key = m ? name(shots[+m[1]], +m[1]) : p.split(/[.[]/)[0];
     if (!todo.has(key)) todo.set(key, { shot: !!m, paths: [] });
     todo.get(key).paths.push(m ? p.replace(/^shots\[\d+\]\.?/, '') : p);

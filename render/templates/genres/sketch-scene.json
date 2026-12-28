@@ -1,0 +1,70 @@
+{
+  "id": "new-video",
+  "title": "TODO: working title",
+  "lang": "en",
+  "genre": "sketch",
+  "note": [
+    "SKETCH, A SCENE (12-30 s, 4-7 shots): whole characters in a place, something physical happens, one line answers it. Read 48-scene.md.",
+    "\"scene\" is told once: the place, the staging, the cast, what happens. The shots only film it: a camera, and if you want an overlay, slow motion, a replay.",
+    "node render/new.mjs --pieces lists the characters, the cats and dogs, the places, the stagings, the moves, the things, the ready jokes, the cameras and the mixtures.",
+    "A cat or a dog stands in \"cast\" by its name (49-pets.md). A thing changes hands with one act: \"do\": \"give\", \"what\": \"cake\", \"to\": \"ann\" (50-things.md). A whole joke is one line: \"gag\": \"knock-off\" (51-gags.md).",
+    "First everything is dull and normal, then it happens, then one of them does not care. The fall is seen whole once, and once more in slow motion.",
+    "Seconds are found by themselves: an act follows the one before it. Change the acts first, then the lengths of the shots: the linter says which line is cut.",
+    "Replace every TODO, then: node render/lint-spec.mjs spec.json."
+  ],
+  "thesis": "TODO: one concrete sentence: what happens, and who does not care",
+  "hook": "TODO: the question the first 2 seconds ask",
+  "format": { "W": 1080, "H": 1920, "FPS": 30 },
+  "tempo": 120,
+  "voice": null,
+  "style": { "mix": "toy-shop", "themes": ["paper", "blueprint"], "display": "Oswald", "mono": "IBM Plex Mono", "statementSize": 94 },
+  "music": { "seed": 1, "key": "C major", "style": "chill", "gain": 0.4 },
+  "hud": { "kind": "none" },
+  "scene": {
+    "set": "yard",
+    "cast": { "ann": "granny", "bob": "courier" },
+    "start": { "bob": "off-right" },
+    "acts": [
+      { "who": "bob", "do": "run", "to": "front", "after": 0.7 },
+      { "who": "bob", "do": "slip", "cue": "on" },
+      { "who": "ann", "say": "TODO: does not care", "after": 0.6 },
+      { "who": "bob", "do": "getup", "after": 0.2 },
+      { "who": "bob", "say": "TODO: excuse" },
+      { "who": "ann", "say": "TODO: punchline", "punch": true, "look": "camera" }
+    ]
+  },
+  "shots": [
+    {
+      "id": "before", "beats": 7, "claim": "change", "energy": 0.3,
+      "say": { "text": "TODO: premise|*PAYOFF*", "start": 0.1, "payoff": { "$beat": 1.5 } },
+      "picture": { "camera": "wide" },
+      "note": "The place, the dull normal life, and the fall whole, from a camera that stands still. \"overlay\": \"cctv\" with \"camera\": \"cctv\" makes it a security camera."
+    },
+    {
+      "id": "again", "beats": 7, "claim": "change", "energy": 0.6, "in": "cut",
+      "picture": { "camera": { "shot": "floor", "on": "bob", "move": "orbit", "amount": 0.5 }, "overlay": "replay", "from": 1.7, "speed": 0.3 },
+      "note": "The replay: the same second of the scene (\"from\"), slower, from the floor. The clock of the scene does not move."
+    },
+    {
+      "id": "calm", "beats": 7, "claim": "identity", "energy": 0.2, "in": "cut",
+      "picture": { "camera": { "shot": "close", "on": "ann" } },
+      "note": "The one who does not care."
+    },
+    {
+      "id": "excuse", "beats": 5, "claim": "identity", "energy": 0.4, "in": "cut",
+      "picture": { "camera": { "shot": "low", "on": "bob", "move": "push" } },
+      "note": "The one who fell explains it."
+    },
+    {
+      "id": "punchline", "beats": 7, "claim": "identity", "energy": 0.2, "in": "cut",
+      "picture": { "camera": { "shot": "close", "on": "ann", "move": "push" } },
+      "note": "At most 7 words, to the camera."
+    }
+  ],
+  "post": {
+    "title": "TODO: post title (a promise, not a label)",
+    "description": "TODO: one or two sentences that do not tell the punchline",
+    "tags": ["TODO"],
+    "cover": { "shot": "before", "at": 2.6 }
+  }
+}

@@ -1,14 +1,16 @@
 // The teardown block: an exploded view of an object as data, for the short factory (40-teardown.md). The parts sit on one vertical axis. The object
 // comes apart along it, each part is named in turn with a leader that touches it, and it closes again. Registers `teardown` into Blocks.
+// With a "light" the same parts are solid things in a scene (teardown-3d.js, 44-light.md).
+// needs: three-classic.js, vendor/three-0.160.1/three.min.js, light.js, teardown-3d.js
 // Loads in plain Node without a DOM; there the module also exports the pure parts: plan, pose, spans, callTimes, SHAPES.
-// It needs no other runtime file. Anatomy.stack and Anatomy.camera (24-anatomy.md) keep every section clear of the others along the axis at all times,
+// Anatomy.stack and Anatomy.camera (24-anatomy.md) keep every section clear of the others along the axis at all times,
 // so a battery cannot start inside a case; here a part may start inside a host. runtime/test/teardown.test.mjs checks the path with Anatomy.intersections.
 //
 //   plan(parts)            validates the parts and lays out the closed and the open object, in model units, z up. Throws with the id of a bad part
 //   pose(plan, progress)   0 closed .. 1 open -> [{ id, z, ... }] in the order of the list (top to bottom)
 (function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory(require('./blocks.js')); else root.Teardown = factory(root.Blocks);
-})(typeof self !== 'undefined' ? self : this, function (Blocks) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./blocks.js'), require('./light.js'), require('./teardown-3d.js')); else root.Teardown = factory(root.Blocks, root.Light, root.Teardown3D);
+})(typeof self !== 'undefined' ? self : this, function (Blocks, Light, Solid) {
 'use strict';
 const TAU = Math.PI * 2;
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -55,6 +57,7 @@ function plan(parts) {
     const q = { ...raw, i, tone: raw.tone ?? S.tone, d2: raw.d2 ?? (raw.shape === 'cone' ? raw.d * .5 : raw.d), bore: raw.bore ?? S.bore ?? 0 };
     if (![q.d, q.d2, q.h].every(v => num(v) && v > 0)) bad(q, '"d" (width) and "h" (height) must be positive numbers');
     if (!TONES.includes(q.tone)) bad(q, `unknown tone ${JSON.stringify(q.tone)}; one of ${TONES.join(', ')} (the accent belongs to the part being named)`);
+    if (q.mat !== undefined && !Object.hasOwn(Light.MATERIALS, q.mat)) bad(q, `unknown material ${JSON.stringify(q.mat)}; one of ${Object.keys(Light.MATERIALS).join(', ')}`);
     if (isHollow(q) && !(num(q.bore) && q.bore > 0 && q.bore < 1)) bad(q, '"bore" is the hole as a share of the diameter, between 0 and 1');
     byId.set(q.id, q);
     return q;
@@ -199,7 +202,7 @@ function hollow(ctx, q, C, g, lw, phase) {
   }
 }
 function block3(ctx, q, C, g, lw) {                  // box and plate: a rectangle turned around the axis, its near sides, its top
-  const { yT, yB, k, a, S } = g, w = q.d * S / 2, d = q.d2 * S / 2, f = a - .5, c = Math.cos(f), s = Math.sin(f);
+  const { yT, yB, k, a, S } = g, w = q.d * S / 2, d = q.d2 * S / 2, f = .5 - a, c = Math.cos(f), s = Math.sin(f);   // it turns the way the ribs do
   const P = [[-w, -d], [w, -d], [w, d], [-w, d]].map(([x, y]) => [x * c - y * s, (x * s + y * c) * k]);
   for (let i = 0; i < 4; i++) {
     const A = P[i], B = P[(i + 1) % 4]; if (A[0] <= B[0]) continue;            // a side that faces away
@@ -289,11 +292,14 @@ function wrap(ctx, f, text, size, width, maxLines) {
 }
 
 const plans = new WeakMap();                          // the parts of a picture do not change between frames
+let veil = null;
 Blocks.register('teardown', {
   claim: 'structure, mechanism, identity',
   doc: 'An object as parts on one vertical axis, listed from the top to the bottom. It stands closed, comes apart along the axis (the outer parts first), and every part is named in turn: its label has a leader that touches it, it grows and is the only one in the accent color, the others fade back. It holds, or closes again. 4 to 9 named parts.',
   params: {
-    parts: { type: 'array', required: true, doc: `[{ id, shape, d, h, name?, job?, tone?, inside?, d2?, bore?, round?, flip?, grip?, button?, coils? }] from the top to the bottom. shape: ${Object.keys(SHAPES).join(' | ')}; d, h: width and height in any one unit; name: the label; job: what it does, a few words; tone: ${TONES.join(' | ')}; inside: the id of the hollow part it starts in` },
+    parts: { type: 'array', required: true, doc: `[{ id, shape, d, h, name?, job?, tone?, inside?, d2?, bore?, round?, flip?, grip?, button?, coils? }] from the top to the bottom. shape: ${Object.keys(SHAPES).join(' | ')}; d, h: width and height in any one unit; name: the label; job: what it does, a few words; tone: ${TONES.join(' | ')}; inside: the id of the hollow part it starts in; mat: with a light, what it is made of: ${Object.keys(Light.MATERIALS).join(' | ')} (default: by its shape and tone)` },
+    real: { type: 'seconds', doc: 'until then the object is a drawing, then a line of light goes up it and the parts under the line are solid, in the light of "light" (default day). It takes 1.3 s' },
+    light: { type: 'string', doc: `solid parts in a lit scene instead of the drawing: ${Object.keys(Light.MOODS).join(', ')} (44-light.md). Without it the object is drawn with lines` },
     calls: { type: 'array', doc: '[{ part: id, at: seconds }] when each part is named, in any order (default: every named part from the top down, 1.8 s apart, after the object is open); []: no labels' },
     open: { type: 'seconds', doc: 'when the object starts to come apart (default: at); false: it stays closed; a negative number: it is already open at the first frame' },
     close: { type: 'seconds', doc: 'when it starts to close again; the labels leave first (default: it stays open)' },
@@ -334,13 +340,37 @@ Blocks.register('teardown', {
     // from the bottom up: a higher part covers a lower one. What is still (partly) inside its host is drawn between the host's back and front
     const hosted = q => { if (q.inside === undefined) return false; const h = posed.find(x => x.id === q.inside); return Math.abs(q.z - h.z) < (q.h + h.h) / 2 - 1e-6; };
     const up = [...posed].sort((a, b) => a.z - b.z);
-    for (const q of up) {
-      if (hosted(q)) continue;
-      const guests = up.filter(x => x.inside === q.id && hosted(x));
-      if (!guests.length) { drawPart(ctx, q, col(q), geo(q), lw); continue; }
-      drawPart(ctx, q, col(q), geo(q), lw, 'back');
-      for (const x of guests) drawPart(ctx, x, col(x), geo(x), lw);
-      drawPart(ctx, q, col(q), geo(q), lw, 'front');
+    // real: the drawing becomes the thing. A line of light goes up the object: under it the parts are solid, over it they are still drawn
+    const mood = p.light || (num(p.real) ? 'day' : null), solid = !mood ? 0 : num(p.real) ? inOut(seg(t, p.real, p.real + 1.3)) : 1;
+    if (mood && !Light.MOODS[mood]) throw new Error(`block "teardown": no light "${mood}" (${Object.keys(Light.MOODS).join(', ')})`);
+    const reach = P.width / 2 * S * .5 + 60 * u, low = Y(now.bottom) + reach, front = lerp(low + 40 * u, Y(now.top) - reach, solid);
+    if (solid < 1) {
+      ctx.save(); if (solid > 0) { ctx.beginPath(); ctx.rect(-f.W, -f.H * 2, f.W * 2, f.H * 2 + front + 3 * u); ctx.clip(); }
+      for (const q of up) {
+        if (hosted(q)) continue;
+        const guests = up.filter(x => x.inside === q.id && hosted(x));
+        if (!guests.length) { drawPart(ctx, q, col(q), geo(q), lw); continue; }
+        drawPart(ctx, q, col(q), geo(q), lw, 'back');
+        for (const x of guests) drawPart(ctx, x, col(x), geo(x), lw);
+        drawPart(ctx, q, col(q), geo(q), lw, 'front');
+      }
+      ctx.restore();
+    }
+    if (solid > 0) {
+      const named = posed.reduce((o, q) => { const c = cur.get(q.id) || 0; return [o[0] + c, o[1] + c * Y(q.z)]; }, [0, 0]);
+      const img = Solid.draw({ W: f.W, H: f.H, plan: P, mood, theme: T, hollow: isHollow, cx, cy, size: S, scale: bump, k, turn, focus: focus * .55, u, pool: { x: cx, y: cy + (named[0] ? named[1] * focus / named[0] : 0), r: Math.min(area.w, area.h) * .6 },
+        parts: posed.map(q => ({ q, S: S * q.m, y: Y(q.z), colors: col(q), cur: cur.get(q.id) || 0, recede: focus * (1 - (cur.get(q.id) || 0)) })) });
+      ctx.restore(); ctx.save();
+      if (solid >= 1) ctx.drawImage(img, 0, 0, f.W, f.H);
+      else {
+        const y = cy + front * bump, half = Math.max(cx, f.W - cx), core = Math.min(.45, (P.width / 2 * S + 60 * u) / half / 2), glow = Math.sin(solid * Math.PI) ** .35;
+        // the scene is let in under the line, its shadow on the wall comes softly
+        if (!veil || veil.width !== f.W || veil.height !== f.H) veil = Object.assign(document.createElement('canvas'), { width: f.W, height: f.H });
+        const v = veil.getContext('2d'), m = v.createLinearGradient(0, y - 2 * u, 0, y + 5 * u); m.addColorStop(0, 'rgba(0,0,0,0)'); m.addColorStop(1, '#000');
+        v.globalCompositeOperation = 'copy'; v.drawImage(img, 0, 0, f.W, f.H); v.globalCompositeOperation = 'destination-in'; v.fillStyle = m; v.fillRect(0, 0, f.W, f.H); ctx.drawImage(veil, 0, 0);
+        const beam = ctx.createLinearGradient(cx - half, 0, cx + half, 0), hot = lum(T.bg) < lum(T.ink) ? T.ink : accent; for (const [at, c] of [[0, T.muted], [.5 - core, accent], [.5, hot], [.5 + core, accent], [1, T.muted]]) beam.addColorStop(at, c);
+        ctx.globalAlpha *= glow; ctx.fillStyle = beam; ctx.fillRect(cx - half, y - 3 * u, half * 2, 6 * u); ctx.globalAlpha *= .14; ctx.fillRect(cx - half, y - 16 * u, half * 2, 32 * u); ctx.globalAlpha *= .6; ctx.fillRect(cx - half, y - 34 * u, half * 2, 68 * u);
+      }
     }
     ctx.restore();
     if (labels <= 0 || !calls.length) return;

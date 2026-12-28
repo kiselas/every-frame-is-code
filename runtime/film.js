@@ -553,7 +553,8 @@ function create(cfg) {
     count: (c, s, o) => count(c, s, o),
   };
 
-  function indexAt(t) { let lo = 0, hi = shots.length - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (shots[m].start <= t) lo = m; else hi = m - 1; } return lo; }
+  // Lengths add up to 220.00000000000003 frames: without the margin the cut would come a frame late
+  function indexAt(t) { let lo = 0, hi = shots.length - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (shots[m].start <= t + 1e-6) lo = m; else hi = m - 1; } return lo; }
 
   // --- backgrounds: theme.texture 'paper' | 'grid' | 'stars' | 'dots' | 'ruled' | 'scan' | 'none', rendered once per theme
   const bgCache = new Map();
@@ -704,6 +705,7 @@ function create(cfg) {
     const sh = shots[k], s = f.state(sh, t, T || sh.T);
     c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
     if (sh.bg !== false) background(c, s.T);
+    if (sh.backdrop) sh.backdrop(c, s.T, f, t);
     if (sh.draw) sh.draw(c, s, f);
     for (const sp of sh.says) say(c, s, sp);
     c.restore();

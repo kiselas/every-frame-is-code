@@ -45,8 +45,12 @@ git archive --prefix=motion-kit/ -o "$OUT" HEAD \
   examples/pixel/stills/fx-sheet.jpg examples/lyapunov/preview.jpg examples/lyapunov/v1/film.html examples/lyapunov/v1/SCRIPT.md \
   .env.example \
   styles runtime/styles.js render/styles.mjs runtime/test/styles.test.mjs examples/styles/spec.json \
-  40-teardown.md runtime/blocks-teardown.js runtime/test/teardown.test.mjs runtime/test/teardown.check.mjs examples/teardown/spec.json \
+  40-teardown.md examples/teardown/preview.jpg runtime/teardown-3d.js runtime/blocks-teardown.js runtime/test/teardown.test.mjs runtime/test/teardown.check.mjs examples/teardown/spec.json \
   44-light.md runtime/light.js runtime/test/light.test.mjs \
+  45-places.md runtime/sets.js runtime/finish.js examples/fishing/spec.json examples/fishing/places.jpg examples/fishing/variants.jpg \
+  46-looks.md runtime/look.js runtime/test/look.test.mjs runtime/test/look.check.mjs \
+  47-cast.md runtime/cast.js examples/wet-floor/cast.jpg \
+  48-scene.md runtime/blocks-stage.js runtime/figure.js runtime/staging.js runtime/test/scene.test.mjs runtime/test/scene.check.mjs examples/wet-floor/spec.json examples/wet-floor/preview.jpg examples/wet-floor/stagings.jpg \
   43-sketch.md runtime/blocks-sketch.js runtime/three-classic.js runtime/test/sketch.test.mjs runtime/test/sketch.check.mjs \
   examples/sketch/spec.json examples/sketch/preview.jpg \
   41-beat-sync.md render/beat-sync.mjs examples/beat/spec.json examples/beat/track.mjs examples/beat/track.mp3 \

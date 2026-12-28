@@ -73,6 +73,12 @@ Spec: [examples/lyapunov/spec.json](examples/lyapunov/spec.json) (voiced, versio
 
 For a series, [37-short-factory.md](37-short-factory.md) is the line: a voiced, subtitled short is described by one `spec.json` (a voice text, shots tied to the spoken words, picture blocks, a music plan, facts with sources), and `node render/make.mjs spec.json` lints it, synthesizes the voice (free Edge TTS or OpenRouter), builds the film, renders it, reviews it against the rules above and writes the captions, the cover and the post text.
 
+## Faces that feel
+
+![Klodik, a doll, a girl, a cashier and two cats in eight feelings](examples/people/feelings.jpg)
+
+Write a phrase of the script and get a face: "hurt, but holds on" is `brave-face`, "looked, turned away, and then it hit" is `double-take`. It works for people, dolls, Klodik, ready characters, cats and dogs. One command shows your hero in all 24 feelings before you film: `node render/faces.mjs klodik`. The linter warns when a head is too small on a phone for what it feels. All of it is in [57-mimic.md](57-mimic.md).
+
 ## Talking characters
 
 [Coffee in orbit](examples/moon/film.html) opens a two-person animation studio. Click **Студия** to cast either role from eight original designs. Set the costume, colours and temperament. In **Режиссура и звук**, choose from 44 performances for each speaker and listener, edit pauses, change a camera angle or replace the audio. The standalone HTML saves a new editable film. The source page saves a replacement `voice.js`.
@@ -240,7 +246,29 @@ node render.mjs ../examples/demo/demo.html ../examples/demo/demo.mp4
 | [41-beat-sync.md](41-beat-sync.md) | Beat sync: name an mp3 in the spec and the short is cut to it. Shots and accents land on the real beats of the track, also when its tempo drifts or changes, the reveal meets the drop, and the build measures the cuts on the finished video. The genre `beat-cut` and [an example](examples/beat/spec.json) |
 | [42-voxel.md](42-voxel.md) | Block worlds: a short told in a small world of cubes. The world is data (an island, houses, trees, your own layers), the moves are data (build, paint, look, name, ride), and the light, the shadows and the camera are done for you. Example: [examples/voxel/](examples/voxel/) |
 | [43-sketch.md](43-sketch.md) | A sketch short from a spec: two block characters, one joke in five shots, speech bubbles, reactions, a still beat before the punchline. [The smart lock](examples/sketch/spec.json) is the example |
-| [44-light.md](44-light.md) | Light and shaders: a mood in one word for a sketch or a Three.js scene of your own. Contact shade, edges, glow, shadows on the page, and a light that closes in on the punchline, never stronger than the text can bear |
+| [44-light.md](44-light.md) | Light, shaders and materials: a mood in one word for a sketch, a teardown, a block world or a Three.js scene of your own. Lamps that light a town at night, metal and glass that mirror a studio. Contact shade, edges, glow, shadows on the page, and a light that closes in on the punchline, never stronger than the text can bear |
+| [45-places.md](45-places.md) | Places and materials for a sketch: a mall, a busy street, a metro train, a forest, a boat on a lake, a beach, a kitchen, a gym, a classroom, a supermarket, a yard, a clinic, a petrol station, each with a life of its own and one thing that joins the joke. Built of blocks, clay, vinyl, felt, paper or wood |
+| [46-looks.md](46-looks.md) | The finish of a whole film in one word (film, vhs, print, clay, neon), backgrounds that live on the beat, 18 ready mixtures, and a sheet that shows your film in them to choose by eye |
+| [47-cast.md](47-cast.md) | Ten ready characters for sketches: the cashier, the yard keeper, the guard, the plumber, the granny from the bench and others, each with a look, a thing in the hand, a line and a manner |
+| [48-scene.md](48-scene.md) | Scenes put together from pieces: whole characters who walk, sit, slip and fall, nineteen stagings from a bench to a rowing boat, twelve camera shots, replays in slow motion. [A wet floor in a supermarket](examples/wet-floor/spec.json) |
+| [49-pets.md](49-pets.md) | Ten cats and dogs for scenes: they jump on the table, wash a paw, chase a tail, talk with a meow. [A cat, a vase and a courier](examples/cat-vase/spec.json) |
+| [50-things.md](50-things.md) | Things in the hands: give, throw and catch, drop, snatch, eat, knock off the table. Vases break, pies stick, who looks where follows by itself |
+| [51-gags.md](51-gags.md) | Nine ready jokes, each one line of the script: the cat and the vase, a pie in the face, the stolen sausage, the box that fits. [New year, same me](examples/same-me/spec.json) |
+| [52-remake.md](52-remake.md) | Take a short apart, tell it anew, hold it against the original, turn it into another one with one command |
+| [53-cartoon.md](53-cartoon.md) | A drawn cartoon: outlines, big faces, hands that say something. [By Friday](examples/by-friday/spec.json) |
+| [54-klodik.md](54-klodik.md) | Klodik: a small square character with 14 ready looks and 22 things to put on. [Were you good this year?](examples/klodik-eve/spec.json) |
+| [55-dolls.md](55-dolls.md) | Dolls of latex, wool and plush on a puppet stage, and a cyberpunk street |
+| [56-people.md](56-people.md) | Eleven ready people with a theme: New Year, an office, a cafe, a party, a feast. [Five girls, five themes](examples/people/spec.json) |
+| [57-mimic.md](57-mimic.md) | Faces that feel something, on any character: 24 feelings, 16 masks for a phrase of the script ("hurt, but holds on"), 8 ready beats (a double take, a slow burn), a sheet of all feelings with one command, and a real performance taken from a video |
+| [58-natural.md](58-natural.md) | Natural and of one piece: 18 checks for a film with characters before you call it ready |
+| [59-dance.md](59-dance.md) | A dance in one line: twelve moves, or your own poses on the beat; the engine keeps the weight, the feet and the flow |
+| [60-acting.md](60-acting.md) | Acting: feelings that begin, peak and leak, looks that lead, hands that meet, and a check that names a dead scene. [Coffee first](examples/coffee/spec.json), [Everything is fine](examples/all-fine/spec.json) |
+| [61-mouth.md](61-mouth.md) | The mouth of a character: teeth that stay on the skull, a jaw that moves, lips that open over them |
+| [62-features.md](62-features.md) | The rest of a face in a close-up: a nose, ears, eyelids and lashes that grow out of it |
+| [63-hands.md](63-hands.md) | Hands with bones that hold things, and a card table: seven tricks as a list of names. [Nobody goes in there](examples/cards/spec.json) |
+| [64-body.md](64-body.md) | The body in words: 12 ways to stand, 13 ways to walk, 36 gestures, for any character and any style. [One body for all](examples/one-body/spec.json) |
+| [65-drawn.md](65-drawn.md) | Drawn people on a real skeleton: cut paper, a sketchbook, a shadow theatre |
+| [66-together.md](66-together.md) | Two bodies that touch: a hug, a push, arm in arm, in step, in one line and for every style. [Two bodies](examples/two-bodies/spec.json) |
 | [bench/](bench/) | The benchmark: the same film tasks given to an agent with the kit and without it, rendered, measured and put side by side for a blind vote. Shows what the kit adds on a new model and which chapters it no longer needs |
 | [sources.md](sources.md) | Sources and further reading |
 

@@ -29,3 +29,14 @@ test('an unknown mood is an error of the linter that lists the moods', () => {
   const found = lintSpec(s, { blocks: loadBlocksMeta() }).errors.filter(e => /disco/.test(e.message));
   assert.equal(found.length, 1); for (const m of Object.keys(Light.MOODS)) assert.ok(found[0].fix.includes(m), m);
 });
+test('the block worlds and the teardown know the same moods, and an unknown one is an error of the linter', () => {
+  assert.deepEqual(['day', ...Object.keys(require('../voxel.js').LIGHT)].sort(), Object.keys(Light.MOODS).sort());
+  const blocks = loadBlocksMeta(), read = f => JSON.parse(fs.readFileSync(path.join(root, f), 'utf8')), found = s => lintSpec(s, { blocks }).errors.filter(e => e.rule === 'light');
+  const t = read('examples/teardown/spec.json'), v = read('examples/voxel/spec.json'); assert.equal(found(t).length + found(v).length, 0);
+  t.shots[0].picture.light = 'disco'; assert.equal(found(t).length, 1); v.shots[1].picture.moves.push({ do: 'light', to: 'disco', at: 0 }); assert.equal(found(v).length, 1);
+});
+test('every material of the light module can be given to a part, and an unknown one names the part', () => {
+  const { plan } = require('../blocks-teardown.js'), { matOf } = require('../teardown-3d.js'), parts = mat => [{ id: 'a', shape: 'disc', d: 10, h: 4, mat }, { id: 'b', shape: 'spring', d: 10, h: 9 }];
+  for (const m of Object.keys(Light.MATERIALS)) assert.equal(matOf(plan(parts(m)).items[0]), m);
+  assert.equal(matOf(plan(parts()).items[1]), 'steel'); assert.throws(() => plan(parts('cheese')), /"a".*cheese/);
+});

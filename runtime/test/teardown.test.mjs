@@ -18,7 +18,7 @@ const { plan, pose } = Teardown;
 test('the recipe file registers the block and the linter finds it', () => {
   const file = blockFiles().find(b => b.file === 'blocks-teardown.js');
   assert.deepEqual(file.blocks, ['teardown']);
-  assert.deepEqual(file.needs, []);
+  assert.deepEqual(file.needs, ['three-classic.js', 'vendor/three-0.160.1/three.min.js', 'light.js', 'teardown-3d.js']);
 });
 
 // (a slice of a cone is a step, so two walls that slide along each other may overlap by a fraction of a unit: the tolerance)

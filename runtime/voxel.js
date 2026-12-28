@@ -250,6 +250,19 @@ const T = 12;                                                             // tex
 const SUN = [.62, 1, .3], FACE = [.9, .68, 1.04, .5, .74, .8];            // how bright a side is: x+ x- y+ y- z+ z-. The sun stands on the x+ side
 const ALONG = [[4, 3], [4, 3], [0, 4], [0, 4], [0, 3], [0, 3]];           // the directions of a tile's two axes on each side (u, v)
 const ORIGIN = [[1, 1, 0], [0, 1, 0], [0, 1, 0], [0, 0, 0], [0, 1, 1], [0, 1, 0]];
+/**
+ * The moods (the names are those of light.js, 44-light.md). `day` is the plain light above and has no entry. sun: what the light does to a colour, on the top
+ * and on the x+ side; side: the same on the z+ side; shade: where the sun does not reach; from: where it stands (a low one throws long shadows);
+ * lamp: how strongly the cubes of a `glow` material light what is around them; halo: the shine around them.
+ */
+const LIGHT = {
+  evening: { sun: [1.2, .93, .68], side: [.93, .72, .76], shade: [.64, .54, .8], from: [.95, .62, .42], lamp: .75, halo: .55 },
+  night: { sun: [.5, .62, .95], side: [.36, .45, .78], shade: [.25, .31, .6], from: [.5, 1, .45], lamp: 1.05, halo: 1 },
+  neon: { sun: [1.02, .5, .86], side: [.3, .74, 1.06], shade: [.36, .3, .74], from: [.95, .8, .3], lamp: 1.2, halo: 1 },
+  window: { sun: [1.02, .97, .88], side: [.7, .66, .62], shade: [.44, .41, .42], from: [-.4, .8, -.5], lamp: .7, halo: .5 },
+  stage: { sun: [1.13, 1.02, .84], side: [.66, .6, .6], shade: [.36, .33, .44], from: [.3, 1, .22], lamp: .9, halo: .7 },
+};
+const REACH = 7.5;                                                        // how far a lamp shines, in cubes
 /** The pattern of a material: brightness at texel (u, v) of a face. */
 function pattern(kind, d, u, v, s, x, y, z) {
   const h = (a, b, k) => hash(s + a, b, k, 11), blot = (w, amp) => 1 + (h(Math.floor(u / w), Math.floor(v / w), w) - .5) * amp, side = d !== 2 && d !== 3;
@@ -267,14 +280,36 @@ function pattern(kind, d, u, v, s, x, y, z) {
 }
 /**
  * opts: { colors: { bg, ink, accent, card }, loose: [ids of the parts that ride: they throw no baked shadow] }
+ * opts.light: a mood of LIGHT; opts.glowing: ids of the parts that a `paint` move turns into a lamp ({ part: material }).
  * -> { width, height, data (RGBA), tiles: Int32Array (cell * 6 + side -> the first tile of the face, -1: not seen in the finished world), dark: Int32Array (the cube
  *      whose shadow falls on the face, -1), near: Int32Array (the cube that darkens its corners, -1), plain(mat, side, variant) }
- * A face has three tiles in a row: lit, with dark corners, with the shadow. Water has four such rows, for its ripples.
+ * A face has three tiles in a row: lit, with dark corners, with the shadow. Water has four such rows, for its ripples. A face that a lamp reaches has all of it
+ * twice, without the lamp and with it; by[face] is then the strongest lamp, an index into lamps.
  */
 function bake(M, opts = {}) {
   const C = opts.colors || {}, theme = { $accent: C.accent || '#e4572e', $ink: C.ink || '#20242c', $card: C.card || '#ffffff' }, loose = new Set((opts.loose || []).map(id => M.partOf(id)));
   const base = M.mats.map(m => m && rgb(theme[m.color] || m.color)), { grid, pos, step } = M, grp = i => loose.has(M.part[i]) ? M.part[i] : -1;
   const solid = (i, g) => grid[i] && !M.mats[grid[i]].clear && grp(i) === g;
+  const mood = LIGHT[opts.light] || null; if (opts.light && opts.light !== 'day' && !mood) throw new Error(`Voxel: no light "${opts.light}" (day, ${Object.keys(LIGHT).join(', ')})`);
+  // ---- the lamps: cubes that glow, or will after a paint move
+  const lamps = [], glowing = opts.glowing || {}, by = new Int32Array(M.N * 6).fill(-1);
+  if (mood) for (const i of M.list) {
+    const own = M.mats[grid[i]].kind === 'glow', id = M.parts[M.part[i]].id, m = own ? grid[i] : glowing[id] ? M.matOf(glowing[id]) : 0;
+    if (!m || loose.has(M.part[i]) || !step.some(s => !solid(i + s, -1))) continue;
+    lamps.push({ i, own, color: base[m], p: [pos[i * 3] + .5, pos[i * 3 + 1] + .5, pos[i * 3 + 2] + .5] });
+  }
+  /** What the lamps give to a point with the normal N: [r, g, b, the strongest lamp, its share]. */
+  function shine(p, N) {
+    const o = [0, 0, 0, -1, 0];
+    lamps.forEach((l, n) => {
+      const v = [0, 1, 2].map(k => l.p[k] - p[k]), far = Math.hypot(...v); if (far > REACH || far < .3) return;
+      const facing = (v[0] * N[0] + v[1] * N[1] + v[2] * N[2]) / far; if (facing <= .02) return;
+      for (let s = .15; s < far - .5; s += .3) { const x = Math.floor(p[0] + v[0] / far * s), y = Math.floor(p[1] + v[1] / far * s), z = Math.floor(p[2] + v[2] / far * s); if (x < M.min[0] || x > M.max[0] || y < M.min[1] || y > M.max[1] || z < M.min[2] || z > M.max[2]) continue; const j = M.idx(x, y, z); if (j !== l.i && solid(j, -1)) return; }
+      const k = (1 - far / REACH) ** 2 * (.35 + .65 * facing) * mood.lamp; for (let c = 0; c < 3; c++) o[c] += l.color[c] / 255 * k; if (k > o[4]) { o[4] = k; o[3] = n; }
+    });
+    return o;
+  }
+  const lampOn = new Map();
   const tiles = new Int32Array(M.N * 6).fill(-1), dark = new Int32Array(M.N * 6).fill(-1), near = new Int32Array(M.N * 6).fill(-1), todo = [];
   let n = 0;
   const frames = m => M.mats[m].kind === 'water' ? 4 : 1;
@@ -282,10 +317,14 @@ function bake(M, opts = {}) {
     if (d === 3) continue;                                                // the camera is always above
     const j = i + step[d], b = grid[j] && grp(j) === grp(i) ? grid[j] : 0; if (hides(M, grid[i], b)) continue;
     tiles[i * 6 + d] = n; todo.push([i, d, n]); n += 3 * frames(grid[i]);
+    if (lamps.length && grp(i) < 0 && M.mats[grid[i]].kind !== 'glow') {
+      const O = ORIGIN[d], A = D3[ALONG[d][0]], C = D3[ALONG[d][1]], N = D3[d], at = [0, 1, 2, 3].map(q => { const a = q & 1 ? .88 : .12, c = q & 2 ? .88 : .12; return shine([0, 1, 2].map(k => pos[i * 3 + k] + O[k] + A[k] * a + C[k] * c + N[k] * .06), N); });
+      const most = at.reduce((a, b) => b[4] > a[4] ? b : a); if (most[4] > .015) { by[i * 6 + d] = most[3]; lampOn.set(i * 6 + d, at); n += 3 * frames(grid[i]); }
+    }
   }
   const plainAt = n; n += M.mats.length * 6 * 4 * 1;
   const cols = 136, width = cols * T, height = Math.ceil(n / cols) * T, data = new Uint8ClampedArray(width * height * 4);
-  const inGrid = i => i >= 0 && i < M.N, len = Math.hypot(...SUN), L = SUN.map(q => q / len);
+  const inGrid = i => i >= 0 && i < M.N, from = mood ? mood.from : SUN, len = Math.hypot(...from), L = from.map(q => q / len);
   // the first cube between a point and the sun
   function blocker(px, py, pz, g) {
     let t = .02, x = px + L[0] * t, y = py + L[1] * t, z = pz + L[2] * t;
@@ -298,7 +337,7 @@ function bake(M, opts = {}) {
     }
     return -1;
   }
-  function tile(at, m, d, s, x, y, z, frame, ao, sh, rim) {
+  function tile(at, m, d, s, x, y, z, frame, ao, sh, rim, lamp) {
     const M0 = M.mats[m], c = base[m], ox = (at % cols) * T, oy = Math.floor(at / cols) * T, tone = M0.kind === 'glass' || M0.kind === 'water' || M0.kind === 'glow' ? 1 : 1 + (hash(x, y, z, 3) - .5) * .07;
     for (let v = 0; v < T; v++) for (let u = 0; u < T; u++) {
       let k = FACE[d] * tone, a = (M0.alpha ?? 1) * 255, white = 0;
@@ -314,9 +353,17 @@ function bake(M, opts = {}) {
       }
       let warm = 1;
       if (ao && M0.kind !== 'glow') { const p = (u + .5) / T, q = (v + .5) / T, o = lerp(lerp(ao[0], ao[1], p), lerp(ao[2], ao[3], p), q); k *= 1 - .15 * o; warm -= .12 * o; }
-      if (sh && sh[(v >> 1) * 6 + (u >> 1)] && M0.kind !== 'glow') { k *= d === 2 ? .66 : d === 0 ? .74 : .88; warm = 0; white *= .3; }
+      const hid = sh && sh[(v >> 1) * 6 + (u >> 1)] && M0.kind !== 'glow';
+      if (hid) { if (!mood) k *= d === 2 ? .66 : d === 0 ? .74 : .88; warm = 0; white *= .3; }
       const o = ((oy + v) * width + ox + u) * 4, cool = 1 - warm;
       data[o] = lerp(c[0] * k * (1 - .1 * cool), 255, white); data[o + 1] = lerp(c[1] * k * (1 - .02 * cool), 255, white); data[o + 2] = lerp(c[2] * k * (1 + .12 * cool), 255, white); data[o + 3] = a;
+      if (mood && M0.kind !== 'glow') {
+        const g = hid || d === 1 || d === 5 ? mood.shade : d === 4 ? mood.side : mood.sun, p = (u + .5) / T, q = (v + .5) / T;
+        for (let c1 = 0; c1 < 3; c1++) {
+          const l = lamp ? lerp(lerp(lamp[0][c1], lamp[1][c1], p), lerp(lamp[2][c1], lamp[3][c1], p), q) : 0, was = data[o + c1];
+          data[o + c1] = was * g[c1] + was / Math.max(.6, FACE[d]) * 1.25 * (1 - Math.exp(-l * 1.3)) + 34 * Math.min(1, l);     // the lamp lights the colour, and a little of everything
+        }
+      }
     }
   }
   for (const [i, d, at] of todo) {
@@ -326,21 +373,23 @@ function bake(M, opts = {}) {
     const corner = (a, b, c) => a && b ? 2 : a + b + c * (a + b ? .5 : 1);
     const ao = [corner(e[0], e[2], isW(out - su - sv)), corner(e[1], e[2], isW(out + su - sv)), corner(e[0], e[3], isW(out - su + sv)), corner(e[1], e[3], isW(out + su + sv))];
     const rim = [-su, su, -sv, sv].map((q, k) => !same(i + q) && !e[k]);
-    let hasAo = ao.some(Boolean), sh = null, by = -1;
+    let hasAo = ao.some(Boolean), sh = null, first = -1;
     if (hasAo) near[i * 6 + d] = [out - su, out + su, out - sv, out + sv, out - su - sv, out + su - sv, out - su + sv, out + su + sv].find(isW);
     if (d === 2 || d === 0 || d === 4) {
       const O = ORIGIN[d], A = D3[ua], B = D3[va], N = D3[d];
       for (let v = 0; v < 6; v++) for (let u = 0; u < 6; u++) {
         const p = (u + .5) / 6, q = (v + .5) / 6, b = blocker(x + O[0] + A[0] * p + B[0] * q + N[0] * .01, y + O[1] + A[1] * p + B[1] * q + N[1] * .01, z + O[2] + A[2] * p + B[2] * q + N[2] * .01, g);
-        if (b >= 0) { sh = sh || new Uint8Array(36); sh[v * 6 + u] = 1; if (by < 0) by = b; }
+        if (b >= 0) { sh = sh || new Uint8Array(36); sh[v * 6 + u] = 1; if (first < 0) first = b; }
       }
     }
-    dark[i * 6 + d] = by;
+    dark[i * 6 + d] = first;
     for (let f = 0; f < frames(m); f++) { tile(at + f * 3, m, d, i, x, y, z, f, null, null, rim); tile(at + f * 3 + 1, m, d, i, x, y, z, f, hasAo ? ao : null, null, rim); tile(at + f * 3 + 2, m, d, i, x, y, z, f, hasAo ? ao : null, sh, rim); }
+    const lamp = lampOn.get(i * 6 + d), F = frames(m);
+    if (lamp) for (let f = 0; f < F; f++) { const a = at + (F + f) * 3; tile(a, m, d, i, x, y, z, f, null, null, rim, lamp); tile(a + 1, m, d, i, x, y, z, f, hasAo ? ao : null, null, rim, lamp); tile(a + 2, m, d, i, x, y, z, f, hasAo ? ao : null, sh, rim, lamp); }
   }
   const none = [0, 0, 0, 0];
   for (let m = 1; m < M.mats.length; m++) for (let d = 0; d < 6; d++) for (let k = 0; k < 4; k++) tile(plainAt + (m * 6 + d) * 4 + k, m, d, k * 7, k * 3, 0, k, M.mats[m].kind === 'water' ? k : 0, null, null, none);
-  return { width, height, data, cols, tiles, dark, near, count: n, plain: (m, d, k) => plainAt + (m * 6 + d) * 4 + (k & 3) };
+  return { width, height, data, cols, tiles, dark, near, by, lamps, mood, count: n, plain: (m, d, k) => plainAt + (m * 6 + d) * 4 + (k & 3) };
 }
 
 // ---------------------------------------------------------------- the painter (needs a canvas)
@@ -382,15 +431,20 @@ function painter(M, opts = {}) {
       const go = (img, a) => { ctx.globalAlpha = A0 * a; ctx.drawImage(img, tx + u0 * T + .03, ty + v0 * T + .03, Math.max(.01, (u1 - u0) * T - .06), Math.max(.01, (v1 - v0) * T - .06), -gap, -gap, la + 2 * gap, lb + 2 * gap); drawn++; };
       if (!dimmed) go(atlas, alpha); else { if (focus.q < 1) go(atlas, alpha); go(dimA, alpha * focus.q); }
     }
+    // how far a lamp is on: a cube that glows shines when it is there, a painted one when the paint has reached it
+    const lampAt = l => PM && PM[l.i] ? (M.mats[PM[l.i]].kind === 'glow' ? prog[l.i] : 0) : l.own ? smooth(clamp(prog[l.i])) : 0;
     // the tiles of a face now: the shadow comes with the cube that throws it
     function side(i, d, w, wx, wy, wz, la, lb, u0, v0, u1, v1, alpha, dimmed) {
       if (PM && PM[i]) { put(B.plain(PM[i], d, pos[i * 3] + pos[i * 3 + 1] + pos[i * 3 + 2] + (M.mats[PM[i]].kind === 'water' ? wave : 0)), w, wx, wy, wz, la, lb, u0, v0, u1, v1, alpha, e, dimmed); return; }
       const m = grid[i], q = i * 6 + d, tl = B.tiles[q], gap = M.mats[m].kind === 'glass' || M.mats[m].alpha < 1 ? 0 : e;   // clear faces must not overlap: the seam would show
       if (tl < 0) { put(B.plain(m, d, (hash(pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2], 1) * 4) | 0), w, wx, wy, wz, la, lb, u0, v0, u1, v1, alpha, gap, dimmed); return; }
-      const f = tl + (M.mats[m].kind === 'water' ? wave * 3 : 0), n = B.near[q], s = B.dark[q], pn = n < 0 ? 1 : prog[n], ps = s < 0 ? 1 : prog[s];
+      const water = M.mats[m].kind === 'water', f = tl + (water ? wave * 3 : 0), n = B.near[q], s = B.dark[q], pn = n < 0 ? 1 : prog[n], ps = s < 0 ? 1 : prog[s], l = B.by[q] < 0 ? 0 : lampAt(B.lamps[B.by[q]]), up = water ? 12 : 3;
       const a = pn >= 1 ? 1 : 0, sh = smooth(clamp((ps - .5) * 2));
-      if (ps >= 1 && a) put(f + 2, w, wx, wy, wz, la, lb, u0, v0, u1, v1, alpha, gap, dimmed);
-      else { put(f + a, w, wx, wy, wz, la, lb, u0, v0, u1, v1, alpha, gap, dimmed); if (sh > 0) put(f + 2, w, wx, wy, wz, la, lb, u0, v0, u1, v1, alpha * sh, gap, dimmed); }
+      const lay = (f, alpha) => {
+        if (ps >= 1 && a) put(f + 2, w, wx, wy, wz, la, lb, u0, v0, u1, v1, alpha, gap, dimmed);
+        else { put(f + a, w, wx, wy, wz, la, lb, u0, v0, u1, v1, alpha, gap, dimmed); if (sh > 0) put(f + 2, w, wx, wy, wz, la, lb, u0, v0, u1, v1, alpha * sh, gap, dimmed); }
+      };
+      if (l < 1) lay(f, alpha); if (l > 0) lay(f + up, alpha * l);
     }
     const there = (j, k) => grid[j] && (ride.has(part[j]) ? part[j] === k : !ride.has(k)) ? prog[j] : 0;            // a neighbour that stands still beside this cube
     const covered = (i, d) => { const j = i + step[d]; return there(j, part[i]) >= 1 && hides(M, grid[i], grid[j]) && !(d !== 2 && M.mats[grid[i]].kind === 'water' && topOf(i) > topOf(j)); };
@@ -439,8 +493,28 @@ function painter(M, opts = {}) {
       }
     }
     while (L < loose.length) drawBox(loose[L++]);
+    // ---- the shine around the lamps that the camera sees
+    if (B.mood) {
+      ctx.globalCompositeOperation = 'screen'; ctx.imageSmoothingEnabled = true; ctx.setTransform(m0);
+      for (const l of B.lamps) {
+        const k = lampAt(l) * (focus && !focus.set.has(part[l.i]) ? 1 - .7 * focus.q : 1); if (k <= 0 || !seen(l.i, V, prog)) continue;
+        const [px, py] = cam.project([l.p[0] + V[0] * .5, l.p[1] + V[1] * .5, l.p[2] + V[2] * .5]), R = 3.1 * S; ctx.globalAlpha = A0 * k * .4 * B.mood.halo; ctx.drawImage(halo(l.color), X0 + px * S - R, Y0 + py * S - R, 2 * R, 2 * R);
+      }
+    }
     ctx.restore(); ctx.setTransform(m0);
     return drawn;
+  }
+  /** Is there nothing between a cube and the camera? */
+  function seen(i, V, prog) {
+    const p = [0, 1, 2].map(k => M.pos[i * 3 + k] + .5), end = Math.hypot(...M.size);
+    for (let s = .9; s < end; s += .35) { const x = Math.floor(p[0] + V[0] * s), y = Math.floor(p[1] + V[1] * s), z = Math.floor(p[2] + V[2] * s); if (x < M.min[0] || x > M.max[0] || y < M.min[1] || y > M.max[1] || z < M.min[2] || z > M.max[2]) return true; const j = M.idx(x, y, z); if (j !== i && M.grid[j] && !M.mats[M.grid[j]].clear && M.mats[M.grid[j]].kind !== 'glow' && prog[j] > .5) return false; }
+    return true;
+  }
+  const halos = new Map();
+  function halo(c) {
+    const id = c.join(); if (halos.has(id)) return halos.get(id);
+    const h = mk(128, 128), x = h.getContext('2d'), g = x.createRadialGradient(64, 64, 0, 64, 64, 64); for (const [at, a] of [[0, .9], [.18, .55], [.4, .2], [.7, .05], [1, 0]]) g.addColorStop(at, `rgba(${c.join()},${a})`); x.fillStyle = g; x.fillRect(0, 0, 128, 128);
+    halos.set(id, h); return h;
   }
   const span = q => { const a = Math.floor(q + 1e-6), f = q - a; return f < 1e-6 ? [[a, a, a + 1]] : [[a, q, a + 1], [a + 1, a + 1, q + 1]]; };
   return { paint, bake: B, model: M };
@@ -478,5 +552,5 @@ function outline(M, cam, ids, prog, shift = {}) {
   return out;
 }
 
-return { build, faces, camera, extent, presence, painted, bake, painter, outline, hash, noise, MATERIALS, KINDS, ORDERS, GENERATORS: Object.keys(MAKE), TEXELS: T };
+return { build, faces, camera, extent, presence, painted, bake, painter, outline, hash, noise, MATERIALS, LIGHT, KINDS, ORDERS, GENERATORS: Object.keys(MAKE), TEXELS: T };
 });

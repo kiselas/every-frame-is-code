@@ -65,6 +65,42 @@
     return { ...spec, style };
   }
 
+  // Ready mixtures (46-looks.md): a pack, the finish of the film, the light, what sketches are made of and what lives in the background, chosen to go together.
+  // The packs with a dark main theme take the lights that need the dark. render/styles.mjs variants shows a film in them side by side
+  const MIXES = {
+    'morning-paper': { title: 'Morning paper', use: 'a dry joke, news, a story with facts', pack: 'newsprint', look: 'print', light: 'day', finish: 'paper' },
+    'clay-studio': { title: 'Clay studio', use: 'warm stories, food, children', pack: 'riso', look: 'film', light: 'evening', finish: 'clay' },
+    'toy-shop': { title: 'Toy shop', use: 'products, unboxing, cheerful sketches', pack: 'swiss', look: 'film', light: 'day', finish: 'vinyl' },
+    'felt-evening': { title: 'Felt evening', use: 'calm tales, travel, nature', pack: 'atlas', look: 'film', light: 'evening', finish: 'felt', backdrop: { name: 'fog', amount: .8 } },
+    'old-tape': { title: 'Old tape', use: 'nostalgia, internet legends, absurd sketches', pack: 'archive', look: 'vhs', light: 'evening', finish: 'blocks' },
+    'arcade': { title: 'Arcade', use: 'games, technology, beat-driven clips', pack: 'terminal', look: 'neon', light: 'neon', finish: 'vinyl', backdrop: 'bokeh' },
+    'night-class': { title: 'Night class', use: 'explainers, science, school jokes', pack: 'blackboard', look: { name: 'film', amount: .7 }, light: 'stage', finish: 'wood' },
+    'deep-space': { title: 'Deep space', use: 'space, big ideas, quiet awe', pack: 'observatory', look: 'neon', light: 'night', finish: 'clay', backdrop: 'aurora' },
+    'poster': { title: 'Poster', use: 'a strong thesis, history, a call to act', pack: 'constructivist', look: 'print', light: 'day', finish: 'wood', backdrop: 'rays' },
+    'boardroom': { title: 'Boardroom', use: 'business, reports, interfaces', pack: 'report', look: { name: 'film', amount: .5 }, light: 'day', finish: 'blocks', backdrop: { name: 'aurora', amount: .6 } },
+    'plasticine': { title: 'Plasticine', use: 'the whole frame is modelled, with its letters', pack: 'riso', look: 'clay', light: 'day', finish: 'clay' },
+    'cartoon': { title: 'Drawn cartoon', use: 'dialogue jokes, dubbed scenes, tired people', pack: 'archive', light: 'day', finish: 'clay' },
+    'cut-paper': { title: 'Cut paper', use: 'children, kind stories, explainers with people', pack: 'riso', look: { name: 'film', amount: .4 }, light: 'day', finish: 'paper', way: 'paper' },
+    'sketchbook': { title: 'Sketchbook', use: 'diaries, quiet jokes, how it was', pack: 'atlas', light: 'day', finish: 'paper', way: 'pencil' },
+    'shadow-theatre': { title: 'Shadow theatre', use: 'legends, fairy tales, a story at night', pack: 'observatory', look: { name: 'film', amount: .5 }, light: 'evening', finish: 'paper', way: 'shadow' },
+    'dollhouse': { title: 'Doll film', use: 'remakes with latex and plush dolls, clay and knitwear', pack: 'riso', look: { name: 'film', amount: .6 }, light: 'evening', finish: 'clay' },
+    'cyberpunk': { title: 'Cyberpunk', use: 'neon streets, chrome, rain, tough characters', pack: 'terminal', look: { name: 'neon', amount: .7 }, light: 'neon', finish: 'vinyl', weather: 'rain' },
+    'pool-party': { title: 'Pool party', use: 'summer, music, light sketches', pack: 'swiss', look: 'film', light: 'evening', finish: 'vinyl', backdrop: 'water' },
+  };
+  const LIT = ['sketch', 'scene', 'teardown', 'voxel', 'play'];
+  /** A copy of the spec with another look, backdrop, light, finish and weather. keep: what the spec itself says stays. 'none' takes a thing away. */
+  function vary(spec, v = {}, keep = false) {
+    const out = JSON.parse(JSON.stringify(spec)), put = (o, k, x) => { if (x === undefined || x === null || (keep && o[k] !== undefined)) return; if (x === 'none') delete o[k]; else o[k] = x; };
+    out.style = out.style || {}; put(out.style, 'look', v.look); put(out.style, 'backdrop', v.backdrop);
+    if (!keep && v.backdrop !== undefined) for (const s of out.shots || []) if (s.backdrop) delete s.backdrop;
+    (function walk(p) {
+      if (Array.isArray(p)) return p.forEach(walk); if (!p || typeof p !== 'object') return;
+      if (LIT.includes(p.block)) put(p, 'light', v.light); if (['sketch', 'scene', 'play'].includes(p.block)) { put(p, 'finish', v.finish); put(p, 'weather', v.weather); } if (p.block === 'drawn') put(p, 'way', v.way);
+      for (const x of Object.values(p)) if (x && typeof x === 'object') walk(x);
+    })((out.shots || []).map(s => s && s.picture));
+    return out;
+  }
+
   function lint(pack, file) {
     const out = [], err = m => out.push({ level: 'error', message: m }), warn = m => out.push({ level: 'warn', message: m });
     if (!pack || typeof pack !== 'object') { err('the pack is not an object'); return out; }
@@ -164,5 +200,5 @@
     return { pack, notes };
   }
 
-  return { TOKENS, TEXTURES, PAIRS, contrast, scriptOf, fontsHref, themeNames, apply, lint, fromBrand };
+  return { TOKENS, TEXTURES, PAIRS, contrast, scriptOf, fontsHref, themeNames, apply, vary, MIXES, lint, fromBrand };
 });

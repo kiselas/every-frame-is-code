@@ -26,7 +26,7 @@
         { "id": "riser", "make": "box", "at": [5, 0, 7], "size": [1, 1, 5], "of": "glass" },
         { "id": "riser", "make": "box", "at": [5, 1, 7], "size": [1, 7, 1], "of": "glass" },
         { "id": "pump", "make": "box", "at": [4, 0, 11], "size": [3, 2, 2], "of": "metal" },
-        { "id": "lamp", "make": "box", "at": [5, 2, 11], "size": [1, 1, 1], "of": "accent" },
+        { "id": "lamp", "make": "box", "at": [5, 2, 11], "size": [1, 1, 1], "of": "light" },
         { "id": "main", "make": "box", "at": [8, 7, 4], "size": [1, 1, 1], "of": "glass" },
         { "id": "main", "make": "box", "at": [8, 0, 4], "size": [1, 7, 1], "of": "glass" },
         { "id": "main", "make": "box", "at": [8, 0, 5], "size": [1, 1, 11], "of": "glass" },
@@ -70,7 +70,7 @@
     {
       "id": "fill", "beats": 8, "claim": "mechanism", "energy": 0.5, "in": "dip", "theme": "blueprint", "set": { "step": "2 / 4" },
       "say": { "text": "PUMP IT FULL|*AT NIGHT*", "start": 0.2, "payoff": { "$beat": 2 } },
-      "picture": { "block": "voxel", "world": "town", "yaw": 24, "zoom": 1.2, "on": "tower", "hide": ["jet", "cloud"], "moves": [
+      "picture": { "block": "voxel", "world": "town", "light": "night", "yaw": 24, "zoom": 1.2, "on": "tower", "hide": ["jet", "cloud"], "moves": [
         { "do": "name", "part": ["pump", "lamp"], "label": "PUMP", "at": 0.3, "out": { "$beat": 3 } },
         { "do": "paint", "part": "riser", "of": "water", "at": { "$beat": 2 }, "dur": 1 },
         { "do": "build", "part": "water", "how": "rise", "at": { "$beat": 4 }, "dur": 1.8 }
@@ -104,6 +104,7 @@
         { "do": "paint", "part": "lamp", "of": "dark", "at": -2, "dur": 1 },
         { "do": "paint", "part": "main", "of": "water", "at": -2, "dur": 1 },
         { "do": "look", "yaw": 30, "at": 0, "dur": 4 },
+        { "do": "light", "to": "evening", "at": { "$beat": 1 }, "dur": 2 },
         { "do": "name", "part": ["water", "tank"], "label": "TANK", "at": { "$beat": 3 } },
         { "do": "ride", "part": "cloud", "by": [5, 0, 0], "at": -9, "dur": 14 }
       ] },

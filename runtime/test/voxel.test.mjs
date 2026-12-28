@@ -101,7 +101,7 @@ test('light: a cube on the ground throws a shadow, and only the cube that throws
 });
 
 test('the recipe is found by the factory, with what it needs', () => {
-  const r = recipes.find(q => q.file === 'blocks-voxel.js'); assert.deepEqual(r.blocks, ['voxel']); assert.deepEqual(r.needs, ['voxel.js']);
+  const r = recipes.find(q => q.file === 'blocks-voxel.js'); assert.deepEqual(r.blocks, ['voxel']); assert.deepEqual(r.needs, ['light.js', 'voxel.js']);
 });
 test('the example: no findings, its worlds build, its moves name real parts, its pack is clean', () => {
   const packs = loadPacks(path.join(root, 'examples/voxel/styles')), r = lintSpec(spec, { blocks: loadBlocksMeta(), packs }); assert.deepEqual(r.errors, []); assert.deepEqual(r.warnings, []);
@@ -127,4 +127,14 @@ test('new.mjs --genre process --look voxel writes the voxel template; a look a g
     const bad = run('x', '--genre', 'loop', '--look', 'voxel', '--dir', dir); assert.equal(bad.status, 1); assert.match(bad.stderr, /--genre process --look voxel/);
     assert.match(run('--genres').stdout, /--genre process --look voxel/);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('light: a lamp lights the cubes around it, not those behind a wall; day has no lamps', () => {
+  const world = { parts: [{ id: 'floor', make: 'box', at: [0, 0, 0], size: [15, 1, 5], of: 'stone' }, { id: 'wall', make: 'box', at: [9, 1, 0], size: [1, 5, 5], of: 'stone' }, { id: 'lamp', make: 'box', at: [6, 1, 2], size: [1, 1, 1], of: 'light' }] };
+  const M = Voxel.build(world), night = Voxel.bake(M, { light: 'night' }), day = Voxel.bake(M, {}), top = x => M.idx(x, 0, 2) * 6 + 2;
+  assert.equal(night.lamps.length, 1); assert.equal(day.lamps.length, 0); assert.equal(night.by[top(4)], 0); assert.equal(night.by[top(11)], -1, 'behind the wall'); assert.equal(day.by[top(4)], -1);
+  const mean = (B, tile) => { let s = 0; const ox = (tile % B.cols) * Voxel.TEXELS, oy = Math.floor(tile / B.cols) * Voxel.TEXELS; for (let v = 0; v < Voxel.TEXELS; v++) for (let u = 0; u < Voxel.TEXELS; u++) s += B.data[((oy + v) * B.width + ox + u) * 4]; return s; };
+  const at = night.tiles[top(4)]; assert.ok(mean(night, at + 3) > mean(night, at) * 1.3, 'lit by the lamp'); assert.ok(mean(night, at) < mean(day, day.tiles[top(4)]), 'night is darker');
+  assert.deepEqual([...Voxel.bake(M, { light: 'day' }).data], [...day.data]); assert.throws(() => Voxel.bake(M, { light: 'disco' }), /disco/);
+  assert.equal(Voxel.bake(M, { light: 'night', loose: ['lamp'] }).lamps.length, 0, 'a lamp that rides is not baked');
 });

@@ -274,7 +274,7 @@ const only = (list, rule) => list.filter(f => f.rule !== rule);
 const todoOnly = r => assert.deepEqual(only(r.errors, 'todo').map(f => `${f.rule}${f.shot ? '@' + f.shot : ''}: ${f.message}`), []);
 
 // the genres whose films are made without a voice: a loop, a sketch (its lines are read in speech bubbles), a film cut to a track
-const SILENT_GENRES = ['loop', 'sketch', 'beat-cut'];
+const SILENT_GENRES = ['loop', 'sketch', 'beat-cut', 'remake'];
 test('every genre has a template and (unless silent) a voice skeleton', () => {
   assert.ok(GENRES.length >= 14);
   assert.equal(new Set(GENRES.map(g => g.name)).size, GENRES.length, 'no genre is listed twice');
@@ -323,7 +323,7 @@ for (const g of GENRES) {
       if (Timing.isAnchor(o)) { n++; assert.ok(ok(o), `bad anchor ${JSON.stringify(o)}`); return; }
       if (Array.isArray(o)) o.forEach(walk); else if (o && typeof o === 'object') Object.values(o).forEach(walk);
     })(t.shots);
-    if (g.name !== 'loop' && g.name !== 'statement') assert.ok(n >= t.shots.length, 'every statement has start/payoff anchors');
+    if (!['loop', 'statement', 'remake'].includes(g.name)) assert.ok(n >= t.shots.length, 'every statement has start/payoff anchors');
     const r = lintSpec(t);
     assert.ok(!r.errors.some(f => f.rule === 'anchor-syntax' || f.rule === 'anchor'));
   });

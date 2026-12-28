@@ -120,6 +120,7 @@ Every move has `do` and `at`, and most have `dur`. `at` is seconds from the star
 | `paint` | `part`, `of`, `dur`, `order: "flow"` | the cubes change their material one after another: water runs through a glass pipe, windows light up |
 | `look` | `yaw`, `pitch`, `zoom`, `on`, `dur: 1.4` | the camera turns or comes closer. `"on": "all"` goes back to the whole world |
 | `name` | `part`, `label`, `out`, `dim: true` | an outline, a plate, and a line that ends on the part. The rest steps back until `out` |
+| `light` | `to`, `dur: 1.5` | the light changes: `day`, `evening`, `night`, `neon`, `stage` |
 | `ride` | `part`, `by: [x, y, z]` or `path: [[x, y, z], ...]`, `dur: 3`, `loop`, `swing`, `ease: "lin"` | the part moves: a cloud, a cart, a lift. `path` lists offsets from where it stands |
 
 `how` is the way a cube comes: `drop` falls from above (the default), `pop` grows on its place, `rise` lifts a whole layer (water in a tank, glass walls).
@@ -128,19 +129,30 @@ Every move has `do` and `at`, and most have `dur`. `at` is seconds from the star
 
 A negative `at` means that it happened before the shot: `{ "do": "paint", "part": "pipe", "of": "water", "at": -2, "dur": 1 }` starts with a full pipe. Repeat such moves in the later shots, because a shot does not remember the one before it.
 
+## Light and lamps
+
+`"light": "night"` in the picture sets the mood of the world: `day` (the default), `evening`, `night`, `neon` or `stage`. The names are those of [44-light.md](44-light.md). The page around the world darkens with it, as far as the text can bear.
+
+In every mood but `day` the cubes of `light`, and of any material with the kind `glow`, are lamps. They light the ground and the walls around them, and a wall stops their light. So a town at night needs only `"windows": "light"` in its houses.
+
+- **Turn a lamp on:** `{ "do": "paint", "part": "lamp", "of": "light", "at": { "$beat": 3 } }`. Paint it `dark` to turn it off.
+- **Let the evening come:** `{ "do": "light", "to": "evening", "at": 1, "dur": 2 }`.
+
+A lamp on a part that rides shines around itself and lights nothing. Take the dark theme of the pack for a night: on light paper it is a grey evening.
+
 ## What the block decides for you
 
 - **The light.** The sun stands on the right. The top, the right and the left side of a cube have three different tones, the inner corners are darker, and every part throws a shadow. The shadow of a tower appears when the cubes that throw it arrive.
 - **The edges.** Outer edges catch light, the joints between cubes stay faint.
 - **The size.** The whole world fits the picture at every angle the shot uses. Without an `area` the picture takes the full width of the frame. A closer view fades under the statement and goes on to the bottom of the frame.
 - **The names.** A plate stands in the sky above its part, or beside it when there is no room, and stays inside the area.
-- **The sky.** It is the field of the theme. The world keeps its daylight colours in a dark theme, which reads as a lit model at night.
+- **The sky.** It is the field of the theme. In `day` the world keeps its colours in a dark theme too, which reads as a lit model at night.
 
 A pack made for this look is next to the example: [toybox](examples/voxel/styles/toybox.json). Copy the `styles/` folder next to your spec and write `"style": { "pack": "toybox" }`. Its second theme is a night. Any other pack works; see [39-style-packs.md](39-style-packs.md).
 
 ## Speed
 
-The light is computed once for a world, 0.1 to 0.4 s on the first frame. After that a frame only places the finished faces: about 15 ms for the 2 100 cubes of the example at 1080x1920, about 35 ms for 8 000 cubes. `node runtime/test/voxel.check.mjs` prints the numbers for your machine. Shots that name the same world share its cubes. A shot in another theme, or with other parts that ride, computes its light again.
+The light is computed once for a world, 0.1 to 0.4 s on the first frame. After that a frame only places the finished faces: about 15 ms for the 2 100 cubes of the example at 1080x1920, about 35 ms for 8 000 cubes. `node runtime/test/voxel.check.mjs` prints the numbers for your machine. Shots that name the same world share its cubes. A shot in another theme, or with other parts that ride, computes its light again, and so does another mood.
 
 ## Mistakes
 

@@ -6,6 +6,8 @@ A sketch is a short comic scene: two characters, one place, one joke. The [short
 
 The film is silent. The lines are read, not heard, so the joke has to work on paper.
 
+This chapter is about a talk: two of them behind a counter. If something has to happen with the whole body (they walk in, sit on a bench, slip and fall, and the camera shows it again), or there is a cat in it, read [48-scene.md](48-scene.md). The advice about jokes here holds for both.
+
 ## From a topic to a film
 
 1. Take the topic and find one absurd rule in it. "Smart locks" gives: *the lock judges everything you say as a password*.
@@ -51,17 +53,19 @@ Four shots are enough when the joke is small: drop the escalation or the button.
 
 | Parameter | Meaning |
 |---|---|
-| `cast` | two characters, `id: design`. The first stands on the left. A design is a preset, or `{ "preset": "kai", "outfit": "#335577" }` with any field of a [profile](30-character-factory.md) |
+| `cast` | two characters, `id: design`. The first stands on the left. A design is a [ready character](47-cast.md) like `cashier` or `janitor`, a preset, or `{ "preset": "kai", "outfit": "#335577" }` with any field of a [profile](30-character-factory.md) |
 | `lines` | what they say, in order. See below |
-| `set` | `plain`, `door`, `office`, `cafe` |
+| `set` | a small set: `plain`, `door`, `office`, `cafe`; or a whole place, from `supermarket` and `yard` to `fishing`: sixteen of them. See [45-places.md](45-places.md) |
+| `finish` | what everything is made of: `blocks`, `clay`, `vinyl`, `felt`, `paper`, `wood` |
+| `weather` | `rain`, `snow`, `leaves`, `dust` |
 | `on` | the moving part of the set is already on when the shot starts |
 | `light` | the mood of the light: `day`, `evening`, `night`, `neon`, `stage`. It closes in on the punchline by itself: [44-light.md](44-light.md) |
-| `prop` | an object on the counter between them: `cup`, `plant`, `laptop`, `box`, `phone` |
-| `frame` | `two`, or the id of the actor the camera favours. Leave it out and the block chooses |
+| `prop` | an object on the counter between them: `cup`, `plant`, `laptop`, `box`, `phone`, `coffee`, `bag`, `fish`, `thermos` |
+| `frame` | `two`, `wide` (the place around the actors; it may have no lines), or the id of the actor the camera favours. Leave it out and the block chooses |
 
 People: `nika`, `lika`, `kai`, `sora`. Robots: `beep`, `tiko`, `uno`, `pico`. Choose two silhouettes that differ at a glance. A person and a robot always do.
 
-Every set has one part that moves: the door opens, the screen in the office turns on, the lamps in the café turn on. A line moves it with `"cue": "on"` or `"cue": "off"`.
+Every set has one part that moves: the door opens, the screen in the office turns on, the lamps in the café turn on, a bear looks out in the forest. A line moves it with `"cue": "on"` or `"cue": "off"`.
 
 **Repeat the same `cast`, in the same order, and the same `set` in every shot.** The shots are one scene. The linter warns when they differ.
 

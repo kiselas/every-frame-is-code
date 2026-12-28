@@ -2,6 +2,8 @@
 
 A teardown short takes an everyday object apart on screen. The viewer sees it whole, it opens along its axis, each part is named in turn, and it closes again. The [short factory](37-short-factory.md) has a block and a genre for it: you list the parts in the spec, and `node render/make.mjs spec.json` draws the film. No drawing code is needed.
 
+![Three moments of the example: the closed flashlight, the LED, the body](examples/teardown/preview.jpg)
+
 Look at [examples/teardown/spec.json](examples/teardown/spec.json) first: a flashlight, 26 seconds, silent, eight parts.
 
 ```bash
@@ -41,6 +43,7 @@ List the parts from the top to the bottom, in the order they lie when the object
 | `tone` | `card` (light), `muted`, `ink` (dark) or `glass`. Every shape has a default |
 | `grip` | `true` or a number of ribs along the wall |
 | `button` | `true`: a switch on the wall of a tube, a ring or a cone |
+| `mat` | with a `light`: what the part is made of, see below |
 
 | Shape | Draws | Its own fields |
 |---|---|---|
@@ -86,6 +89,20 @@ Copy `parts` unchanged into all three. Cut between them with `"in": "cut"`. The 
 **Keep the last labels on the cut.** If the closing is its own shot, give it `"open": -1, "close": 0` and the same calls with negative times. The first frame then looks like the last one of the shot before.
 
 **Write statements for groups, not for parts.** The labels already say what each part is. A statement says what several of them do together: THE TOP HALF SHAPES LIGHT. The word budget of the linter does not count the labels, so keep the jobs short.
+
+## A drawing or a real thing
+
+Without `light` the object is drawn with lines, which suits a blueprint or a chalkboard. With `"light": "day"` (or `evening`, `night`, `neon`, `stage`, see [44-light.md](44-light.md)) the same parts are solid: metal mirrors a studio, plastic has soft highlights, the object throws a shadow on the page. The places, the sizes and the labels are the same in both, so a film can cut from the drawing to the thing.
+
+**The drawing becomes the thing.** Add `"real": { "$beat": 3 }`: until that moment the object is a drawing, then a line of light goes up it and the parts under the line are solid. It takes 1.3 seconds. Use it once, at the first look at the object; the next shots only need `light`. The example does it in its first shot.
+
+```json
+"picture": { "block": "teardown", "light": "day", "parts": [ { "id": "led", "shape": "cap", "mat": "glow", ... } ] }
+```
+
+A part gets a material from its shape and its `tone`: `card` is plastic, `muted` is metal, `ink` is rubber, a spring and a screw are steel. Set `mat` when that is wrong: `matte`, `plastic`, `rubber`, `metal`, `steel`, `brass`, `copper`, `glass`, `glow`. A `glow` part shines when it is named.
+
+Write the same `light` in every shot of one object, or change it at a cut that means something.
 
 ## What the block decides
 

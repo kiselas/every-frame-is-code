@@ -1,0 +1,40 @@
+{
+  "id": "wet-floor",
+  "title": "Need a bag?",
+  "lang": "en",
+  "genre": "sketch",
+  "thesis": "Two people fall down in front of a cashier, and she has one question.",
+  "hook": "How long can somebody run in a shop?",
+  "format": { "W": 1080, "H": 1920, "FPS": 30 },
+  "tempo": 120,
+  "voice": null,
+  "style": { "mix": "toy-shop", "themes": ["paper", "blueprint"], "statementSize": 94 },
+  "music": { "seed": 7, "key": "C major", "style": "chill", "gain": 0.4 },
+  "hud": { "kind": "none" },
+  "scene": {
+    "set": "supermarket",
+    "staging": "checkout",
+    "cast": { "boy": "courier", "till": "cashier", "law": "guard" },
+    "start": { "boy": "off-left", "law": "off-right" },
+    "acts": [
+      { "who": "boy", "do": "run", "to": [-3.1, 2.2], "after": 0.7 },
+      { "who": "boy", "do": "slip", "cue": "on" },
+      { "who": "till", "say": "Need a bag?", "after": 0.6, "act": "deadpan" },
+      { "who": "law", "do": "walk", "to": [3.4, 2.4], "after": 0.3 },
+      { "who": "boy", "do": "situp", "with": true, "after": 0.5 },
+      { "who": "law", "say": "There is a rule here.", "act": "angry" },
+      { "who": "law", "do": "walk", "to": [1.7, 2.5] },
+      { "who": "law", "do": "slip" },
+      { "who": "till", "say": "Two bags.", "punch": true, "look": "camera", "after": 0.5 }
+    ]
+  },
+  "shots": [
+    { "id": "enter", "beats": 7, "claim": "change", "energy": 0.2, "say": { "text": "SHOP RULE ONE|*NO RUNNING.*", "start": 0.1, "payoff": { "$beat": 1.5 } }, "picture": { "camera": "cctv", "overlay": "cctv", "label": "CAM 03" } },
+    { "id": "again", "beats": 7, "claim": "change", "energy": 0.6, "in": "cut", "picture": { "camera": { "shot": "floor", "on": "boy", "move": "orbit", "amount": 0.6 }, "overlay": "replay", "from": 1.9, "speed": 0.3 } },
+    { "id": "bag", "beats": 5, "claim": "identity", "energy": 0.2, "in": "cut", "picture": { "camera": { "shot": "close", "on": "till" } } },
+    { "id": "law", "beats": 9, "claim": "identity", "energy": 0.3, "in": "cut", "picture": { "camera": { "shot": "low", "on": "law", "move": "push" } } },
+    { "id": "too", "beats": 5, "claim": "change", "energy": 0.8, "in": "cut", "picture": { "camera": "wide" } },
+    { "id": "bags", "beats": 5, "claim": "identity", "energy": 0.2, "in": "cut", "picture": { "camera": { "shot": "close", "on": "till", "move": "push" } } }
+  ],
+  "post": { "title": "Need a bag?", "description": "Nothing in this shop can surprise the cashier.", "tags": ["comedy", "animation", "creativecoding"], "cover": { "shot": "enter", "at": 2.3 } }
+}

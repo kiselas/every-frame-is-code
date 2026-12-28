@@ -86,3 +86,35 @@ The [study catalogue](22-style-studies.md) links to the techniques behind these 
 - Cleveland and McGill, [Graphical Perception](https://www.textbookofusability.com/references/clevelandmcgill1984.html) (1984): the ranking of encodings behind `35-infographics.md`.
 - Edward Tufte, *The Visual Display of Quantitative Information*; Otto Neurath, Isotype; Claus Wilke, [Fundamentals of Data Visualization](https://clauswilke.com/dataviz/introduction.html).
 - Shu et al., [What Makes a Data-GIF Understandable?](https://arxiv.org/abs/2008.07227), IEEE VIS 2020: animated charts, what helps and hurts comprehension.
+
+## People and mimic
+
+- [Facial Action Coding System](https://en.wikipedia.org/wiki/Facial_Action_Coding_System) (Ekman and Friesen): a feeling as a sum of muscles, and the raised lower lid of a real smile. The base of `57-mimic.md`.
+- [MediaPipe Face Landmarker](https://developers.google.com/edge/mediapipe/solutions/vision/face_landmarker/web_js) (Apache 2.0): 52 numbers of a face in every frame of a video, on your computer.
+- [MediaPipe: Enhancing Virtual Humans to be more realistic](https://developers.googleblog.com/2023/07/mediapipe-enhancing-virtual-humans-to-be-more-realistic.html): how these numbers move the face of a character.
+- [VRoid Studio CC0 models](https://opengameart.org/content/vroid-studio-cc0-models): the three bodies behind the people of `56-people.md`, by the VRoid Project (pixiv).
+
+## Natural and whole
+
+- Zell et al., [To Stylize or not to Stylize?](https://ls7-gv.cs.tu-dortmund.de/publications/2015-stylize.page/) (2015): how the shape and the material of a face change how real and how pleasant it seems.
+- Kätsyri et al., [A review of empirical evidence on different uncanny valley hypotheses](https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2015.00390/full) (2015): features of different realism in one face disturb.
+- Mitchell et al., [Illustrative Rendering in Team Fortress 2](https://www.cs.princeton.edu/courses/archive/fall07/cos597B/papers/mitchell-team-fortress.pdf) (2007): one recipe of light and edges, a silhouette first.
+- Pražák, Hoyet and O'Sullivan, [Perceptual evaluation of footskate cleanup](https://doi.org/10.2312/SCA/SCA11/287-294) (2011) and [Perceptual thresholds for foot slipping in animated characters](https://core.ac.uk/works/153922345): sliding feet are noticed, a moving camera hides a little of it.
+- Todorov and Jordan, [Smoothness maximization along a predefined path](https://homes.cs.washington.edu/%7Etodorov/papers/TodorovJNeurophys98.pdf) (1998): the speed of a hand is a bell.
+- University of Washington, [Animation principles](https://courses.cs.washington.edu/courses/cse457/16sp/assets/lectures/animation-principles-1pp.pdf): silhouettes, arcs, overlap.
+
+## Acting and dance
+
+- Stahl, [work on human eye and head movement](https://pubmed.ncbi.nlm.nih.gov/10333006) (1999): small shifts of the gaze are done by the eyes alone, the head joins for larger ones.
+- Binetti et al., [Pupil dilation as an index of preferred mutual gaze duration](https://pmc.ncbi.nlm.nih.gov/articles/PMC4968459) (2016): a look into the eyes is comfortable for about three seconds.
+- Studies of [deliberate and spontaneous smiles](https://pmc.ncbi.nlm.nih.gov/articles/PMC2843933) and [their timing](https://publications.ri.cmu.edu/the-timing-of-facial-motion-in-posed-and-spontaneous-smiles): a felt smile grows slower and is smaller than a posed one.
+- Moon et al., [Meet me where I'm gazing](https://www.cs.ubc.ca/labs/spin/node/162) (2014): people reach earlier when the giver, a robot here, looks at the place of the handover.
+- Flash and Hogan, [the minimum jerk model](https://mplab.ucsd.edu/75/media/minimumJerk.pdf): the path and the speed of a hand.
+- [Overlap in the body](https://blog.animschool.edu/2018/01/23/loosening-up-animation-with-overlap-in-the-body/), AnimSchool: why parts must not start together.
+- Daniel Holden, [Spring-It-On](https://theorangeduck.com/page/spring-roll-call): springs that follow a goal, the base of the delays in `runtime/dance.js`.
+
+## The mouth
+
+- [The smile arc: review and synthesis](https://www.scielo.br/j/dpjo/a/38hCYMgzVLvScdrKB4cXQcd/?lang=en): the edges of the upper teeth follow the curve of the lower lip.
+- [AnimSchool on the design of teeth](https://blog.animschool.edu/?p=670): show the upper teeth in a smile, let the row follow the lips, hide the back teeth.
+- [Blender Studio, Facial rigging: the mouth](https://studio.blender.org/training/facial-rigging/mouth/) and [Mastering facial rigging: guidelines for game developers](https://80.lv/articles/animating-speech-mastering-facial-rigging-guidelines-for-game-developers): the jaw, the lips and the tongue move apart from each other. The numbers in `runtime/mouth.js` are our choice by eye.

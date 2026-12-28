@@ -3,10 +3,11 @@
 'use strict';
 const clamp = (x, a=0, b=1) => Math.min(b, Math.max(a, x));
 const ink='#251c32', cream='#fff5d5', aqua='#1a9f99', gold='#ffc049';
-const costumes=Object.freeze(['classic','suit','apron','jacket']);
+const costumes=Object.freeze(['classic','suit','apron','jacket','vest','uniform','coat','cardigan','courier']);
 const options=Object.freeze({
-  host:Object.freeze({ haircut:Object.freeze(['bob','sweep','quiff','puffs']), costume:costumes,
-    accessory:Object.freeze(['none','headphones','star','studs']) }),
+  host:Object.freeze({ haircut:Object.freeze(['bob','sweep','quiff','puffs','crop','bun','bald']), costume:costumes,
+    accessory:Object.freeze(['none','headphones','star','studs','cap','snapback','ushanka','headscarf','helmet','medcap']),
+    face:Object.freeze(['none','glasses','moustache','beard']) }),
   bot:Object.freeze({ haircut:Object.freeze(['none']), costume:costumes,
     accessory:Object.freeze(['none','antenna','beret','visor','beanie']) }),
 });
@@ -33,7 +34,9 @@ const presets={
 Object.values(presets).forEach(Object.freeze);
 Object.freeze(presets);
 
+const klodik=()=>root.Klodik || (typeof require==='function' ? require('./klodik.js') : null);
 function profile(spec) {
+  if (spec && spec.type==='klodik') return klodik().profile(spec);
   if (typeof spec==='string') {
     if (spec==='host' || spec==='bot') return presets[spec==='host'?'nika':'beep'];
     if (Object.hasOwn(presets,spec)) return presets[spec];
@@ -42,6 +45,7 @@ function profile(spec) {
   if (!spec || !Object.hasOwn(options,spec.type)) throw new TypeError('Expected host or bot');
   const p={...(spec.type==='host'?nika:beep),...spec};
   for (const [key,allowed] of Object.entries(options[p.type])) {
+    if (key==='face' && p.face===undefined) continue;
     if (!allowed.includes(p[key])) throw new RangeError('Invalid '+key+' for '+p.type);
   }
   for (const key of ['skin','hair','outfit','accent','trim','iris']) {
@@ -81,15 +85,15 @@ function solve(shoulder, goal, pole, arm, forearm) {
           wrist:shoulder.map((v,i)=>v+n[i]*length)};
 }
 
-function kit(T) {
-  const cube = new T.BoxGeometry(), materials = new Map();
+function kit(T, finish = null) {                          // finish: { geometry, material(color, unlit) } of finish.js
+  const cube = finish ? finish.geometry : new T.BoxGeometry(), materials = new Map();
   function group(parent,x=0,y=0,z=0) {
     const node = new T.Group();
     node.position.set(x,y,z);parent.add(node);return node;
   }
   function box(parent,color,x,y,z,w,h,d,unlit=false) {
     const key = color+'-'+unlit;
-    if (!materials.has(key)) materials.set(key,unlit ? new T.MeshBasicMaterial({color}) : new T.MeshLambertMaterial({color}));
+    if (!materials.has(key)) materials.set(key,finish ? finish.material(color,unlit) : unlit ? new T.MeshBasicMaterial({color}) : new T.MeshLambertMaterial({color}));
     const m = new T.Mesh(cube,materials.get(key));
     m.position.set(x,y,z);m.scale.set(w,h,d);
     m.castShadow = m.receiveShadow = !unlit;
@@ -116,16 +120,52 @@ function kit(T) {
       box(node,bot?'#ef9067':blush,s*.793,-.214,.018,.28,.107,.04,bot);
       if (!bot) for(let j=0;j<3;j++)
         box(node,'#bb5842',s*(.65+j*.114),-.186+.042*(j%2),.049,.044,.04,.012);
-      return {eye,iris,brow,s};
+      const skin=bot?'#17323a':shade(p.skin,.86), lids=[1,-1].map(()=>{const m=box(eye,skin,0,0,.09,.46,.1,.06);m.visible=false;return m;});
+      const red=box(node,'#e2433f',s*.76,-.2,.03,.36,.17,.04,bot);red.visible=false;
+      const drop=box(node,'#8fd6ff',s*.51,-.2,.08,.11,.2,.05,true);drop.visible=false;drop.name='tear';
+      const arc=[-1,1].map(q=>{const m=box(eye,bot?color:ink,q*.105,0,.125,.25,.055,.03,bot);m.visible=false;return m;});
+      return {eye,iris,brow,s,lids,red,drop,arc};
     });
     const lip=group(node,0,-.422,.042);
     const mouth=box(lip,bot?color:'#521e30',0,0,.01,1,1,.028,bot);
     mouth.name='mouth';
     const teeth=box(lip,cream,0,0,.03,1,1,.021);
     const tongue=box(lip,'#ff746d',0,0,.032,1,1,.02);
+    const gaps=[-1,0,1].map(i=>{const m=box(lip,'#521e30',i*.12,0,.045,.018,.1,.012);m.visible=false;return m;});
     const corners=[-1,1].map(s=>box(lip,color,0,0,.02,.067,.07,.028,bot));
-    return function express({mouth:m={},blink=0,look=0,up=0,raise=0,tilt=0,smile=0,brow:angle=0}) {
-      for(const {eye,iris,brow,s} of eyeParts){
+    // the muscles of 57-mimic.md: lids that come from above and from below, one brow, teeth, one corner of the mouth, red cheeks, tears
+    function feel({lid=0,under=0,one=0,side=0,press=0,blush=0,glee=0,wink=0,tear=0,clock=0},{open,round,wide,smile,raise,angle,h}) {
+      for(const {eye,iris,brow,s,lids,red,drop,arc} of eyeParts){
+        const a=Math.min(1,Math.max(0,lid+(s>0?Math.max(0,wink):0))*.86), u=Math.min(1-a,.4*under+.5*Math.max(0,glee)), H=.46;
+        eye.scale.y*=1+.22*Math.max(0,-lid);
+        lids.forEach((m,i)=>{const q=(i?u:a)*H;m.visible=q>.03;m.scale.y=q;m.position.y=i?-.225+q/2:.235-q/2;});
+        const shut=a+u>.8,bend=glee>.5?-.6:angle<-.5?.3:angle>.5?-.18*s:.12;
+        arc.forEach((m,i)=>{const q=i?1:-1;m.visible=shut;m.rotation.z=angle>.5&&glee<=.5?.35*s:q*bend;m.position.y=glee>.5?.02:-.07+(angle>.5?q*s*.035:0);});
+        if(shut)eye.scale.y=1;
+        brow.scale.set(.46,.105,.075);
+        brow.position.y=.5+.17*Math.max(0,raise)-.13*Math.max(0,angle)+(s>0?.2:-.08)*one;
+        brow.rotation.z=s*.5*Math.max(-1.2,Math.min(1.2,angle))-(s>0?.15*one:0);
+        red.visible=blush>.25;red.scale.x=.26+.14*blush;
+        drop.visible=tear>.1;
+        if(tear>.1){const q=(clock*.8+(s>0?.5:0))%1;drop.position.set(s*.54,-.14-.5*q*q,.09);drop.scale.y=.14+.12*q;}
+      }
+      const bare=wide>.3&&open<.85&&tear<.1, w=.45*(1+.55*Math.min(1,Math.abs(smile))+.2*wide)*(1-.32*press), H=bare?Math.max(.17,h*.8):h;
+      mouth.scale.set(w,H,.03);
+      teeth.visible=!bot&&(bare||open>.095&&round<.64);
+      teeth.scale.set(w-.07,bare?H-.05:Math.min(.09,h*.46),.026);teeth.position.y=bare?0:H*.5-teeth.scale.y*.5;
+      gaps.forEach((m,i)=>{m.visible=!bot&&bare;m.position.x=(i-1)*w*.24;m.scale.y=H-.05;});
+      tongue.visible=!bot&&!bare&&open>.36;
+      lip.position.x=.2*side;lip.rotation.z=.12*side;
+      corners.forEach((v,i)=>{
+        const q=i?1:-1,c=smile+q*side*.9;
+        v.visible=Math.abs(c)>.12;v.scale.set(.08,.07+.09*Math.min(1,Math.abs(c)),.028);
+        v.position.set(q*(w/2+.02),c>0?H/2+.05*c:-H/2-.05*-c,.023);
+      });
+    }
+    return function express({mouth:m={},blink=0,look=0,up=0,raise=0,tilt=0,smile=0,brow:angle=0,...felt}) {
+      for(const {eye,iris,brow,s,lids,red,drop,arc} of eyeParts){
+        if(!felt.felt&&eye.userData.felt){for(const m of [...lids,...arc,red,drop])m.visible=false;brow.scale.set(.42,.089,.055);gaps.forEach(m=>{m.visible=false;});lip.position.x=0;lip.rotation.z=0;corners.forEach(v=>v.scale.set(.067,.07,.028));}
+        eye.userData.felt=felt.felt;
         eye.scale.y=Math.max(.105,1-blink+.17*raise);
         iris.position.x=look*(bot?.112:.065);
         iris.position.y=up*(bot?.08:.04);
@@ -146,6 +186,7 @@ function kit(T) {
         v.position.set(i?.237:-.237,smile*.051,.023);
         v.visible=open<.12 && Math.abs(smile)>.2;
       });
+      if(felt.felt)feel(felt,{open,round,wide,smile,raise,angle,h});
     };
   }
   function arm(actor,s,config) {
@@ -172,8 +213,10 @@ function kit(T) {
       m.scale.set(w,dir.length()+.085,w);
       m.quaternion.setFromUnitVectors(y,dir.normalize());
     }
-    return function gesture(p=0,reach=0,inward=0) {
-      const goal=[s*(.89+.94*p-.75*inward),.303+p*1.35,1.18-.53*p+.68*reach];
+    // free 0..1: how much the hand is where `own` says and not where the gesture puts it (figure.js: a whole body has arms that hang and swing)
+    return function gesture(p=0,reach=0,inward=0,free=0,own=null) {
+      let goal=[s*(.89+.94*p-.75*inward),.303+p*1.35,1.18-.53*p+.68*reach];
+      if(free && own) goal=goal.map((v,i)=>v+(own[i]-v)*free);
       const {elbow,wrist}=solve(start,goal,[s*.85,-1,-.28],bot?.83:1,bot?.79:.94);
       link(upper,start,elbow,bot?.345:.55);link(lower,elbow,wrist,bot?.41:.535);
       joint.position.set(...elbow);hand.position.set(...wrist);hand.rotation.z=s*p*.72;
@@ -234,6 +277,69 @@ function kit(T) {
       box(coat,cream,.248,.875,.694,.165,.146,.043);
       box(coat,trim,.246,.883,.72,.083,.061,.017);
       box(coat,accent,0,.631,.692,.674,.066,.048);
+    } else if (costume==='vest') {
+      // A work vest over the clothes: two bright bands around, two over the shoulders.
+      box(coat,accent,0,.76,0,1.87,1.72,1.29);
+      box(coat,outfit,0,1.34,.62,.52,.66,.1);
+      for (const y of [.36,.8]) box(coat,'#e6eef0',0,y,0,1.9,.15,1.32);
+      for (const s of [-1,1]) {
+        box(coat,'#e6eef0',s*.6,1.02,0,.17,1.24,1.32);
+        box(coat,shade(accent,.72),s*.32,1.34,.66,.12,.68,.06).rotation.z=-s*.2;
+      }
+      box(coat,trim,0,.52,.675,.05,1.06,.02);
+      box(coat,trim,0,1.66,0,1.5,.2,1.24);
+    } else if (costume==='uniform') {
+      for (const s of [-1,1]) {
+        box(coat,cream,s*.27,1.58,.62,.5,.26,.12).rotation.z=s*.34;
+        box(coat,trim,s*.72,1.69,0,.4,.1,1.1);
+        box(coat,accent,s*.72,1.75,.32,.3,.04,.12);
+        box(coat,shade(outfit,.8),s*.52,1.02,.6,.44,.4,.06);
+        box(coat,trim,s*.52,1.2,.64,.46,.09,.05);
+      }
+      box(coat,trim,0,1.02,.64,.24,1.02,.07);
+      box(coat,trim,0,1.52,.67,.3,.2,.1);
+      box(coat,accent,0,.98,.685,.26,.1,.03);
+      box(coat,'#ffffff',.52,1.34,.63,.44,.16,.05);
+      box(coat,accent,-.52,1.38,.63,.24,.24,.05);
+      box(coat,shade(trim,.7),0,-.02,0,1.82,.26,1.24);
+    } else if (costume==='coat') {
+      // A white coat, a shirt of the accent colour under it, a stethoscope around the neck.
+      box(coat,accent,0,1.32,.6,.62,.74,.06);
+      for (const s of [-1,1]) {
+        box(coat,shade(outfit,.9),s*.4,1.3,.64,.3,.82,.08).rotation.z=-s*.3;
+        box(coat,trim,s*.44,1.34,.71,.09,.8,.07).rotation.z=-s*.16;
+        box(coat,shade(outfit,.86),s*.55,.36,.61,.5,.46,.06);
+      }
+      box(coat,trim,0,1.72,0,1.02,.12,1.1);
+      box(coat,trim,.24,.93,.72,.44,.08,.07);
+      box(coat,'#c3ccd2',.02,.84,.74,.24,.24,.09);
+      box(coat,shade(outfit,.7),0,.42,.62,.04,1,.05);
+      box(coat,accent,-.62,.66,.65,.08,.26,.04);
+      box(coat,'#d9574a',-.48,.66,.65,.08,.22,.04);
+    } else if (costume==='cardigan') {
+      box(coat,trim,0,1.1,.58,.5,1,.08);
+      for (const s of [-1,1]) {
+        box(coat,cream,s*.3,1.6,.6,.52,.24,.14).rotation.z=s*.2;
+        box(coat,shade(outfit,.78),s*.31,.78,.63,.13,1.72,.09);
+        box(coat,shade(outfit,.84),s*.62,.4,.61,.42,.42,.06);
+        box(coat,accent,s*.62,.58,.65,.44,.07,.04);
+      }
+      for (let i=0;i<4;i++) box(coat,accent,.31,1.34-.36*i,.69,.12,.12,.05);
+      box(coat,'#ffffff',-.56,1.26,.62,.42,.22,.05);
+      box(coat,accent,-.56,1.26,.65,.28,.06,.03);
+    } else if (costume==='courier') {
+      // The box on the back is wider than the shoulders: it is the silhouette.
+      box(coat,outfit,0,1.05,-1.34,2.9,2.7,1.5);
+      box(coat,shade(outfit,.8),0,2.42,-1.34,2.96,.12,1.56);
+      box(coat,accent,0,1.05,-.57,2.92,.24,.06);
+      for (const s of [-1,1]) {
+        box(coat,accent,s*.5,1.02,.61,.26,1.4,.07);
+        box(coat,'#e6eef0',s*.5,.72,.65,.27,.14,.04);
+        box(coat,accent,s*1.47,1.05,-1.34,.04,.24,1.5);
+      }
+      box(coat,trim,0,1.58,0,1.5,.32,1.3);
+      box(coat,trim,0,.7,.61,.07,1.5,.05);
+      box(coat,cream,0,1.02,.63,.56,.12,.05);
     } else {
       box(coat,trim,0,.785,.593,.56,1.51,.101);
       box(coat,trim,0,1.521,-.37,1.666,.48,.786);
@@ -248,7 +354,7 @@ function kit(T) {
   }
 
   function human(head,p) {
-    const {skin,hair,haircut,accessory,accent,trim}=p;
+    const {skin,hair,haircut,accessory,accent,trim,outfit}=p;
     const light=hair===nika.hair?'#57293b':shade(hair,1.65);
     const shadow=shade(hair,.63);
     box(head,skin,0,0,0,2.39,2.055,1.94);
@@ -288,6 +394,32 @@ function kit(T) {
         box(head,i%2?light:hair,(i-2)*.478,.79+h/2,.699,.48,h,1.022);
       }
       box(head,light,.816,.872,1.087,.363,.261,.242);
+    } else if (haircut==='crop') {
+      box(head,hair,0,.22,-.72,2.53,1.7,.7);
+      box(head,hair,0,1.03,-.05,2.5,.4,2.03);
+      box(head,light,-.2,1.2,.1,1.7,.16,1.5);
+      for(const s of [-1,1]) box(head,shadow,s*1.2,.46,.12,.13,.92,1.2);
+      for(let i=0;i<6;i++) box(head,i%2?light:hair,(i-2.5)*.39,.96+.05*(i%3),1,.4,.3,.18);
+    } else if (haircut==='bun') {
+      box(head,hair,0,.25,-.68,2.62,1.92,.9);
+      box(head,hair,0,1.03,-.02,2.58,.42,2.14);
+      for(const s of [-1,1]){
+        box(head,hair,s*1.22,.36,.2,.17,1.14,1.38);
+        box(head,s<0?light:hair,s*.62,.94,1,1.26,.34,.2).rotation.z=-s*.16;
+      }
+      const knot=group(head,0,1.48,-.34);
+      box(knot,hair,0,0,0,1.02,.68,.98);
+      box(knot,light,0,.28,0,.74,.18,.7);
+      box(knot,accent,0,-.24,0,1.08,.13,1.04);
+    } else if (haircut==='bald') {
+      box(head,hair,0,.05,-.92,2.46,1.1,.24);
+      for(const s of [-1,1]){
+        box(head,hair,s*1.22,.12,-.3,.17,.86,1.2);
+        box(head,skin,s*1.25,-.12,.36,.2,.5,.42);
+      }
+      box(head,shade(skin,1.12),-.34,1.03,.3,.9,.05,.7);
+      box(head,hair,.1,1.1,-.1,.08,.2,.08).rotation.z=.5;
+      box(head,hair,-.12,1.08,-.2,.08,.18,.08).rotation.z=-.4;
     } else {
       box(head,hair,0,.422,-.683,2.658,1.851,1.222);
       box(head,hair,0,.997,.14,2.593,.497,1.86);
@@ -323,6 +455,81 @@ function kit(T) {
       for (const s of [-1,1]) {
         box(head,skin,s*1.231,-.158,.213,.233,.615,.525);
         box(head,accent,s*1.305,-.416,.396,.211,.207,.22);
+      }
+    } else if (accessory==='cap') {
+      box(head,shade(trim,.72),0,1.13,0,2.78,.36,2.36);
+      box(head,trim,0,1.46,-.04,3.06,.42,2.62);
+      box(head,shade(trim,1.25),0,1.7,-.1,2.7,.12,2.2);
+      box(head,'#20222a',0,1.02,1.4,2.26,.12,.66);
+      box(head,accent,0,1.2,1.2,2.5,.07,.05);
+      box(head,accent,0,1.42,1.3,.44,.4,.08);
+    } else if (accessory==='snapback') {
+      box(head,outfit,0,1.2,-.05,2.72,.6,2.28);
+      box(head,outfit,0,1.54,-.1,2.3,.24,1.9);
+      box(head,trim,0,1.28,1.1,1.1,.46,.06);
+      box(head,accent,0,1.28,1.14,.5,.24,.04);
+      box(head,accent,0,.98,1.5,2.1,.12,.9);
+      box(head,accent,0,1.7,-.1,.26,.1,.26);
+    } else if (accessory==='ushanka') {
+      // One ear is tied up, the other one does what it wants.
+      const fur=trim, tuft=shade(trim,1.3);
+      box(head,outfit,0,1.5,-.06,2.5,.56,2.1);
+      box(head,fur,0,1.12,-.04,2.92,.5,2.44);
+      box(head,tuft,0,1.36,1.18,2.3,.74,.3);
+      box(head,accent,0,1.4,1.35,.3,.3,.05);
+      const up=group(head,-1.5,1.2,-.1), down=group(head,1.42,1.02,-.1);
+      up.rotation.z=.95;down.rotation.z=.42;
+      box(up,fur,-.02,.42,0,.3,1.06,1.2);box(up,tuft,.14,.42,0,.08,.9,1.02);
+      box(down,fur,.04,-.5,0,.3,1.16,1.2);box(down,tuft,.2,-.5,0,.06,.96,1);
+      box(down,cream,.04,-1.26,.1,.06,.5,.06);
+    } else if (accessory==='headscarf') {
+      const cloth=accent, fold=shade(accent,.76);
+      box(head,cloth,0,.12,-.76,2.86,2.36,1.1);
+      box(head,cloth,0,1.16,-.06,2.82,.5,2.3);
+      box(head,fold,0,1.1,1.06,2.8,.3,.16);
+      for (const s of [-1,1]) {
+        box(head,cloth,s*1.34,-.1,.16,.22,2.3,1.6);
+        box(head,fold,s*1.3,-.1,.94,.26,2.2,.14);
+        box(head,cloth,s*.32,-1.3,1.06,.5,.34,.16).rotation.z=s*.5;
+      }
+      box(head,fold,0,-1.12,1.02,.42,.34,.3);
+      for (let i=0;i<5;i++) box(head,cream,-1+i*.5,1.3+.06*(i%2),1.1,.15,.15,.03);
+      for (const s of [-1,1]) for (let i=0;i<3;i++) box(head,cream,s*1.46,.6-i*.62,.1+.3*(i%2),.03,.16,.16);
+    } else if (accessory==='helmet') {
+      box(head,accent,0,1.26,0,2.86,.56,2.46);
+      box(head,accent,0,1.6,0,2.24,.3,1.9);
+      box(head,shade(accent,.8),0,1.66,0,.42,.32,2.2);
+      box(head,shade(accent,.88),0,.98,.16,3.12,.13,2.86);
+      box(head,trim,0,1.34,1.3,.56,.44,.2);
+      box(head,'#fff6cf',0,1.34,1.42,.36,.28,.04,true);
+    } else if (accessory==='medcap') {
+      box(head,'#f7f9f8',0,1.28,-.02,2.7,.6,2.26);
+      box(head,'#dfe6e3',0,1.04,-.02,2.76,.16,2.32);
+      box(head,accent,0,1.34,1.13,.42,.13,.04);
+      box(head,accent,0,1.34,1.13,.13,.42,.04);
+    }
+    if (p.face==='glasses') {
+      for (const s of [-1,1]) {
+        for (const k of [-1,1]) {
+          box(head,'#2b2a33',s*.51,.09+k*.3,1.17,.68,.07,.06);
+          box(head,'#2b2a33',s*.51+k*.32,.09,1.17,.07,.6,.06);
+        }
+        box(head,'#2b2a33',s*1.04,.2,1.1,.44,.07,.08);
+        box(head,'#2b2a33',s*1.22,.2,.62,.06,.08,1);
+      }
+      box(head,'#2b2a33',0,.14,1.17,.36,.07,.06);
+    } else if (p.face==='moustache') {
+      for (const s of [-1,1]) {
+        box(head,hair,s*.24,-.27,1.09,.5,.17,.16).rotation.z=-s*.14;
+        box(head,shadow,s*.5,-.35,1.08,.18,.2,.13).rotation.z=-s*.3;
+      }
+    } else if (p.face==='beard') {
+      box(head,hair,0,-.88,.8,2.3,.46,.62);
+      box(head,light,0,-.72,1.06,1.3,.18,.1);
+      for (const s of [-1,1]) {
+        box(head,hair,s*1.1,-.52,.7,.28,.8,.74);
+        box(head,hair,s*.24,-.27,1.06,.5,.11,.1);
+        box(head,hair,s*.5,-.42,1.04,.13,.36,.09);
       }
     }
     box(head,skin===nika.skin?'#de885f':shade(skin,.704),0,-.096,1.007,.172,.12,.148);
@@ -374,6 +581,7 @@ function kit(T) {
   }
 
   function actor(parent, spec, x=0) {
+    if (spec && spec.type==='klodik') return klodik().actor({group,box},T,parent,spec,x);
     const p=profile(spec), bot=p.type==='bot', root=group(parent,x,0,0);
     root.name=p.name;
     const body=group(root);
@@ -391,8 +599,8 @@ function kit(T) {
       pivot.position.y=(bot?1.43:1.73)+(state.lift||0);
       if(headwear)headwear(state.droop||0);
       animateFace(state);
-      arms[0](state.left,state.leftReach,state.leftIn);
-      arms[1](state.right,state.rightReach,state.rightIn);
+      arms[0](state.left,state.leftReach,state.leftIn,state.leftFree,state.leftGoal);
+      arms[1](state.right,state.rightReach,state.rightIn,state.rightFree,state.rightGoal);
     }
     pose();
     return Object.assign(pose,{root,head,config:p});

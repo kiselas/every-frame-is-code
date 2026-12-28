@@ -1,5 +1,51 @@
 # Motion Kit changelog
 
+## Unreleased
+
+Sketches are put together from ready pieces now: who, where, what they do, how it is filmed and what it is made of. Any piece goes with any other.
+
+### Scenes and sketches
+
+- Film whole characters who walk, sit, talk, slip and fall. The [scene](48-scene.md) is told once, and every shot films it with its own camera, speed and replay.
+- Take one of [10 ready characters](47-cast.md) with a manner of their own, [20 places](45-places.md) and 19 ways to stand, sit or ride.
+- Let [cats and dogs](49-pets.md) in: ten of them, with moves, voices and clothes of their own.
+- Give, throw, drop, snatch and break [things](50-things.md) with one act. The steps, the hands, the looks and the sounds follow by themselves.
+- Put a [ready joke](51-gags.md) into a script with one line: the cat pushes the vase off the table, the pie lands in the face.
+- Remake a short you like: [one command](52-remake.md) takes it apart, another holds your version against it, a third turns the film into another style with another cast.
+- Meet [Klodik](54-klodik.md): 14 ready looks, from Father Frost to a cyborg, and 22 things to put on.
+- Cast [people](56-people.md): eleven ready models with a theme, from a New Year girl to a guest in a golden helmet.
+- Give a face a [feeling by name](57-mimic.md): 24 of them, or take the whole performance from a video. On a doll the brows bend, the forehead folds, the cheeks get red, and sad no longer looks cross. People, Klodik, ready characters, cats and dogs feel the same way now, with tears, a crooked smile and ears that lie down.
+- Write a [phrase of the script](57-mimic.md#a-phrase-of-the-script) and get a face: 16 masks from "hurt, but holds on" to "plots something", and 8 ready beats such as a double take. `render/faces.mjs` shows any hero in all feelings on one picture, and the linter warns when a head is too small for what it feels.
+- Let them [act](60-acting.md): a feeling begins, peaks and settles, the eyes lead the head and the hand, a cup goes from hand to hand. Three lines of the script, and the kit says when a scene is dead. See [Coffee first](examples/coffee/spec.json) and [Everything is fine](examples/all-fine/spec.json).
+- See dolls talk and smile with a [real mouth](61-mouth.md): the upper teeth stay on the skull, the jaw takes the chin and the beard down, and behind the lips there is a tongue and the dark.
+- Come close to a doll: it has a sculpted [nose and ears](62-features.md), lids that grow out of the face, lashes that sweep down with them, and full lips that make a round "o".
+- Put somebody at a [card table](63-hands.md): real hands with bones, a deck of 52 sheets that bend, and seven tricks as a list of names. The arms have limits and everything is solid, so a broken wrist or a finger in a card is never drawn. `render/hold.mjs` finds how a hand holds a thing of yours. The looks, the camera and the sounds come with them. See [Nobody goes in there](examples/cards/spec.json).
+- Write what the [body](64-body.md) does in words: 12 ways to stand, 13 ways to walk, 36 gestures. The weight, the steps, the counter-swing and the rest follow, on dolls, people, block figures and drawn characters alike. The linter plays every script and says when a foot slides, a hand is thrown or a gesture is cut off. See [One body for all](examples/one-body/spec.json).
+- Let [two people touch](66-together.md) in one line: a hug, a handshake, a high five, a push, hand in hand, arm in arm, one carries the other. Who comes up and when, where they stop, where a hand lies and how the other one answers are worked out from both bodies. They walk with one step. On dolls, people, block figures and all three drawn styles. See [Two bodies](examples/two-bodies/spec.json).
+- Make them [dance](59-dance.md): twelve moves or your own poses on the beat, with weight, planted feet and hands that flow.
+- Hold a film against [18 checks](58-natural.md) for natural movement and one style.
+- Start from pieces: `node render/new.mjs my-film --genre sketch --look scene --cast granny,courier --set yard`. `--pieces` lists them all.
+
+### Looks
+
+- Three new styles: a [drawn cartoon](53-cartoon.md), [dolls](55-dolls.md) of latex, wool and plush, and cyberpunk.
+- Three styles for [drawn people](65-drawn.md): cut paper on brass brads, a sketchbook with a living pencil line, and a shadow theatre.
+- Floors and table tops of the doll stages lost a dark spot in the middle.
+- Let it snow: outdoors a scene gets drifts, a white ground and caps on the roofs.
+- Pick one of 18 [ready mixtures](46-looks.md) of style, light and material, or see your film in several of them in one image.
+- Set the [light](44-light.md) with a word in sketches, teardowns and block worlds, and make things of clay, paper, felt, wood or vinyl.
+- Ten [style packs](39-style-packs.md) and a pack made of your brand's colours.
+
+### Recipes
+
+- [Take a thing apart](40-teardown.md), [cut to the beat](41-beat-sync.md), and [build block worlds](42-voxel.md).
+
+### Faster and safer
+
+- Key frames in the wrong order are an error with the two seconds in it. Before, the character vanished.
+- Renders are faster, take less memory, and are checked before they start.
+- A cut comes exactly in its frame. With shot lengths in frames it could be one frame late.
+
 ## [1.4.0](https://github.com/kiselas/every-frame-is-code/releases/tag/v1.4.0) · 2026-12-23
 
 One `spec.json` and a script are now enough for a voiced vertical short. A single command checks the plan, speaks the text, renders the film and prepares the subtitles, the cover and the post. Cuts and stamps follow the spoken words, so the voice can change without redoing the film.

@@ -40,7 +40,7 @@ export const LIMITS = {
 };
 
 const SAFE_KINDS = new Set(['say', 'caption', 'subtitle', 'label', 'number', 'stamp', 'name', 'hud']);
-const TEXT_KINDS = ['say', 'subtitle'];
+const TEXT_KINDS = ['say', 'subtitle'], HOOK_KINDS = [...TEXT_KINDS, 'words'];   // words: the captions of a remake
 const mk = (id, rule, severity, status, summary, details = [], data) => ({ id, rule, severity, status, summary, details, ...(data ? { data } : {}) });
 const skip = (id, rule, severity, why) => mk(id, rule, severity, 'SKIP', `skipped: ${why}`);
 export const fmtT = t => `${t.toFixed(2)} s`;
@@ -243,9 +243,9 @@ export function checkHook(samples, film, opts = {}) {
   const id = 'hook', rule = `a say or subtitle box is on screen by ${LIMITS.hookBy} s`, sev = 'fail';
   if (opts.genre === 'loop') return mk(id, rule, 'info', 'INFO', 'loop genre: no text by design, rule not applied');
   if (!samples) return skip(id, rule, sev, 'the page has no window.__film');
-  const first = samples.find(s => s.boxes.some(b => TEXT_KINDS.includes(b.kind) && b.text));
+  const first = samples.find(s => s.boxes.some(b => HOOK_KINDS.includes(b.kind) && b.text));
   const t = first ? first.t : null, ok = t !== null && t <= LIMITS.hookBy + 1e-6;
-  const b = first && first.boxes.find(b => TEXT_KINDS.includes(b.kind) && b.text);
+  const b = first && first.boxes.find(b => HOOK_KINDS.includes(b.kind) && b.text);
   return mk(id, rule, sev, ok ? 'PASS' : 'FAIL',
     first ? `first ${b.kind} "${clip(String(b.text).replace(/[*]/g, ''))}" at ${fmtT(t)}` : 'no statement or subtitle in the whole film',
     ok ? [] : ['the viewer decides within two seconds: the question must be in words by then (chapter 34, rule 1)'], { firstAt: t });

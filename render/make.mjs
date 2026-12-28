@@ -5,6 +5,7 @@
 //   --draft           half-size fast render (draft.mp4), no post files
 //   --shot ID[..ID2]  render only one shot or a range (a part, with the voice cut to match is NOT done: use it to look at pictures)
 //   --out DIR         output folder (default: <spec dir>/out)
+//   --mix ID          a pack, a finish, a light and a material that go together (46-looks.md); --look NAME only the finish of the film
 //   --style ID        build the film in a style pack from styles/ (39-style-packs.md) without editing the spec; the spec's own is "style": { "pack": ID }
 //   --no-render       stop after the page (and the voice): to open film.html in a browser
 //   --no-qa, --no-post, --no-lint, --no-preflight   skip a step
@@ -26,14 +27,15 @@ loadEnv();                                                       // VOICE_ENGINE
 const require = createRequire(import.meta.url);
 const Timing = require('../runtime/timing.js');
 const Styles = require('../runtime/styles.js');
+const People = require('../runtime/avatar.js'); require('../runtime/people.js');
 
 const args = process.argv.slice(2);
 const flag = n => { const i = args.indexOf(n); if (i < 0) return false; args.splice(i, 1); return true; };
 const opt = (n, d) => { const i = args.indexOf(n); if (i < 0) return d; const v = args[i + 1]; args.splice(i, 2); return v; };
 const draft = flag('--draft'), noRender = flag('--no-render'), noQa = flag('--no-qa'), noPost = flag('--no-post'), noLint = flag('--no-lint'), noPreflight = flag('--no-preflight');
-const force = flag('--force'), inline = flag('--inline'), strict = flag('--strict'), shot = opt('--shot', null), outOpt = opt('--out', null), engineOpt = opt('--engine', ''), styleOpt = opt('--style', null);
+const force = flag('--force'), inline = flag('--inline'), strict = flag('--strict'), shot = opt('--shot', null), outOpt = opt('--out', null), engineOpt = opt('--engine', ''), styleOpt = opt('--style', null), mixOpt = opt('--mix', null), lookOpt = opt('--look', null);
 const specs = args.filter(a => !a.startsWith('--'));
-if (!specs.length) { console.error('usage: node make.mjs <spec.json> [more specs] [--draft] [--shot id] [--out dir] [--engine NAME] [--no-render] [--no-qa] [--no-post] [--no-preflight] [--force] [--inline] [--strict]'); process.exit(2); }
+if (!specs.length) { console.error('usage: node make.mjs <spec.json> [more specs] [--draft] [--shot id] [--out dir] [--engine NAME] [--no-render] [--no-qa] [--no-post] [--no-preflight] [--style PACK] [--mix ID] [--look NAME] [--force] [--inline] [--strict]'); process.exit(2); }
 
 const step = (name, t0) => console.log(`  ${name.padEnd(8)} ${((Date.now() - t0) / 1000).toFixed(1)} s`);
 const sh = (cmd, a, o = {}) => new Promise((res, rej) => {
@@ -75,12 +77,21 @@ async function trackOf(spec, dir, out, filmSeconds) {
   return take;
 }
 
+// The models of the people who play in this film (56-people.md): a megabyte each, so only those
+function peopleOf(spec) { const names = []; const walk = o => { if (Array.isArray(o)) o.forEach(walk); else if (o && typeof o === 'object') { if (typeof o.as === 'string') names.push(o.as); if (o.own && o.own.model) names.push(o.own.model); Object.values(o).forEach(walk); } }; walk(spec.shots); return People.models(names).map(m => `avatars/${m}.js`); }
+
 async function make(specFile) {
   const t00 = Date.now(), specPath = path.resolve(specFile), dir = path.dirname(specPath);
   let spec = JSON.parse(fs.readFileSync(specPath, 'utf8'));
   for (const k of ['id', 'title', 'genre', 'shots']) if (!spec[k]) { console.error(`${specFile}: the spec has no "${k}"`); return 2; }
+  spec = Timing.staged(spec);                                                                 // one scene for the whole film: every shot gets its place, cast and acts
   // ---- the look: a style pack replaces the themes and the fonts of the spec, shot by shot nothing changes
-  const packs = loadPacks(dir), packId = styleOpt || (spec.style && spec.style.pack);
+  // a mixture (46-looks.md) names the pack, the finish of the film, the light and the material at once: what the spec says itself stays, --mix goes over it
+  const mixId = mixOpt || (spec.style && spec.style.mix), mix = mixId && Styles.MIXES[mixId];
+  if (mixId && !mix) { console.error(`no mixture "${mixId}": ${Object.keys(Styles.MIXES).join(', ')}`); return 2; }
+  if (mix) spec = Styles.vary(spec, mixOpt ? { look: 'none', backdrop: 'none', ...mix } : mix, !mixOpt);
+  if (lookOpt) spec = Styles.vary(spec, { look: lookOpt });
+  const packs = loadPacks(dir), packId = styleOpt || (mixOpt && mix.pack) || (spec.style && spec.style.pack) || (mix && mix.pack);
   if (packId) {
     if (!packs[packId]) { console.error(`no style pack "${packId}": ${Object.keys(packs).join(', ')}`); return 2; }
     const bad = Styles.lint(packs[packId]).filter(f => f.level === 'error');
@@ -124,6 +135,12 @@ async function make(specFile) {
     step('beats', t0);
   }
 
+  // ---- the curve of the voice (52-remake.md): how far a mouth is open, frame by frame. In the page it is numbers, not a file
+  if (typeof spec.mouths === 'string') { const f = path.resolve(dir, spec.mouths); if (!exists(f)) { console.error(`mouths: ${f} does not exist (node render/remake.mjs scan writes it)`); return 1; } const m = JSON.parse(fs.readFileSync(f, 'utf8')); spec.mouths = { fps: m.fps, mouth: m.mouth.map(v => +v.toFixed(2)) }; }
+
+  // ---- performances taken from a video (57-mimic.md): the page gets the numbers
+  if (spec.motion) for (const [k, v] of Object.entries(spec.motion)) if (typeof v === 'string') { const f = path.resolve(dir, v); if (!exists(f)) { console.error(`motion.${k}: ${f} does not exist (node render/motion.mjs writes it)`); return 1; } const { hands: _h, ...m } = JSON.parse(fs.readFileSync(f, 'utf8')); spec.motion[k] = m; }
+
   // ---- timing and lint
   t0 = Date.now();
   let T;
@@ -153,6 +170,9 @@ async function make(specFile) {
     // a silent film that follows its track begins on a downbeat and ends on a beat: a long fade would swallow both
     const mu = T.grid ? { ...(voice ? {} : { fadeIn: .01, fadeOut: .8 }), ...spec.music, start: spec.music.grid.start } : spec.music;
     musicWav = path.join(out, 'music.wav');
+    if (mu.raw) {                                                   // the sound of the original as it is: no level, no fade
+      const code = await sh('ffmpeg', ['-y', '-v', 'error', ...(mu.start ? ['-ss', String(mu.start)] : []), '-i', take, '-af', 'apad', '-t', T.duration.toFixed(3), '-ar', '48000', '-ac', '2', musicWav]); if (code) { console.error('music: ffmpeg could not read the sound'); return 2; } console.log(`  music    ${path.basename(take)} as it is`);
+    } else {
     const mkey = sha(take, ...(heard ? [path.join(out, 'voice.words.json')] : [])) + '|' + JSON.stringify([T.duration.toFixed(3), mu.under, mu.duck, mu.start, mu.fadeIn, mu.fadeOut, mu.gainDb]);
     if (!force && exists(musicWav) && state[musicWav] === mkey) console.log('  music    unchanged');
     else {
@@ -161,6 +181,7 @@ async function make(specFile) {
         console.log(`  music    ${r.take}: take ${r.takeLufs} LUFS${r.voiceLufs !== undefined ? `, voice ${r.voiceLufs} LUFS` : ''} -> gain ${r.gainDb} dB, ${r.duckSpans ?? 0} duck span(s)`);
       } catch (e) { console.error(`music: ${e.message}`); return 2; }
       state[musicWav] = mkey; fs.writeFileSync(stateFile, JSON.stringify(state, null, 1));
+    }
     }
     step('music', t0);
   }
@@ -210,7 +231,7 @@ async function make(specFile) {
   const { blockFiles, collectBlocks } = await import(pathToFileURL(path.join(here, 'spec-lib.mjs')).href);
   const drawnBlocks = new Set(collectBlocks((spec.shots || []).map(s => s && s.picture)).map(b => b.block));
   const recipes = [...new Set(blockFiles().filter(r => r.blocks.some(n => drawnBlocks.has(n))).flatMap(r => [...r.needs, r.file]))];
-  const scripts = [...new Set(['film.js', 'chip.js', 'compose.js', 'timing.js', 'blocks.js', ...recipes, 'styles.js', 'short.js'])].filter(f => exists(path.join(runtime, f)));
+  const scripts = [...new Set(['film.js', 'chip.js', 'compose.js', 'timing.js', 'blocks.js', ...recipes, ...peopleOf(spec), 'styles.js', 'look.js', 'foley.js', 'short.js'])].filter(f => exists(path.join(runtime, f)));
   const html = `<!doctype html>
 <html lang="${spec.lang || 'en'}"><head><meta charset="utf-8">
 <title>${spec.title.replace(/</g, '&lt;')}</title>
@@ -223,13 +244,16 @@ ${exists(customBlocks) ? `<script src="${rel(out, customBlocks)}"></script>\n` :
 // generated by render/make.mjs from ${rel(out, specPath)}: edit the spec, not this file
 const SPEC = ${JSON.stringify(pageSpec)};
 const VOICE = ${JSON.stringify(voice)};
-// film.html?pack=riso shows the same film in another style pack (39-style-packs.md); its fonts are fetched first
+// film.html?pack=riso shows the same film in another style pack (39-style-packs.md); its fonts are fetched first. ?mix=arcade: a whole mixture; ?look=, ?light=,
+// ?finish=, ?backdrop=, ?weather= change one thing (46-looks.md)
 const PACKS = ${JSON.stringify(packs)};
-const PACK = new URLSearchParams(location.search).get('pack');
-if (!PACK) Short.create(SPEC, VOICE);
+const Q = new URLSearchParams(location.search), MIX = Styles.MIXES[Q.get('mix')], CHANGE = MIX ? { look: 'none', backdrop: 'none', ...MIX } : {};
+for (const k of ['look', 'light', 'finish', 'backdrop', 'weather']) if (Q.get(k)) CHANGE[k] = Q.get(k);
+const BASE = Object.keys(CHANGE).length ? Styles.vary(SPEC, CHANGE) : SPEC, PACK = Q.get('pack') || (MIX && MIX.pack);
+if (!PACK) Short.create(BASE, VOICE);
 else {
   if (!PACKS[PACK]) throw new Error('no style pack "' + PACK + '": ' + Object.keys(PACKS).join(', '));
-  const spec = Styles.apply(SPEC, PACKS[PACK]), link = document.createElement('link');
+  const spec = Styles.apply(BASE, PACKS[PACK]), link = document.createElement('link');
   link.rel = 'stylesheet'; link.href = Styles.fontsHref(spec.style);
   link.onload = link.onerror = () => Short.create(spec, VOICE);
   document.head.append(link);
@@ -259,7 +283,7 @@ else {
     if (heard) a.push('--voice', path.join(out, 'voice.wav'));
     if (musicWav) a.push('--music', musicWav);
     if (sfxWav) a.push('--sfx', sfxWav);
-    a.push('--loudnorm'); if (draft) a.push('--draft'); if (shot) a.push('--shot', shot);
+    if (!(spec.music && spec.music.raw)) a.push('--loudnorm'); if (draft) a.push('--draft'); if (shot) a.push('--shot', shot);
     const code = await sh(process.execPath, a, { cwd: here });
     if (code) { console.error('render failed'); return 2; }
     state[mp4] = key; fs.writeFileSync(stateFile, JSON.stringify(state, null, 1));

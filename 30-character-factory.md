@@ -51,9 +51,12 @@ actor({ look:1, up:.3, smile:.8 });
 | `skin`, `hair` | RGB | Human complexion and hair or robot shell and hardware |
 | `outfit`, `trim`, `accent` | RGB | Main fabric, secondary panels, badges and small details |
 | `iris` | RGB | Human pupils or illuminated robot features |
-| `haircut` | Human `bob`, `sweep`, `quiff`, `puffs`. Robot `none` | Hair geometry |
-| `costume` | `classic`, `suit`, `apron`, `jacket` | Collar, chest and sleeves |
-| `accessory` | Human `none`, `headphones`, `star`, `studs`. Robot `none`, `antenna`, `beret`, `visor`, `beanie` | Headwear and jewellery |
+| `haircut` | Human `bob`, `sweep`, `quiff`, `puffs`, `crop`, `bun`, `bald`. Robot `none` | Hair geometry |
+| `costume` | `classic`, `suit`, `apron`, `jacket`, `vest`, `uniform`, `coat`, `cardigan`, `courier` | Collar, chest and sleeves |
+| `accessory` | Human `none`, `headphones`, `star`, `studs`, `cap`, `snapback`, `ushanka`, `headscarf`, `helmet`, `medcap`. Robot `none`, `antenna`, `beret`, `visor`, `beanie` | Headwear and jewellery |
+| `face` | Human `none`, `glasses`, `moustache`, `beard` | What is on the face |
+
+Ten ready characters with a trade are in [47-cast.md](47-cast.md).
 
 Populate menus from `Puppets.options[type].haircut`, `.costume` and `.accessory`. When the type changes, start from a profile for that type. Keep one kit for the scene so all actors share box geometry and material instances. Change colours by building a new profile and actor. Remove the old `actor.root` from its parent, then apply the current frame to the replacement. Avoid recolouring a shared material in place.
 

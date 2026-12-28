@@ -127,6 +127,9 @@ const res = await page.evaluate(async () => {
   out.drums = { kickLowOverHigh: +(bk.low / bk.high).toFixed(1), hatHighOverLow: +(bh.high / bh.low).toFixed(1), snareMidOverKickMid: +(bs.mid / bk.mid).toFixed(1), snareHasBody: +(bs.tone / bs.high).toFixed(2) };
   // 6. vertical film: orientation, a taller bottom margin, wide text shrinks to fit (and says so), vertical transitions, landscape unchanged
   const warns = [], warn0 = console.warn; console.warn = m => warns.push(String(m));
+  // a cut comes in its frame: 140 + 80 + 70 frames add up to a little more than 220 and 290
+  const seen220 = [], lens = [140, 80, 70, 40]; Film.create({ W: 320, H: 180, FPS: 30, bpm: 120, canvas: document.createElement('canvas'), shots: lens.map((n, i) => ({ id: 's' + i, beats: n / 30 * 2, draw: () => { seen220.push(i); } })) });
+  out.cuts = [139, 140, 219, 220, 289, 290].map(k => { seen220.length = 0; window.__draw(k / 30); return seen220[seen220.length - 1]; }).join('');
   const mkFilm = (W, H, say) => Film.create({ W, H, canvas: document.createElement('canvas'), shots: [{ id: 'a', bars: 1, say }] });
   const land = mkFilm(1920, 1080, { text: 'HELLO|*WORLD*' });
   const port = mkFilm(1080, 1920, { text: 'AN EXTREMELY LONG STATEMENT LINE THAT CANNOT FIT|*SHORT*', size: 160, caption: 'A CAPTION THAT IS ALSO FAR TOO LONG FOR ONE LINE OF A PHONE SCREEN, REALLY', captionSize: 40, captionAt: 0 });
@@ -239,7 +242,7 @@ const fails = [];
 const need = (ok, what) => { if (!ok) fails.push(what); };
 need(res.postOnlyPalette, 'post: every output pixel is a palette color'); need(res.postColors > 4, 'post: uses several palette colors'); need(res.postDeterministic, 'post: same input, same output');
 need(res.midGrayDitherRatio > .4 && res.midGrayDitherRatio < .6, `post: 50% gray dithers to about half white (got ${res.midGrayDitherRatio})`);
-need(res.flipScale === 12, `flip: 4x3 screen onto 48x36 scales 12x (got ${res.flipScale})`); need(res.flipRed, 'flip: pixel color comes from the palette'); need(res.keyAlpha === 0, 'flip: key index is transparent');
+need(res.cuts === '011223', `cut: a shot starts in its own frame (got ${res.cuts})`); need(res.flipScale === 12, `flip: 4x3 screen onto 48x36 scales 12x (got ${res.flipScale})`); need(res.flipRed, 'flip: pixel color comes from the palette'); need(res.keyAlpha === 0, 'flip: key index is transparent');
 for (const [n, t] of Object.entries(res.transitions)) { need(t.startsAsA, `${n}: p=0 shows the old frame`); need(t.endsAsB, `${n}: p=1 shows the new frame`); need(t.middleMixed, `${n}: p=.5 is a mix`); }
 const vv = res.vertical;
 need(vv.landscape.portrait === false && vv.landscape.u === 1 && vv.landscape.sameMargins && vv.landscape.bottomZone === 1080 - 108, `vertical: a landscape film keeps equal top and bottom margins (${JSON.stringify(vv.landscape)})`);

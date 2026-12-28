@@ -1,0 +1,114 @@
+{
+  "id": "cat-vase",
+  "title": "Vase number nine",
+  "lang": "en",
+  "genre": "sketch",
+  "format": { "W": 1080, "H": 1920, "FPS": 30 },
+  "tempo": 120,
+  "voice": null,
+  "hud": { "kind": "none" },
+  "thesis": "A cat, a vase, and a courier who knows how it ends.",
+  "hook": "How long does a vase live next to a cat?",
+  "style": { "mix": "toy-shop", "themes": ["paper", "blueprint"], "statementSize": 94 },
+  "music": { "seed": 11, "key": "F major", "style": "chill", "gain": 0.35 },
+  "scene": {
+    "set": "kitchen",
+    "staging": "table",
+    "cast": { "ann": "granny", "tom": "cat", "boy": { "preset": "courier", "holds": "nothing" } },
+    "start": { "tom": [2.6, 2], "boy": "off-right" },
+    "things": { "old": { "is": "vase", "at": "table" }, "new": { "is": "vase", "at": "boy" } },
+    "acts": [
+      { "who": "ann", "say": "Not on the table.", "after": 0.9, "look": "tom" },
+      { "who": "tom", "do": "knock", "what": "old", "to": "ann" },
+      { "who": "ann", "say": "Don't you dare.", "with": true, "after": 2.1 },
+      { "who": "tom", "do": "lick", "look": "camera", "dur": 2, "after": 0.7 },
+      { "who": "ann", "say": "That was number eight.", "act": "facepalm", "with": true, "after": 0.5 },
+      { "who": "boy", "do": "walk", "to": [2.7, 1.5], "after": 0.2 },
+      { "who": "boy", "say": "Vase number nine.", "act": "deadpan" },
+      { "who": "boy", "do": "put", "what": "new", "to": "table" },
+      { "who": "tom", "look": "new", "do": "turn", "face": "new" },
+      { "who": "tom", "look": "camera", "do": "turn", "face": "camera", "after": 0.5 },
+      { "who": "boy", "say": "See you tomorrow.", "look": "camera", "punch": true, "after": 0.4 }
+    ]
+  },
+  "shots": [
+    {
+      "id": "table",
+      "beats": 7,
+      "claim": "change",
+      "energy": 0.2,
+      "say": { "text": "HOW LONG DOES|*A VASE LIVE?*", "start": 0.1, "payoff": { "$beat": 1.5 } },
+      "picture": { "camera": "wide" }
+    },
+    {
+      "id": "push",
+      "beats": 4,
+      "claim": "change",
+      "energy": 0.3,
+      "in": "cut",
+      "picture": { "camera": { "shot": "close", "on": "tom", "zoom": 0.8 } }
+    },
+    {
+      "id": "dare",
+      "beats": 3,
+      "claim": "identity",
+      "energy": 0.4,
+      "in": "cut",
+      "picture": { "camera": { "shot": "close", "on": "ann" } }
+    },
+    {
+      "id": "crash",
+      "beats": 4,
+      "claim": "change",
+      "energy": 0.8,
+      "in": "cut",
+      "picture": { "camera": { "shot": "two", "zoom": 1.25 } }
+    },
+    {
+      "id": "again",
+      "beats": 6,
+      "claim": "change",
+      "energy": 0.6,
+      "in": "cut",
+      "picture": { "camera": { "shot": "detail", "on": "old", "zoom": 0.62 }, "overlay": "replay", "from": 7.05, "speed": 0.3 }
+    },
+    {
+      "id": "eight",
+      "beats": 5,
+      "claim": "identity",
+      "energy": 0.2,
+      "in": "cut",
+      "picture": { "camera": { "shot": "two", "zoom": 1.25 } }
+    },
+    {
+      "id": "boy",
+      "beats": 10,
+      "claim": "change",
+      "energy": 0.4,
+      "in": "cut",
+      "picture": { "camera": { "shot": "wide", "zoom": 1.12 } }
+    },
+    {
+      "id": "look",
+      "beats": 5,
+      "claim": "identity",
+      "energy": 0.3,
+      "in": "cut",
+      "picture": { "camera": { "shot": "close", "on": "tom", "move": "push" } }
+    },
+    {
+      "id": "tomorrow",
+      "beats": 5,
+      "claim": "identity",
+      "energy": 0.2,
+      "in": "cut",
+      "picture": { "camera": { "shot": "close", "on": "boy", "move": "push" } }
+    }
+  ],
+  "post": {
+    "title": "Vase number nine",
+    "description": "The courier already knows.",
+    "tags": ["cat", "comedy", "animation"],
+    "cover": { "shot": "eight", "at": 1.2 }
+  }
+}

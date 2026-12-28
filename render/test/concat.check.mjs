@@ -19,5 +19,5 @@ try {
   ], { encoding: 'utf8' });
   assert.equal(frames.trim(), '4');
 } finally {
-  rmSync(dir, { recursive: true, force: true });
+  rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }); // Windows may hold the folder for a moment after ffmpeg has gone
 }
