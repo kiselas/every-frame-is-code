@@ -513,6 +513,11 @@ export function lintSpec(spec, { voice = null, blocks = null, voiceText = null, 
       blockFiles(); const list = shots.flatMap((s, i) => isObj(s) ? blocksOf(s).filter(b => b.block === 'cardtable').map(b => ({ id: name(s, i), dur: T ? T.shots[i].dur : undefined, start: T ? T.shots[i].start : 0, picture: b })) : []);
       for (const r of require('../runtime/blocks-cardtable.js').review(list)) (r.level === 'error' ? err : warn)(r.rule, r.shot, r.message, r.fix);
     }
+    // the real places (67-real.md): a name that does not exist
+    if (shots.some(s => isObj(s) && blocksOf(s).some(b => b.block === 'world'))) {
+      blockFiles(); const World = require('../runtime/blocks-world.js');
+      shots.forEach((s, i) => { if (isObj(s)) for (const b of blocksOf(s).filter(b => b.block === 'world')) if (!hasTodo(JSON.stringify(b))) for (const r of World.problems(b)) err('world', where(i), r.message, r.fix); });
+    }
     // a light that does not exist (44-light.md); the sketch checks its own
     { const { MOODS } = require('../runtime/light.js'), moods = Object.keys(MOODS);
       shots.forEach((s, i) => { if (isObj(s)) for (const b of blocksOf(s)) if (['teardown', 'voxel'].includes(b.block)) for (const l of [b.light, ...arr(b.moves).filter(m => isObj(m) && m.do === 'light').map(m => m.to ?? 'none')]) if (l !== undefined && !moods.includes(l) && !hasTodo(String(l))) err('light', where(i), `${b.block}: unknown light ${JSON.stringify(l)}`, `one of: ${moods.join(', ')}`); }); }

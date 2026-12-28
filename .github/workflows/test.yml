@@ -34,7 +34,7 @@ jobs:
           python render/test/voice-studio.test.py
   browser:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
@@ -51,6 +51,12 @@ jobs:
           - runtime/test/cardtable.check.mjs
           - runtime/test/faces.check.mjs
           - runtime/test/together.check.mjs
+          - runtime/test/world.check.mjs forest
+          - runtime/test/world.check.mjs street
+          - runtime/test/world.check.mjs lake,table
+          - runtime/test/world.check.mjs studio
+          - runtime/test/world.check.mjs change/1
+          - runtime/test/world.check.mjs change/2
           - render/test/studies.check.mjs
           - render/test/dialogue.check.mjs
           - render/test/moon.check.mjs

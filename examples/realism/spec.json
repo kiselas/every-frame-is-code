@@ -1,0 +1,23 @@
+{
+  "id": "realism",
+  "title": "One road, any weather",
+  "lang": "en",
+  "genre": "remake",
+  "thesis": "The weather is one word, and the light, the road and the air follow it.",
+  "hook": "A clear day turns into a storm in one take.",
+  "format": { "W": 1080, "H": 1920, "FPS": 30 },
+  "tempo": 100,
+  "voice": null,
+  "style": { "mix": "dollhouse" },
+  "hud": { "kind": "none" },
+  "music": { "seed": 11, "key": "A minor", "style": "chill", "gain": 0.3 },
+  "shots": [
+    { "id": "turn", "dur": 5, "picture": { "block": "world", "place": "forest", "car": "coupe", "go": 17, "moments": 6,
+      "weather": [[0.6, "clear"], [3.4, "storm"]],
+      "cam": { "from": [[0, [1.9, 1.3, 7.8]], [5, [-0.6, 2.3, 7.4]]], "at": [[0, [0.2, 1.1, -8]], [5, [0.1, 1.5, -14]]], "fov": 46 } } },
+    { "id": "street", "dur": 4, "picture": { "block": "world", "place": "street", "car": "coupe", "weather": "nightrain", "go": 9, "start": -14, "moments": 6,
+      "cam": { "from": [[0, [-1.1, 0.7, 5.8]], [4, [-0.4, 1.6, 7.4]]], "at": [[0, [0.4, 1.4, -10]], [4, [0.1, 1.9, -14]]], "fov": 48 } } },
+    { "id": "candles", "dur": 2.4, "picture": { "block": "world", "place": "table", "weather": "dusk", "cam": "close" } },
+    { "id": "frost", "dur": 4.6, "picture": { "block": "world", "place": "forest", "car": "coupe", "weather": "frost", "go": 24, "start": -120, "moments": 6, "cam": "chase" } }
+  ]
+}

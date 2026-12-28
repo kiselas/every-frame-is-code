@@ -31,6 +31,8 @@ Sketches are put together from ready pieces now: who, where, what they do, how i
 - Three new styles: a [drawn cartoon](53-cartoon.md), [dolls](55-dolls.md) of latex, wool and plush, and cyberpunk.
 - Three styles for [drawn people](65-drawn.md): cut paper on brass brads, a sketchbook with a living pencil line, and a shadow theatre.
 - Floors and table tops of the doll stages lost a dark spot in the middle.
+- Film a [real place](67-real.md): a forest road, a city street, a lake or a table with candles, in thirteen weathers by name, or one that turns into another in one take. Light is scattered in fog, snow, wax and leaves, wet roads mirror, rain and snow fall, and a shutter smears what is fast. See [One road, any weather](examples/realism/spec.json).
+- Get a convincing 3D thing [from its drawings](68-blueprint.md): say how it looks from the side, from the front and from above, in metres, and draw the windows, seams and lamps on it. The kit makes the volume, the round edges and the gaps, and says in words what hangs in the air. Ten things are ready by name: a car, a coupe, a motorcycle, a locomotive, a tram, a sewing machine, a gramophone, a camera, an espresso machine, an armchair.
 - Let it snow: outdoors a scene gets drifts, a white ground and caps on the roofs.
 - Pick one of 18 [ready mixtures](46-looks.md) of style, light and material, or see your film in several of them in one image.
 - Set the [light](44-light.md) with a word in sketches, teardowns and block worlds, and make things of clay, paper, felt, wood or vinyl.
