@@ -58,6 +58,8 @@ The anger flashes for a third of a second, then comes a smile that is a little u
 - The eyes are never still: they jump a little between the eyes and the mouth of the other one.
 - Two who talk are turned out to the viewer by a third, as on a stage, or you would see two noses. `"cheat": false` switches it off.
 
+Whole bodies that touch (a hug, a push, arm in arm) are acts too: [66-together.md](66-together.md).
+
 Leave `see` out, and the looks follow from the acts. A line of `see` replaces all of them for this person.
 
 ## Acts: hands that meet

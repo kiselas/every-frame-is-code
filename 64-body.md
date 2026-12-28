@@ -86,4 +86,6 @@ const j = Body.joints(body.at(t), form);   // hips, spine, head, shoulderL, elbo
 
 `Body.toPerson` and `Body.toFigure` turn the same state into the words of people with bones and of block figures. For a new kind of body give `form` its measures: `hips`, `leg`, `arm`, `shoulder`, `waist`, `foot`, `head`.
 
+Two people who touch, or walk with one step, are one line in `acts`: [66-together.md](66-together.md).
+
 Not for four legs: cats and dogs have their own moves ([49-pets.md](49-pets.md)). A dance is a whole performance: [59-dance.md](59-dance.md).

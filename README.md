@@ -268,6 +268,7 @@ node render.mjs ../examples/demo/demo.html ../examples/demo/demo.mp4
 | [63-hands.md](63-hands.md) | Hands with bones that hold things, and a card table: seven tricks as a list of names. [Nobody goes in there](examples/cards/spec.json) |
 | [64-body.md](64-body.md) | The body in words: 12 ways to stand, 13 ways to walk, 36 gestures, for any character and any style. [One body for all](examples/one-body/spec.json) |
 | [65-drawn.md](65-drawn.md) | Drawn people on a real skeleton: cut paper, a sketchbook, a shadow theatre |
+| [66-together.md](66-together.md) | Two bodies that touch: a hug, a push, arm in arm, in step, in one line and for every style. [Two bodies](examples/two-bodies/spec.json) |
 | [bench/](bench/) | The benchmark: the same film tasks given to an agent with the kit and without it, rendered, measured and put side by side for a blind vote. Shows what the kit adds on a new model and which chapters it no longer needs |
 | [sources.md](sources.md) | Sources and further reading |
 

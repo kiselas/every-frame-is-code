@@ -45,3 +45,5 @@ The camera is `{ at: [x, y], wide }`: the middle of the frame, and how many unit
 6. **One way of drawing per film.** The film that shows them side by side is a demonstration.
 
 A cartoon with outlines and big faces is another block: [53-cartoon.md](53-cartoon.md).
+
+Two of them hug, push each other or walk arm in arm with one line in `acts`: [66-together.md](66-together.md). An arm then goes in front of one and behind the other.
