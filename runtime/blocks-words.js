@@ -11,6 +11,7 @@ const STYLES = {
   label: { doc: 'black letters on a white plate with round corners, a plate for a line', wt: 700, plate: '#ffffff', fill: '#111111', lead: 1.36 },
   dark: { doc: 'white letters on a black plate', wt: 700, plate: 'rgba(0,0,0,.72)', fill: '#ffffff', lead: 1.36 },
   plain: { doc: 'white letters with a soft shadow', wt: 700, soft: .16, fill: '#ffffff', lead: 1.24 },
+  flat: { doc: 'letters without an edge and a shadow, for a clean ground', wt: 700, fill: '#111111', lead: 1.24 },
   neon: { doc: 'letters that glow in the accent of the theme', wt: 700, glow: .35, fill: 'accent', lead: 1.2 },
 };
 const COMES = { none: 'is there', pop: 'jumps out', type: 'letter by letter', word: 'word by word', rise: 'comes from below' };

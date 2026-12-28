@@ -51,6 +51,7 @@ jobs:
           - runtime/test/cardtable.check.mjs
           - runtime/test/faces.check.mjs
           - runtime/test/together.check.mjs
+          - runtime/test/goods.check.mjs
           - render/test/studies.check.mjs
           - render/test/dialogue.check.mjs
           - render/test/moon.check.mjs
