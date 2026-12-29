@@ -67,6 +67,8 @@ jobs:
           - render/test/concat.check.mjs
           - render/test/broken-page.check.mjs
           - render/test/voice.check.mjs
+          - render/test/examples.check.mjs 1/2
+          - render/test/examples.check.mjs 2/2
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
