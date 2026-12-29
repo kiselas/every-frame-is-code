@@ -14,7 +14,7 @@ const TAU = Math.PI * 2, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)
 const DATA = {}, pics = new Map();
 /** what a form needs: size in millimetres, and the pictures of its sides */
 const FORMS = {
-  can: { hollow: true, doc: 'a drinks can. size: { d, h }. art.wrap: the whole label unrolled, its left edge is the seam; the middle of the front is a quarter of the way', size: ['d', 'h'], art: ['wrap'] },
+  can: { hollow: true, doc: 'a drinks can. size: { d, h }. art.wrap: the whole label unrolled, its left edge is the seam; the middle of the front is a quarter of the way. art.glow, if there is one: the same sheet, black, with only what shines in the dark', size: ['d', 'h'], art: ['wrap'] },
   bottle: { doc: 'a bottle with a neck and a cap. size: { d, h, neck, label: [from, to] in millimetres from the bottom }. art.wrap: the label unrolled', size: ['d', 'h'], art: ['wrap'] },
   box: { hollow: true, doc: 'a carton. size: { w, h, d }. art.front, and if there are: back, left, right, top, bottom', size: ['w', 'h', 'd'], art: ['front'] },
 };
@@ -46,20 +46,23 @@ const path = (pts, r) => pts.flatMap((p, i) => i && i < pts.length - 1 ? round(p
 
 /** The printed wall: u runs round the body from the seam, v along it. The picture is seen from outside, so it goes the other way round than the lathe */
 function printed(T3, map, R, y0, y1, o = {}) {
-  const g = new T3.CylinderGeometry(R, R, y1 - y0, 160, 1, true, -Math.PI / 2), m = new T3.MeshPhysicalMaterial({ map, color: new T3.Color(...(o.gain || [1, 1, 1])), roughness: o.rough ?? .5, metalness: o.metal ?? 0, specularIntensity: .4, clearcoat: o.coat ?? .5, clearcoatRoughness: .12, envMapIntensity: o.env ?? .8 }); const q = new T3.Mesh(g, m); q.position.y = (y0 + y1) / 2; q.castShadow = q.receiveShadow = true; return q;
+  const g = new T3.CylinderGeometry(R, R, y1 - y0, 160, 1, true, -Math.PI / 2), m = new T3.MeshPhysicalMaterial({ map, color: new T3.Color(...(o.gain || [1, 1, 1])), roughness: o.rough ?? .5, metalness: o.metal ?? 0, specularIntensity: .4, clearcoat: o.coat ?? .5, clearcoatRoughness: .12, envMapIntensity: o.env ?? .8 }); if (o.glow) { m.emissiveMap = o.glow; m.emissive.set('#ffffff'); m.emissiveIntensity = 0; } const q = new T3.Mesh(g, m); q.position.y = (y0 + y1) / 2; q.castShadow = q.receiveShadow = true; return q;
 }
 const BUILD = {
   can(T3, p, o) {
     const { d, h } = p.size, R = d / 2, root = new T3.Group(), M = p.materials || {}, alu = new T3.MeshPhysicalMaterial({ color: M.metal || '#d5d8dc', metalness: 1, roughness: .26, envMapIntensity: 1.15 }), foot = alu.clone(), tint = c => new T3.MeshPhysicalMaterial({ color: c, metalness: .85, roughness: .3, envMapIntensity: 1.1 }), inner = new T3.MeshPhysicalMaterial({ color: '#c9c4b8', metalness: .6, roughness: .45, side: T3.BackSide });
     const y = v => v - h / 2, low = 9, neck = 15, lidR = R * .86, body = new T3.Group(), lid = new T3.Group(); root.add(body, lid);
-    body.add(printed(T3, art(T3, p, 'wrap'), R, y(low), y(h - neck), { ...M, ...o }));
+    body.add(printed(T3, art(T3, p, 'wrap'), R, y(low), y(h - neck), { ...M, metal: 0, ...o, glow: art(T3, p, 'glow') }));
     body.add(turned(T3, path([[0, y(5)], [R * .62, y(4)], [R * .74, y(0)], [R * .8, y(0)], [R, y(low)], [R, y(low + .01)]], [0, 4, 1.6, 1.6, 3, 0]), foot)); // the dome, the ring it stands on, the slope
     body.add(turned(T3, path([[R, y(h - neck)], [R, y(h - neck + 2)], [lidR, y(h - 3.4)], [lidR, y(h - 1.6)]], [0, 5, 3, 0]), M.neck ? tint(M.neck) : alu)); const hole = turned(T3, [[R * .98, y(low)], [R * .98, y(h - neck)], [lidR * .97, y(h - 3)]], inner); hole.castShadow = false; body.add(hole);
     // the lid: a rolled rim, a wall that goes down, a flat panel with a mouth and a tab
     const at = y(h - 2.2); lid.position.y = at; lid.add(turned(T3, path([[lidR - 4.6, -4.6], [lidR - 3.2, -5.6], [lidR - 2.2, -4.2], [lidR - 1.9, 1.4], [lidR - .2, 2.2], [lidR + .9, 1], [lidR + .5, -1]], [0, 1, 1, 1.2, 1.2, 1, 0]), alu)); const F = -4.6, panel = turned(T3, [[0, F], [lidR - 4.4, F]], alu); panel.material = alu.clone(); panel.material.side = T3.DoubleSide; panel.material.roughness = .34; lid.add(panel);
     const mouth = new T3.Shape(); mouth.absellipse(0, 0, 8.2, 6.8, 0, TAU); const line = new T3.Mesh(new T3.TorusGeometry(1, .035, 8, 60), alu); line.scale.set(9, 7.4, 9); line.rotation.x = -Math.PI / 2; line.position.set(0, F + .15, lidR * .43); lid.add(line);
     const tabShape = new T3.Shape(); tabShape.absellipse(0, 0, 7.4, 11.5, 0, TAU); const ring = new T3.Path(); ring.absellipse(0, -4.8, 4.6, 3.9, 0, TAU, true); tabShape.holes.push(ring); const tab = new T3.Mesh(new T3.ExtrudeGeometry(tabShape, { depth: .9, bevelEnabled: true, bevelSize: .5, bevelThickness: .4, bevelSegments: 3, curveSegments: 40 }), M.tab ? tint(M.tab) : alu); tab.rotation.x = -Math.PI / 2; tab.position.set(0, F + 1.1, -2.6); tab.castShadow = true; lid.add(tab); const rivet = new T3.Mesh(new T3.SphereGeometry(2, 20, 12), alu); rivet.scale.y = .5; rivet.position.set(0, F + 2.2, 3.2); lid.add(rivet);
-    return { root, foot, parts: { body, lid, tab }, R, wall: [y(low), y(h - neck)] };
+    // opened: the tab goes up round its rivet, and under it is a hole
+    const hollow = new T3.Mesh(new T3.CircleGeometry(1, 48), new T3.MeshBasicMaterial({ color: '#020302' })); hollow.scale.set(8.2, 6.8, 1); hollow.rotation.x = -Math.PI / 2; hollow.position.set(0, F + .35, lidR * .43); hollow.visible = false; lid.add(hollow);
+    const pull = k => { const a = k * .95; tab.position.set(0, F + 1.1 + Math.sin(a) * 5.8, 3.2 - Math.cos(a) * 5.8); tab.rotation.x = a - Math.PI / 2; hollow.visible = k > .02; hollow.scale.set(8.2 * clamp(k * 1.6), 6.8 * clamp(k * 1.6), 1); };
+    return { root, foot, parts: { body, lid, tab }, R, wall: [y(low), y(h - neck)], print: body.children[0].material, pull };
   },
   bottle(T3, p, o) {
     const { d, h } = p.size, R = d / 2, n = (p.size.neck || d * .42) / 2, M = p.materials || {}, root = new T3.Group(), body = new T3.Group(), lid = new T3.Group(), y = v => v - h / 2, [a, b] = p.size.label || [h * .12, h * .56]; root.add(body, lid);

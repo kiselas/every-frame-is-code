@@ -270,6 +270,7 @@ node render.mjs ../examples/demo/demo.html ../examples/demo/demo.mp4
 | [65-drawn.md](65-drawn.md) | Drawn people on a real skeleton: cut paper, a sketchbook, a shadow theatre |
 | [66-together.md](66-together.md) | Two bodies that touch: a hug, a push, arm in arm, in step, in one line and for every style. [Two bodies](examples/two-bodies/spec.json) |
 | [69-goods.md](69-goods.md) | A real product with its own label: exact in the studio, taken apart, in the hand of a character. [Not yet](examples/not-yet/spec.json) |
+| [70-flight.md](70-flight.md) | A product filmed like an energy drink advert: flights of the camera, a splash, ice, neon, cuts on the drop. [Wide awake](examples/energy/spec.json) |
 | [bench/](bench/) | The benchmark: the same film tasks given to an agent with the kit and without it, rendered, measured and put side by side for a blind vote. Shows what the kit adds on a new model and which chapters it no longer needs |
 | [sources.md](sources.md) | Sources and further reading |
 
