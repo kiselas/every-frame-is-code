@@ -18,6 +18,7 @@ Run them from the repository root. GitHub runs the same checks on every pull req
 
 ```bash
 node scripts/check-links.mjs                # links and images in the docs
+node scripts/check-pack.mjs                 # the release ZIP of the last commit: unpacks it and builds the examples from it
 node --test runtime/test/*.test.mjs         # the runtime, no browser needed
 node --test bench/test/*.test.mjs           # the benchmark harness, no agent needed
 node runtime/test/browser.check.mjs         # the runtime in Chrome
@@ -59,8 +60,9 @@ Include:
 1. a film page in `examples/<name>/film.html` that plays in a browser and renders with `render/render.mjs`;
 2. `SCRIPT.md` with the shot plan, and `preview.jpg`;
 3. a chapter that tells an agent when to use the style and how to build it;
-4. a line in [SKILL.md](SKILL.md), so the agent can find the chapter;
-5. the new files in [scripts/pack-skill.sh](scripts/pack-skill.sh), so they reach the release ZIP.
+4. a line in [SKILL.md](SKILL.md), so the agent can find the chapter.
+
+The release ZIP needs no edit: [scripts/pack-skill.sh](scripts/pack-skill.sh) takes everything committed in `runtime`, `render`, `styles`, `examples` and the chapters. Add a line to its `SKIP` list only for a heavy file the skill can do without. `node scripts/check-pack.mjs` prints the size of the ZIP and says whether it works unpacked.
 
 Use your own drawings, characters and sounds, or ones whose license allows it. List third-party work in [sources.md](sources.md) or in a `CREDITS.md` next to the example.
 
