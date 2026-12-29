@@ -7,6 +7,7 @@
 //
 // Fonts: a film names its fonts on Google Fonts. Without a cache every browser of every render fetches them again, and one slow answer stops the
 // render (page.goto: Timeout) or, worse, leaves the film in a fallback font. The first render fetches a file once; the next ones are offline.
+// MOTION_KIT_GPU=high draws on the strong graphics card of a laptop with two: Chrome takes the weak one by itself, and a heavy 3D scene is several times slower on it.
 // The cache is ~/.cache/motion-kit/fonts (MOTION_KIT_CACHE names another folder; delete it to fetch again).
 import { chromium } from 'playwright-core';
 import { spawn } from 'node:child_process';
@@ -21,7 +22,7 @@ let starting = 0, before = null;
 /** Start Chrome. Its profile goes to a folder of this process, so that finish() can hand the folder over instead of waiting for it. */
 export async function launchBrowser(args = []) {
   if (!starting++) { fs.mkdirSync(own, { recursive: true }); before = TEMP.map(k => process.env[k]); TEMP.forEach(k => { process.env[k] = own; }); }
-  try { return await chromium.launch({ ...launchOpts, args: ['--force-color-profile=srgb', ...args] }); }
+  try { return await chromium.launch({ ...launchOpts, args: ['--force-color-profile=srgb', ...(process.env.MOTION_KIT_GPU === 'high' ? ['--force_high_performance_gpu'] : []), ...args] }); }
   finally { if (!--starting) TEMP.forEach((k, i) => { if (before[i] === undefined) delete process.env[k]; else process.env[k] = before[i]; }); }
 }
 

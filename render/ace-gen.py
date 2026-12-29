@@ -66,6 +66,14 @@ jobs = json.load(open(args.jobs, encoding="utf8")) if args.jobs else [{
     "seeds": [int(s) for s in args.seeds.split(",") if s.strip()],
 }]
 report = []
+
+
+def keep():
+    """Written after every take: a run that dies on the last one (no memory) still leaves the report of the others."""
+    with open(os.path.join(args.out, f"{args.name}-report.json"), "w", encoding="utf8") as f:
+        json.dump(report, f, indent=2, ensure_ascii=False)
+
+
 for job in jobs:
     name, caption = job["name"], job["caption"]
     bpm, keyscale, duration = job.get("bpm", args.bpm), job.get("keyscale", args.keyscale), job.get("duration", args.duration)
@@ -83,6 +91,7 @@ for job in jobs:
         if not res.success:
             logger.error(f"{name} seed {seed} failed after {dt:.0f}s: {res.status_message}")
             report.append({**entry, "ok": False, "error": res.status_message})
+            keep()
             continue
         paths = []
         for a in res.audios:
@@ -94,7 +103,6 @@ for job in jobs:
                 paths.append(dst)
         logger.info(f"{name} seed {seed}: {dt:.0f}s -> {paths}")
         report.append({**entry, "ok": True, "files": paths})
+        keep()
 
-with open(os.path.join(args.out, f"{args.name}-report.json"), "w", encoding="utf8") as f:
-    json.dump(report, f, indent=2, ensure_ascii=False)
 print(json.dumps(report, indent=2, ensure_ascii=False))
