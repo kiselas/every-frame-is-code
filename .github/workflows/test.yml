@@ -57,6 +57,8 @@ jobs:
           - runtime/test/world.check.mjs studio
           - runtime/test/world.check.mjs change/1
           - runtime/test/world.check.mjs change/2
+          - runtime/test/goods.check.mjs
+          - runtime/test/flight.check.mjs
           - render/test/studies.check.mjs
           - render/test/dialogue.check.mjs
           - render/test/moon.check.mjs

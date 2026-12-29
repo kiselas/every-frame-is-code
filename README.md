@@ -28,6 +28,10 @@ sketches with characters who act, real places in any weather, 3D things, explain
 
 ![A sewing machine, a gramophone, a camera, a motorcycle, a locomotive and a coupe](examples/things/preview.jpg)
 
+**A film about a product.** Name the files of its artwork and the label stays as it was printed. Then fly round it: over the lid, into the opening, through a tunnel of cans, with a splash, ice and neon, cut on the drop of a track. [How](70-flight.md) · [the film as text](examples/energy/spec.json) · [the label](69-goods.md)
+
+<img src="examples/energy/teaser.gif" width="240" alt="An energy drink can asleep in the dark, the tab goes up, and on the drop the can bursts out of a splash with its other side to the camera">
+
 **Characters who act.** They look before they reach, hug, push each other, hold cards with real fingers, and feel 24 feelings by name. Say "hurt, but holds on" and get that face. [Acting](60-acting.md) · [faces](57-mimic.md) · [two bodies](66-together.md) · [hands](63-hands.md)
 
 ![Two bodies that touch, in paper, rubber, shadow, cubes and a sketchbook](examples/two-bodies/preview.jpg)
@@ -301,6 +305,8 @@ Start with [00-agent-brief.md](00-agent-brief.md): the condensed rules for an ag
 | [63-hands.md](63-hands.md) | Hands with bones that hold things, and a card table: seven tricks as a list of names. [Nobody goes in there](examples/cards/spec.json) |
 | [64-body.md](64-body.md) | The body in words: 12 ways to stand, 13 ways to walk, 36 gestures, for any character and any style. [One body for all](examples/one-body/spec.json) |
 | [66-together.md](66-together.md) | Two bodies that touch: a hug, a push, arm in arm, in step, in one line and for every style. [Two bodies](examples/two-bodies/spec.json) |
+| [69-goods.md](69-goods.md) | A real product with its own label: exact in the studio, taken apart, in the hand of a character. [Not yet](examples/not-yet/spec.json) |
+| [70-flight.md](70-flight.md) | A product filmed like an energy drink advert: flights of the camera, a splash, ice, neon, cuts on the drop. [Wide awake](examples/energy/spec.json) |
 
 </details>
 
