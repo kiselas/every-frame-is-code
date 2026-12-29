@@ -16,7 +16,7 @@ videos, explainers, kinetic typography, 3D scenes, pixel-art films and games, an
 
 </div>
 
-[Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md) · [Interactive gallery](https://kiselas.github.io/every-frame-is-code/examples/)
+[Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md) · [Interactive gallery](https://kiselas.github.io/every-frame-is-code/examples/) · [Гайд на русском](https://kisel-it.ru/guides/video-from-code)
 
 ## Why
 
@@ -275,6 +275,11 @@ node render.mjs ../examples/demo/demo.html ../examples/demo/demo.mp4
 ## Contributing
 
 Pull requests are welcome: new effect recipes, transitions, prompts that worked for you (with the result), fixes to the code. When you submit a prompt, include a link to the video or its contact sheet.
+
+## Author
+
+Made by the author of [Кисель в Айти](https://kisel-it.ru), a site in Russian with guides
+and free practice on AI agents, code and automation.
 
 ## License
 
