@@ -79,6 +79,12 @@ For a series, [37-short-factory.md](37-short-factory.md) is the line: a voiced, 
 
 Write a phrase of the script and get a face: "hurt, but holds on" is `brave-face`, "looked, turned away, and then it hit" is `double-take`. It works for people, dolls, Klodik, ready characters, cats and dogs. One command shows your hero in all 24 feelings before you film: `node render/faces.mjs klodik`. The linter warns when a head is too small on a phone for what it feels. All of it is in [57-mimic.md](57-mimic.md).
 
+## Product films
+
+<img src="examples/energy/teaser.gif" width="240" alt="An energy drink can asleep in the dark, the tab goes up, and on the drop the can bursts out of a splash with its other side to the camera">
+
+A camera that flies, a splash, ice, neon and a label that stays exact, cut on the drop of a track that a local model wrote. [Wide awake](examples/energy/spec.json) is 27 seconds from one spec, also [in Russian](examples/energy/ru/spec.json). Put your own can, bottle or box into `product.json` and render: `node render/make.mjs examples/energy/spec.json`. How it is built: [70-flight.md](70-flight.md).
+
 ## Talking characters
 
 [Coffee in orbit](examples/moon/film.html) opens a two-person animation studio. Click **Студия** to cast either role from eight original designs. Set the costume, colours and temperament. In **Режиссура и звук**, choose from 44 performances for each speaker and listener, edit pauses, change a camera angle or replace the audio. The standalone HTML saves a new editable film. The source page saves a replacement `voice.js`.

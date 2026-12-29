@@ -1,0 +1,19 @@
+{
+ "id": "energy",
+ "name": "ЕЩЁ НЕТ",
+ "form": "can",
+ "size": {
+  "d": 66,
+  "h": 160
+ },
+ "art": {
+  "wrap": "label.png",
+  "glow": "glow.png"
+ },
+ "materials": {
+  "tab": "#c6ff1f",
+  "metal": "#cfd4da",
+  "rough": 0.42,
+  "coat": 0.6
+ }
+}

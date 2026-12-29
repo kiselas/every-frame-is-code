@@ -12,6 +12,7 @@ sheet*.png
 .DS_Store
 !examples/demo/teaser.gif
 !examples/pixel/teaser.gif
+!examples/energy/teaser.gif
 
 # local promo materials (articles, covers, videos)
 promo/

@@ -54,6 +54,18 @@ The track of the example was written on a laptop by ACE-Step 1.5, seed 13 of thr
 
 Three captions are enough. In [examples/energy](examples/energy/spec.json) the pack itself answers them: "Awake?" NOT YET. "And now?" WIDE AWAKE.
 
+## The sample to start from
+
+[examples/energy](examples/energy/spec.json) is the reference for this kind of film, and [its Russian version](examples/energy/ru/spec.json) shows that another language is another label and three captions. For your product, copy the folder, replace `product.json` with its pictures, and set `neon` and `drink` in the shots to the colours of the brand. The order of the shots and the track can stay.
+
+| Bars of the track | Shots | What happens |
+|---|---|---|
+| 1 to 4, quiet | `rim`, `wall`, `eyes`, `under`, `rim` | details in the dark, the whole pack once, the tab in the gap |
+| 5 and 6, the drop | `arc`, `arc` closer | the splash bursts, then hangs |
+| 7 and 8 | `orbit`, `eyes`, `dive`, `inside` | two beats each: round it, into it |
+| 9 to 12 | `rim` with a jet, `tunnel`, `fall`, `rush` | out of it, many of it, a turn on each beat |
+| 13 to 15 | `hero` | it stops, and the name is read |
+
 ## Mistakes
 
 - **Everything is bright.** Neon needs the dark. Leave `ground` almost black and let `power` fall between the beats.
