@@ -1,6 +1,6 @@
 # Motion Kit changelog
 
-## Unreleased
+## [1.5.0](https://github.com/kiselas/every-frame-is-code/releases/tag/v1.5.0) · 2026-12-29
 
 Sketches are put together from ready pieces now: who, where, what they do, how it is filmed and what it is made of. Any piece goes with any other.
 
@@ -49,6 +49,12 @@ Sketches are put together from ready pieces now: who, where, what they do, how i
 - Key frames in the wrong order are an error with the two seconds in it. Before, the character vanished.
 - Renders are faster, take less memory, and are checked before they start.
 - A cut comes exactly in its frame. With shot lengths in frames it could be one frame late.
+
+### Upgrading from 1.4
+
+Specs written for 1.4 still work. Key frames in the wrong order now stop the build, and the message names the two seconds to swap. Run `npm ci` in `render/`.
+
+[Compare 1.4.0 and 1.5.0](https://github.com/kiselas/every-frame-is-code/compare/v1.4.0...v1.5.0)
 
 ## [1.4.0](https://github.com/kiselas/every-frame-is-code/releases/tag/v1.4.0) · 2026-12-23
 
