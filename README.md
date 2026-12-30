@@ -8,7 +8,8 @@ sketches with characters who act, real places in any weather, 3D things, explain
 <img src="examples/new.gif" width="720" alt="A red coupe in a neon street in the rain, a motorcycle, a gramophone and a locomotive from drawings, a card trick, characters who act and touch, a forest road where a golden evening turns into a storm, a winter road">
 
 <sub>No footage, no image or video generator: every frame above is drawn by code from a short text file.<br>
-<b><a href="https://kiselas.github.io/every-frame-is-code/">▶ Watch films live in your browser</a></b> · <a href="https://kiselas.github.io/every-frame-is-code/examples/">gallery</a> · <a href="#quick-start">install in a minute</a></sub>
+<b><a href="https://kiselas.github.io/every-frame-is-code/">▶ Watch films live in your browser</a></b> · <a href="https://kiselas.github.io/every-frame-is-code/examples/">gallery</a> · <a href="#quick-start">install in a minute</a><br>
+Made by the author of <a href="https://kisel-it.ru/">Кисель в Айти</a>, a site in Russian about AI agents, code and automation</sub>
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-black)](LICENSE)
 [![Agent Skill: Claude · Codex · ChatGPT](https://img.shields.io/badge/Agent_Skill-Claude_·_Codex_·_ChatGPT-d97757)](SKILL.md)
@@ -16,7 +17,7 @@ sketches with characters who act, real places in any weather, 3D things, explain
 
 </div>
 
-[What you can make](#what-you-can-make) · [Quick start](#quick-start) · [How it works](#how-it-works) · [All chapters](#all-chapters) · [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md)
+[What you can make](#what-you-can-make) · [Quick start](#quick-start) · [How it works](#how-it-works) · [All chapters](#all-chapters) · [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md) · [Гайд на русском](https://kisel-it.ru/guides/video-from-code)
 
 ## What you can make
 
@@ -382,6 +383,11 @@ Start with [CATALOG.md](CATALOG.md): every style, character, place and move on o
 ## Contributing
 
 Pull requests are welcome: new effect recipes, transitions, prompts that worked for you (with the result), fixes to the code. When you submit a prompt, include a link to the video or its contact sheet.
+
+## Author
+
+Made by the author of [Кисель в Айти](https://kisel-it.ru/), a site in Russian with guides
+and free practice on AI agents, code and automation.
 
 ## License
 
