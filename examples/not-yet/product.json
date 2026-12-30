@@ -1,0 +1,35 @@
+{
+ "id": "not-yet",
+ "name": "NOT YET",
+ "form": "can",
+ "size": {
+  "d": 57.4,
+  "h": 146
+ },
+ "art": {
+  "wrap": "label.png"
+ },
+ "materials": {
+  "tab": "#ffc23d"
+ },
+ "inside": [
+  {
+   "id": "foam",
+   "is": "foam",
+   "h": 13,
+   "color": "#f6e6cc"
+  },
+  {
+   "id": "coffee",
+   "is": "liquid",
+   "h": 87,
+   "color": "#2b1408"
+  },
+  {
+   "id": "ball",
+   "is": "ball",
+   "h": 30,
+   "color": "#f4f1ea"
+  }
+ ]
+}

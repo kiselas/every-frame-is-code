@@ -79,15 +79,23 @@ export const captionsOf = shot => [...arr(shot.say).filter(isObj).map(s => s.cap
 // ---------------------------------------------------------------- the blocks library
 /** The recipe blocks of the kit: every runtime/blocks-<name>.js. Such a file registers its blocks into runtime/blocks.js when it is loaded, in
  *  Node (without a DOM) and in a page. A line `// needs: anatomy.js, diorama.js` near its top names the runtime files a page has to load before it.
+ *  A block file may need another block file: what that one needs comes first, so `needs` is the whole list in the order of loading.
  *  -> [{ file, needs, blocks }], the blocks being the names the file added. A file that does not load is an error, not a missing block. */
 let recipeFiles = null;
 export function blockFiles() {
   if (recipeFiles) return recipeFiles;
   const dir = fileURLToPath(new URL('../runtime/', import.meta.url)), out = [];
   let B; try { B = require('../runtime/blocks.js'); } catch { return (recipeFiles = out); }
-  for (const file of fs.readdirSync(dir).filter(f => /^blocks-[a-z0-9-]+\.js$/.test(f)).sort()) {
-    const needs = (fs.readFileSync(dir + file, 'utf8').slice(0, 3000).match(/^\/\/\s*needs:\s*(.+)$/m) || [, ''])[1].split(',').map(s => s.trim()).filter(Boolean);
-    for (const n of needs) if (!fs.existsSync(dir + n)) throw new Error(`runtime/${file} needs runtime/${n}, which does not exist`);
+  const isBlock = f => /^blocks-[a-z0-9-]+\.js$/.test(f), direct = f => (fs.readFileSync(dir + f, 'utf8').slice(0, 3000).match(/^\/\/\s*needs:\s*(.+)$/m) || [, ''])[1].split(',').map(s => s.trim()).filter(Boolean);
+  const all = (f, from = []) => direct(f).flatMap(n => {
+    if (!fs.existsSync(dir + n)) throw new Error(`runtime/${f} needs runtime/${n}, which does not exist`);
+    if (from.includes(n)) throw new Error(`runtime/${f} and runtime/${n} need each other`);
+    return isBlock(n) ? [...all(n, [...from, f]), n] : [n];
+  });
+  for (const file of fs.readdirSync(dir).filter(isBlock).sort()) {
+    const needs = [...new Set(all(file))];
+    // the block files this one needs come first: otherwise their blocks would be written down as blocks of this file
+    for (const n of needs.filter(isBlock)) require('../runtime/' + n);
     const src = fs.readFileSync(dir + file, 'utf8'), before = new Set(B.names());
     try { require('../runtime/' + file); } catch (e) { throw new Error(`runtime/${file} does not load in Node: ${e.message}`); }
     // the names the file added now, and those it registers by name in its source: the second holds when something loaded the file before us
@@ -512,6 +520,11 @@ export function lintSpec(spec, { voice = null, blocks = null, voiceText = null, 
     if (shots.some(s => isObj(s) && blocksOf(s).some(b => b.block === 'cardtable'))) {
       blockFiles(); const list = shots.flatMap((s, i) => isObj(s) ? blocksOf(s).filter(b => b.block === 'cardtable').map(b => ({ id: name(s, i), dur: T ? T.shots[i].dur : undefined, start: T ? T.shots[i].start : 0, picture: b })) : []);
       for (const r of require('../runtime/blocks-cardtable.js').review(list)) (r.level === 'error' ? err : warn)(r.rule, r.shot, r.message, r.fix);
+    }
+    // the real places (67-real.md): a name that does not exist
+    if (shots.some(s => isObj(s) && blocksOf(s).some(b => b.block === 'world'))) {
+      blockFiles(); const World = require('../runtime/blocks-world.js');
+      shots.forEach((s, i) => { if (isObj(s)) for (const b of blocksOf(s).filter(b => b.block === 'world')) if (!hasTodo(JSON.stringify(b))) for (const r of World.problems(b)) err('world', where(i), r.message, r.fix); });
     }
     // a light that does not exist (44-light.md); the sketch checks its own
     { const { MOODS } = require('../runtime/light.js'), moods = Object.keys(MOODS);

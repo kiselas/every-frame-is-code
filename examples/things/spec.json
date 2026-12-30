@@ -1,0 +1,191 @@
+{
+ "id": "things",
+ "title": "Six things nobody modelled",
+ "lang": "en",
+ "genre": "remake",
+ "thesis": "A thing that is described like a drawing comes out as a real one.",
+ "hook": "None of these was modelled.",
+ "format": {
+  "W": 1080,
+  "H": 1920,
+  "FPS": 30
+ },
+ "tempo": 100,
+ "voice": null,
+ "style": {
+  "mix": "dollhouse"
+ },
+ "hud": {
+  "kind": "none"
+ },
+ "music": {
+  "seed": 7,
+  "key": "D minor",
+  "style": "chill",
+  "gain": 0.3
+ },
+ "shots": [
+  {
+   "id": "sew",
+   "dur": 2.4,
+   "picture": {
+    "block": "world",
+    "place": "studio",
+    "weather": "studio",
+    "thing": "sewing machine",
+    "cam": {
+     "from": [
+      [
+       0,
+       [0.83328, 0.65442, 1.5456]
+      ],
+      [
+       2.4,
+       [0.56448, 0.4479, 1.4112000000000002]
+      ]
+     ],
+     "at": [0, 0.165, 0],
+     "fov": 34
+    },
+    "turn": -52,
+    "spin": 14,
+    "moments": 4
+   }
+  },
+  {
+   "id": "gramophone",
+   "dur": 2.4,
+   "picture": {
+    "block": "world",
+    "place": "studio",
+    "weather": "studio",
+    "thing": "gramophone",
+    "cam": {
+     "from": [
+      [
+       0,
+       [1.0044, 1.1666, 1.863]
+      ],
+      [
+       2.4,
+       [0.6804, 0.827, 1.7010000000000003]
+      ]
+     ],
+     "at": [0, 0.35, 0],
+     "fov": 34
+    },
+    "turn": -20,
+    "spin": 14,
+    "moments": 4
+   }
+  },
+  {
+   "id": "camera",
+   "dur": 2.4,
+   "picture": {
+    "block": "world",
+    "place": "studio",
+    "weather": "studio",
+    "thing": "camera",
+    "cam": {
+     "from": [
+      [
+       0,
+       [0.33728, 0.24792, 0.6256]
+      ],
+      [
+       2.4,
+       [0.22848000000000002, 0.1684, 0.5712]
+      ]
+     ],
+     "at": [0, 0.06, 0],
+     "fov": 34
+    },
+    "turn": 25,
+    "spin": -16,
+    "moments": 4
+   }
+  },
+  {
+   "id": "motorcycle",
+   "dur": 2.4,
+   "picture": {
+    "block": "world",
+    "place": "studio",
+    "weather": "studio",
+    "thing": "motorcycle",
+    "cam": {
+     "from": [
+      [
+       0,
+       [3.7758, 2.5336999999999996, 7.003499999999999]
+      ],
+      [
+       2.4,
+       [2.5578, 1.7014999999999998, 6.3945]
+      ]
+     ],
+     "at": [0, 0.575, 0],
+     "fov": 34
+    },
+    "turn": -50,
+    "spin": 14,
+    "moments": 4
+   }
+  },
+  {
+   "id": "locomotive",
+   "dur": 2.4,
+   "picture": {
+    "block": "world",
+    "place": "studio",
+    "weather": "studio",
+    "thing": "locomotive",
+    "cam": {
+     "from": [
+      [
+       0,
+       [10.3168, 7.1202000000000005, 19.136]
+      ],
+      [
+       2.4,
+       [6.9888, 4.7989999999999995, 17.472]
+      ]
+     ],
+     "at": [0, 1.65, 0],
+     "fov": 34
+    },
+    "turn": -42,
+    "spin": 12,
+    "moments": 4
+   }
+  },
+  {
+   "id": "coupe",
+   "dur": 2.4,
+   "picture": {
+    "block": "world",
+    "place": "studio",
+    "weather": "studio",
+    "thing": "coupe",
+    "cam": {
+     "from": [
+      [
+       0,
+       [7.1982, 3.6398, 13.351499999999998]
+      ],
+      [
+       2.4,
+       [4.8762, 2.339, 12.1905]
+      ]
+     ],
+     "at": [0, 0.62, 0],
+     "fov": 34
+    },
+    "turn": -45,
+    "spin": 14,
+    "moments": 4
+   }
+  }
+ ]
+}

@@ -404,3 +404,13 @@ test('every recipe file (runtime/blocks-<name>.js) loads in Node and adds blocks
     for (const n of r.needs) assert.ok(fs.existsSync(path.join(here, '..', n)), `runtime/${r.file} needs ${n}`);
   }
 });
+
+test('a page loads what a block needs before the block, also through another block, and a block belongs to one file', () => {
+  const files = blockFiles(), needsOf = Object.fromEntries(files.map(r => [r.file, r.needs])), owner = new Map();
+  for (const r of files) {
+    const order = [...r.needs, r.file];
+    for (const [i, f] of order.entries()) for (const n of needsOf[f] || []) assert.ok(order.indexOf(n) >= 0 && order.indexOf(n) < i, `${r.file}: ${n} must come before ${f}`);
+    for (const b of r.blocks) { assert.ok(!owner.has(b), `the block "${b}" is written down for ${owner.get(b)} and ${r.file}`); owner.set(b, r.file); }
+  }
+  assert.equal(owner.get('sketch'), 'blocks-sketch.js');
+});
