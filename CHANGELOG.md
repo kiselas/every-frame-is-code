@@ -1,5 +1,9 @@
 # Motion Kit changelog
 
+## Unreleased
+
+- See everything the kit can draw on [one page](CATALOG.md): styles, blocks, characters, places, feelings, and who fits where. It is written from the code, and agents read it first.
+
 ## [1.5.0](https://github.com/kiselas/every-frame-is-code/releases/tag/v1.5.0) · 2026-12-29
 
 Sketches are put together from ready pieces now: who, where, what they do, how it is filmed and what it is made of. Any piece goes with any other.

@@ -10,7 +10,7 @@ OUT="${1:-motion-kit.zip}"
 
 # The patterns are quoted: git matches them with the commit, not the shell with the working folder.
 TAKE=(
-  SKILL.md LICENSE CHANGELOG.md CONTRIBUTING.md sources.md .env.example
+  SKILL.md AGENTS.md CLAUDE.md CATALOG.md LICENSE CHANGELOG.md CONTRIBUTING.md sources.md .env.example
   '[0-9]*.md'
   runtime render styles examples
 )

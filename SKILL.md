@@ -1,6 +1,6 @@
 ---
 name: motion-kit
-description: Design, build, and review code-drawn films, motion graphics, explainers, vertical shorts for Reels, Shorts and TikTok (voiced or silent), animated infographics, kinetic typography, Three.js scenes, pixel-art and retro animation, and browser games. Use to make an animation, video, intro or interactive scene in HTML/JS and render it to MP4, and for film music, voice-over, motion choreography, reference video breakdowns, and timing or performance audits of these artifacts.
+description: Design, build, and review code-drawn films, comic sketches with characters who walk, talk, feel and touch (block people in a Minecraft-like look, dolls, 3D people, cut paper, pencil, cartoon, cats and dogs), motion graphics, explainers, vertical shorts for Reels, Shorts and TikTok (voiced or silent), animated infographics, realistic places in any weather, product and teardown shots, kinetic typography, Three.js scenes, pixel-art and retro animation, and browser games. Use to make an animation, video, intro or interactive scene in HTML/JS and render it to MP4, and for film music, voice-over, motion choreography, reference video breakdowns, and timing or performance audits of these artifacts.
 ---
 
 # Motion Kit
@@ -9,7 +9,10 @@ For a new movement or a sequence of cues, use [motion design](20-motion-design.m
 
 For a vocabulary question, review, or audit plan, use the relevant reference and project constraints. Build or export a scene only when the task calls for it.
 
-1. Read `00-agent-brief.md` in full. These rules are mandatory.
+1. Read `CATALOG.md` and `00-agent-brief.md` in full, before the first answer. The catalogue has every style, block, character, place, feeling and move of the kit, and says who fits where. The brief has the mandatory rules.
+   - Propose styles, plots and casts from the catalogue at once. Do not tell the person that you have to check whether the kit can do it: the page is written from the code.
+   - When an idea needs something that is not there, say so in the same answer, with the nearest thing that is.
+   - For a sketch or a film of your own, show the plot before you build anything.
 2. Read the files for the task:
    - any video: `01-pipeline.md`, `04-motion-easing.md`, `06-montage.md`, `12-render-qa.md`, `13-performance.md`;
    - choosing a style: `03-visual-style.md`;
