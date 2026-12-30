@@ -49,6 +49,10 @@ If Chrome is not in the default place, set `CHROME_PATH`.
 
 The full list is in [00-agent-brief.md](00-agent-brief.md).
 
+## The catalogue
+
+[CATALOG.md](CATALOG.md) lists everything the kit can draw. Agents read it before they propose anything, so what is not there will not be used. It is written from the code: after a new character, place, move, pack or block run `node render/catalog.mjs`. A new block also needs a row in `BLOCKS` of that file: what it looks like and who can be in it. A test fails while the page is behind the code.
+
 ## Adding a style pack
 
 A look for the short factory is one JSON file in `styles/`. [39-style-packs.md](39-style-packs.md) has the format and the rules. Run `node render/styles.mjs lint <id> --fonts`, then add the pack to [the gallery](https://kiselas.github.io/every-frame-is-code/styles/): `node render/make.mjs examples/styles/spec.json --no-render` and `node render/styles.mjs gallery examples/styles/out/film.html`. Commit the still and the page it writes with your pack.

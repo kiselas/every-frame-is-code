@@ -1,6 +1,6 @@
 # Agent brief: code-driven graphics and animation
 
-Short rules. Details in the neighboring files.
+Short rules. Details in the neighboring files. What the kit can draw, and who fits where: [CATALOG.md](CATALOG.md), read it first.
 
 ## Architecture
 1. One HTML page. No external images or audio — everything is drawn and synthesized in code. Libraries only from a CDN. Films longer than ~45 s build on the kit's `runtime/film.js` (tempo map, shots, transitions, HUD, text, score) and are folded into one self-contained file with `runtime/inline.mjs` for publishing.

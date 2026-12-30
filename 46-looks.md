@@ -17,7 +17,7 @@ The second command draws your film in nine mixtures and puts them on one sheet, 
 "style": { "mix": "clay-studio" }
 ```
 
-`--n 15` shows all of them, `--at punchline@0.6` takes another moment, `--mixes arcade,old-tape` only these. `node render/make.mjs spec.json --mix arcade` builds one without a change to the spec.
+`--n 18` shows all of them, `--at punchline@0.6` takes another moment, `--mixes arcade,old-tape` only these. `node render/make.mjs spec.json --mix arcade` builds one without a change to the spec.
 
 | `mix` | For | Made of |
 |---|---|---|

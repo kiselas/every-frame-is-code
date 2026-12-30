@@ -249,7 +249,7 @@ A limit is a style. 160×90 pixels, 16 colors and four sound channels take away 
 
 ## All chapters
 
-Start with [00-agent-brief.md](00-agent-brief.md): the condensed rules for an agent. [SKILL.md](SKILL.md) says which chapter a task needs.
+Start with [CATALOG.md](CATALOG.md): every style, character, place and move on one page, written from the code. [00-agent-brief.md](00-agent-brief.md) has the condensed rules for an agent, and [SKILL.md](SKILL.md) says which chapter a task needs.
 
 <details>
 <summary><b>Foundations: how a frame, a move and a cut are made</b></summary>
